@@ -754,16 +754,16 @@
     }
   </style>
 
-  <!-- Интегрирован новый стабильный проект DinoMessenger (dinomessenger-54164) -->
+  <!-- Настройки постоянного проекта DinoMessenger (dinomessenger-54164) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyA5A47WRX29oi0X8lSwA8YsNyFjualyo4Y",
+      apiKey: "AIzaSyA5A47MRX29oI0X8lSwA8YsNyFjualyo4Y",
       authDomain: "dinomessenger-54164.firebaseapp.com",
       projectId: "dinomessenger-54164",
-      storageBucket: "dinomessenger-54164.firebasestorage.app",
+      storageBucket: "dinomessenger-54164.appspot.com",
       messagingSenderId: "1034105314915",
       appId: "1:1034105314915:web:cf8abd7e1735191e3f6256"
     };
@@ -1217,6 +1217,7 @@
       } catch(e) { alert("Не удалось отправить сообщение"); }
     }
 
+    // ИСПРАВЛЕННАЯ ФУНКЦИЯ ДЛЯ МГНОВЕННОГО ОБНОВЛЕНИЯ ЧАТА В РЕАЛЬНОМ ВРЕМЕНИ
     function loadPrivateMessages() {
       const list = document.getElementById('private-messages-list');
       const myTag = localStorage.getItem('app_usertag');
@@ -1229,51 +1230,56 @@
       const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
       list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка диалога...</div>`;
 
-      privateUnsub = window.fbMethods.onSnapshot(
-        window.fbMethods.query(window.fbMethods.collection(window.db, `chats/${chatId}/messages`), window.fbMethods.orderBy("time", "asc")),
-        (snapshot) => {
-          list.innerHTML = '';
-          if (snapshot.empty) {
-            list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Здесь пока нет сообщений. Напишите привет! 👋</div>`;
-            return;
-          }
-          snapshot.forEach(docSnap => {
-            const msg = docSnap.data();
-            const msgId = docSnap.id;
-            const isOutgoing = normalizeTag(msg.sender) === myNormTag;
-            const reactions = msg.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
-
-            const containerEl = document.createElement('div');
-            containerEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
-            
-            const avatarHtml = `<div class="msg-avatar">${isOutgoing ? myAvatar : (currentChatPeer.avatar || '🦖')}</div>`;
-            const contentHtml = `
-              <div class="message">
-                <div>${msg.text}</div>
-                <div class="reactions-row">
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
-                </div>
-              </div>
-            `;
-
-            containerEl.innerHTML = isOutgoing ? (contentHtml + avatarHtml) : (avatarHtml + contentHtml);
-
-            containerEl.addEventListener('click', () => {
-              if (isOutgoing) {
-                activeMsgId = msgId;
-                activeMsgText = msg.text;
-                activeMsgType = 'private';
-                document.getElementById('msg-menu-modal').classList.remove('hidden');
-              }
-            });
-
-            list.appendChild(containerEl);
-          });
-          list.scrollTop = list.scrollHeight;
-        }
+      const q = window.fbMethods.query(
+        window.fbMethods.collection(window.db, `chats/${chatId}/messages`), 
+        window.fbMethods.orderBy("time", "asc")
       );
+
+      privateUnsub = window.fbMethods.onSnapshot(q, (snapshot) => {
+        list.innerHTML = '';
+        if (snapshot.empty) {
+          list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Здесь пока нет сообщений. Напишите привет! 👋</div>`;
+          return;
+        }
+        
+        snapshot.forEach(docSnap => {
+          const msg = docSnap.data();
+          const msgId = docSnap.id;
+          const isOutgoing = normalizeTag(msg.sender) === myNormTag;
+          const reactions = msg.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
+
+          const containerEl = document.createElement('div');
+          containerEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
+          
+          const avatarHtml = `<div class="msg-avatar">${isOutgoing ? myAvatar : (currentChatPeer.avatar || '🦖')}</div>`;
+          const contentHtml = `
+            <div class="message">
+              <div>${msg.text}</div>
+              <div class="reactions-row">
+                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
+                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
+                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
+              </div>
+            </div>
+          `;
+
+          containerEl.innerHTML = isOutgoing ? (contentHtml + avatarHtml) : (avatarHtml + contentHtml);
+
+          containerEl.addEventListener('click', () => {
+            if (isOutgoing) {
+              activeMsgId = msgId;
+              activeMsgText = msg.text;
+              activeMsgType = 'private';
+              document.getElementById('msg-menu-modal').classList.remove('hidden');
+            }
+          });
+
+          list.appendChild(containerEl);
+        });
+        list.scrollTop = list.scrollHeight;
+      }, (error) => {
+        console.error("Ошибка подписки: ", error);
+      });
     }
 
     window.toggleStickers = function(type) {
@@ -1533,7 +1539,6 @@
       location.reload();
     });
 
-    // Функция переключения аватарки по клику на большой круг
     window.selectNextAvatar = function() {
       const emojis = ['🦖', '🦕', '🐇', '🐿️', '🦫', '🦔'];
       const currentIndex = emojis.indexOf(selectedAvatarEmoji);
