@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Messenger</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        header {
+            background-color: #2d2d2d;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            border-bottom: 2px solid #3f3f3f;
+        }
+        #chat-container {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            background-color: #333333;
+            padding: 10px 15px;
+            border-radius: 8px;
+            max-width: 75%;
+            word-break: break-word;
+        }
+        .message .sender {
+            font-size: 12px;
+            color: #4CAF50;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        #form {
+            display: flex;
+            padding: 10px;
+            background-color: #2d2d2d;
+            border-top: 2px solid #3f3f3f;
+        }
+        #username {
+            width: 100px;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            background-color: #3b3b3b;
+            color: white;
+            margin-right: 10px;
+        }
+        #message-input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            background-color: #3b3b3b;
+            color: white;
+            margin-right: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+    <header>🦖 Dino Messenger</header>
+
+    <div id="chat-container"></div>
+
+    <form id="form">
+        <input type="text" id="username" placeholder="Имя" required>
+        <input type="text" id="message-input" placeholder="Введите сообщение..." required>
+        <button type="submit">Отправить</button>
+    </form>
+
+    <!-- Подключаем Firebase через CDN -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Твои реальные настройки базы данных
+        const firebaseConfig = {
+            apiKey: "AIzaSyA5A47WRX29oi0X8lSwA8YsNyFjualyo4Y",
+            authDomain: "dinomessenger-54164.firebaseapp.com",
+            projectId: "dinomessenger-54164",
+            storageBucket: "dinomessenger-54164.firebasestorage.app",
+            messagingSenderId: "1034105314915",
+            appId: "1:1034105314915:web:cf8abd7e1735191e3f6256"
+        };
+
+        // Инициализация Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const chatContainer = document.getElementById('chat-container');
+        const form = document.getElementById('form');
+        const usernameInput = document.getElementById('username');
+        const messageInput = document.getElementById('message-input');
+
+        // Отправка сообщения в Firestore
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = messageInput.value.trim();
+            const sender = usernameInput.value.trim();
+
+            if (!text || !sender) return;
+
+            try {
+                await addDoc(collection(db, "messages"), {
+                    name: sender,
+                    text: text,
+                    timestamp: serverTimestamp()
+                });
+                messageInput.value = '';
+            } catch (error) {
+                console.error("Ошибка при отправке сообщения: ", error);
+                alert("Не удалось отправить сообщение!");
+            }
+        });
+
+        // Получение сообщений в реальном времени
+        const q = query(collection(db, "messages"), orderBy("timestamp", "asc"));
+        
+        onSnapshot(q, (snapshot) => {
+            chatContainer.innerHTML = '';
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                
+                messageDiv.innerHTML = `
+                    <div class="sender">${escapeHtml(data.name || 'Аноним')}</div>
+                    <div class="text">${escapeHtml(data.text || '')}</div>
+                `;
+                chatContainer.appendChild(messageDiv);
+            });
+            // Автопрокрутка вниз к последнему сообщению
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        });
+
+        // Защита от XSS-инъекций
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+    </script>
+</body>
+</html>
