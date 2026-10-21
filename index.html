@@ -1,175 +1,1545 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dino Messenger</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a1a1a;
-            color: #ffffff;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-        }
-        header {
-            background-color: #2d2d2d;
-            padding: 15px;
-            text-align: center;
-            font-size: 20px;
-            font-weight: bold;
-            border-bottom: 2px solid #3f3f3f;
-        }
-        #chat-container {
-            flex: 1;
-            padding: 15px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .message {
-            background-color: #333333;
-            padding: 10px 15px;
-            border-radius: 8px;
-            max-width: 75%;
-            word-break: break-word;
-        }
-        .message .sender {
-            font-size: 12px;
-            color: #4CAF50;
-            margin-bottom: 4px;
-            font-weight: bold;
-        }
-        #form {
-            display: flex;
-            padding: 10px;
-            background-color: #2d2d2d;
-            border-top: 2px solid #3f3f3f;
-        }
-        #username {
-            width: 100px;
-            padding: 10px;
-            border: none;
-            border-radius: 4px;
-            background-color: #3b3b3b;
-            color: white;
-            margin-right: 10px;
-        }
-        #message-input {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            border-radius: 4px;
-            background-color: #3b3b3b;
-            color: white;
-            margin-right: 10px;
-        }
-        button {
-            padding: 10px 20px;
-            border: none;
-            background-color: #4CAF50;
-            color: white;
-            font-weight: bold;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dino Messenger</title>
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23238636'/><path d='M 30 22 C 30 20, 33 20, 38 20 H 52 C 68 20, 80 32, 80 48 C 80 64, 68 76, 52 76 H 38 C 33 76, 30 76, 30 74 V 22 Z' fill='%23FFFFFF'/><path d='M 46 36 H 52 C 59 36, 64 41, 64 48 C 64 55, 59 60, 52 60 H 46 V 36 Z' fill='%230D1B12'/></svg>">
+
+  <style>
+    :root {
+      --bg-color: #0d1b12;
+      --card-bg: #14291b;
+      --border-color: #23472f;
+      --header-bg: #0d1b12;
+      --accent-color: #238636;
+      --accent-light: #3fb950;
+      --text-main: #ffffff;
+      --text-sub: #85a38d;
+      --msg-incoming: #14291b;
+      --msg-outgoing: #238636;
+    }
+
+    body.theme-normal {
+      --bg-color: #0d1b12;
+      --card-bg: #14291b;
+      --border-color: #23472f;
+      --header-bg: #0d1b12;
+      --accent-color: #238636;
+      --accent-light: #3fb950;
+      --text-main: #ffffff;
+      --text-sub: #85a38d;
+      --msg-incoming: #14291b;
+      --msg-outgoing: #238636;
+    }
+
+    body.theme-black {
+      --bg-color: #000000;
+      --card-bg: #121212;
+      --border-color: #272727;
+      --header-bg: #000000;
+      --accent-color: #2c2c2e;
+      --accent-light: #a1a1a6;
+      --text-main: #ffffff;
+      --text-sub: #7c7c80;
+      --msg-incoming: #1c1c1e;
+      --msg-outgoing: #3a3a3c;
+    }
+
+    body.theme-orange {
+      --bg-color: #120c08;
+      --card-bg: #1f1610;
+      --border-color: #3d2b1f;
+      --header-bg: #120c08;
+      --accent-color: #d97706;
+      --accent-light: #f59e0b;
+      --text-main: #ffffff;
+      --text-sub: #a89280;
+      --msg-incoming: #1f1610;
+      --msg-outgoing: #d97706;
+    }
+
+    body.theme-white {
+      --bg-color: #f6f8fa;
+      --card-bg: #ffffff;
+      --border-color: #d0d7de;
+      --header-bg: #ffffff;
+      --accent-color: #1f883d;
+      --accent-light: #1f883d;
+      --text-main: #1f2328;
+      --text-sub: #656d76;
+      --msg-incoming: #f3f4f6;
+      --msg-outgoing: #1f883d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-screen {
+      width: 100%;
+      max-width: 414px;
+      height: 100%;
+      max-height: 100vh;
+      background-color: var(--bg-color);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .profile-setup {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .avatar-preview {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      border: 2px solid var(--accent-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 45px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .avatar-selector-label {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .emoji-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      max-width: 100%;
+      margin-bottom: 12px;
+      background-color: var(--card-bg);
+      padding: 8px;
+      border-radius: 12px;
+      border: 0.5px solid var(--border-color);
+    }
+
+    .emoji-option {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .emoji-option:hover, .emoji-option.selected {
+      background-color: var(--border-color);
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-align: center;
+      color: var(--accent-light);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .form-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 4px;
+      color: var(--text-main);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .input-field::placeholder {
+      color: var(--text-sub);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .chats-header {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 0.5px solid var(--border-color);
+      background: var(--header-bg);
+      flex-shrink: 0;
+    }
+
+    .chats-title-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chats-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-light);
+      letter-spacing: 0.5px;
+    }
+
+    .search-box {
+      padding: 10px 16px;
+      background: var(--header-bg);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .chats-list {
+      flex: 1;
+      overflow-y: auto;
+      width: 100%;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 12px;
+      border-bottom: 0.5px solid var(--border-color);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .chat-item:active {
+      background-color: var(--card-bg);
+    }
+
+    .chat-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .chat-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .chat-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+
+    .chat-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .chat-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .chat-last-msg {
+      font-size: 13px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .message-container {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+    .message-container.outgoing {
+      justify-content: flex-end;
+    }
+    .message-container.incoming {
+      justify-content: flex-start;
+    }
+
+    .msg-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.4;
+      word-break: break-word;
+      position: relative;
+    }
+
+    .message-container.incoming .message {
+      background-color: var(--msg-incoming);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 0.5px solid var(--border-color);
+    }
+
+    .message-container.outgoing .message {
+      background-color: var(--msg-outgoing);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message img:not(.sticker-img) {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 4px;
+    }
+
+    .sticker-img {
+      width: 64px !important;
+      height: 64px !important;
+      object-fit: contain;
+      background: transparent !important;
+      animation: stickerBounce 2s infinite ease-in-out;
+      display: block;
+    }
+
+    @keyframes stickerBounce {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.08) translateY(-4px); }
+    }
+
+    .message-sender-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-light);
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .reaction-badge {
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2px 7px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-main);
+    }
+
+    .reaction-badge:hover {
+      border-color: var(--accent-light);
+    }
+
+    .room-header {
+      display: flex;
+      align-items: center;
+      padding: 10px 16px;
+      background-color: var(--header-bg);
+      border-bottom: 0.5px solid var(--border-color);
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--accent-light);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .room-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      border: 0.5px solid var(--border-color);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .channel-screen-container {
+      flex: 1;
+      background-color: var(--bg-color);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .channel-messages-list {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .channel-readonly-bar {
+      padding: 12px;
+      text-align: center;
+      background-color: var(--card-bg);
+      border-top: 0.5px solid var(--border-color);
+      color: var(--text-sub);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      padding: 10px 12px;
+      background-color: var(--card-bg);
+      border-top: 0.5px solid var(--border-color);
+      gap: 6px;
+      align-items: center;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-color);
+      border: 0.5px solid var(--border-color);
+      border-radius: 20px;
+      padding: 6px 12px;
+      min-width: 0;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .tool-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+      color: var(--text-sub);
+    }
+    .tool-btn:hover {
+      color: var(--accent-light);
+    }
+
+    .action-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--accent-color);
+      border: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .stickers-popup {
+      position: absolute;
+      bottom: 65px;
+      left: 12px;
+      right: 12px;
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      z-index: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    .sticker-item {
+      background: var(--bg-color);
+      border: 0.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+    .sticker-item:hover {
+      transform: scale(1.1);
+      border-color: var(--accent-light);
+    }
+    .sticker-item img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .settings-content {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background: var(--bg-color);
+      width: 100%;
+    }
+
+    .settings-section {
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .settings-section h3 {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 15px;
+      gap: 10px;
+    }
+
+    .settings-input {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      border: 0.5px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      width: 150px;
+      text-align: right;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .theme-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      gap: 4px;
+    }
+
+    .theme-card span {
+      font-size: 11px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .theme-card.active {
+      border: 2px solid var(--accent-light);
+    }
+
+    .btn-danger {
+      width: 100%;
+      background-color: #da3633;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .msg-menu-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .msg-menu-content {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px;
+      width: 310px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 0.5px solid var(--border-color);
+    }
+
+    .menu-btn {
+      background: var(--bg-color);
+      border: 0.5px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .tab-bar {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background-color: var(--card-bg);
+      border-top: 0.5px solid var(--border-color);
+      padding: 8px 0 20px 0;
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-sub);
+      font-size: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .tab-item.active {
+      color: var(--accent-light);
+    }
+
+    .tab-icon {
+      font-size: 20px;
+    }
+
+    .edit-textarea {
+      width: 100%;
+      height: 100px;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      border: 0.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      outline: none;
+      resize: none;
+    }
+  </style>
+
+  <!-- Интегрирован новый стабильный проект DinoMessenger (dinomessenger-54164) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5A47WRX29oi0X8lSwA8YsNyFjualyo4Y",
+      authDomain: "dinomessenger-54164.firebaseapp.com",
+      projectId: "dinomessenger-54164",
+      storageBucket: "dinomessenger-54164.firebasestorage.app",
+      messagingSenderId: "1034105314915",
+      appId: "1:1034105314915:web:cf8abd7e1735191e3f6256"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.db = db;
+    window.fbMethods = { doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs };
+  </script>
 </head>
-<body>
+<body class="theme-normal">
 
-    <header>🦖 Dino Messenger</header>
+  <div class="app-screen">
 
-    <div id="chat-container"></div>
+    <!-- 1. ЭКРАН РЕГИСТРАЦИИ -->
+    <div id="auth-screen" class="app-screen">
+      <div class="profile-setup">
+        <div style="margin-bottom: 12px;">
+          <svg width="84" height="84" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="26" fill="#238636" />
+            <path d="M 30 22 C 30 20, 33 20, 38 20 H 52 C 68 20, 80 32, 80 48 C 80 64, 68 76, 52 76 H 38 C 33 76, 30 76, 30 74 V 22 Z" fill="#FFFFFF" />
+            <path d="M 46 36 H 52 C 59 36, 64 41, 64 48 C 64 55, 59 60, 52 60 H 46 V 36 Z" fill="#0D1B12" />
+          </svg>
+        </div>
 
-    <form id="form">
-        <input type="text" id="username" placeholder="Имя" required>
-        <input type="text" id="message-input" placeholder="Введите сообщение..." required>
-        <button type="submit">Отправить</button>
-    </form>
+        <div class="avatar-preview" id="avatar-preview" onclick="selectNextAvatar()">🦖</div>
+        <span class="avatar-selector-label">Выберите иконку профиля:</span>
+        <div class="emoji-grid" id="emoji-grid">
+          <button type="button" class="emoji-option selected" onclick="selectAvatarEmoji('🦖')">🦖</button>
+          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦕')">🦕</button>
+          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🐇')">🐇</button>
+          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🐿️')">🐿️</button>
+          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦫')">🦫</button>
+          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦔')">🦔</button>
+        </div>
 
-    <!-- Подключаем Firebase через CDN -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        <h1 class="title">Dino Messenger</h1>
+        <p class="subtitle">Ваш уникальный игровой мессенджер</p>
 
-        // Твои реальные настройки базы данных
-        const firebaseConfig = {
-            apiKey: "AIzaSyA5A47WRX29oi0X8lSwA8YsNyFjualyo4Y",
-            authDomain: "dinomessenger-54164.firebaseapp.com",
-            projectId: "dinomessenger-54164",
-            storageBucket: "dinomessenger-54164.firebasestorage.app",
-            messagingSenderId: "1034105314915",
-            appId: "1:1034105314915:web:cf8abd7e1735191e3f6256"
-        };
+        <div class="form-group">
+          <input type="text" id="username" class="input-field" placeholder="Имя" autocomplete="off">
+          <input type="text" id="user-tag" class="input-field" placeholder="Юзернейм (@username)" autocomplete="off">
+        </div>
 
-        // Инициализация Firebase
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        <button id="register-btn" class="btn-primary">Войти в мир</button>
+      </div>
+    </div>
 
-        const chatContainer = document.getElementById('chat-container');
-        const form = document.getElementById('form');
-        const usernameInput = document.getElementById('username');
-        const messageInput = document.getElementById('message-input');
+    <!-- 2. ЭКРАН ЧАТОВ И КАНАЛОВ -->
+    <div id="chats-screen" class="app-screen hidden">
+      <div class="chats-header">
+        <div class="chats-title-box">
+          <span class="chats-title">Dino Messenger</span>
+        </div>
+      </div>
+      <div class="search-box">
+        <input type="text" class="search-input" id="search-users-input" placeholder="Поиск по юзернейму (@юз)..." autocomplete="off">
+      </div>
+      <div id="chats-container" class="chats-list">
+        <div class="chat-item" onclick="openSavedMessages()">
+          <div class="chat-avatar" style="background: linear-gradient(135deg, var(--accent-color), var(--border-color));">⭐</div>
+          <div class="chat-info">
+            <div class="chat-name-row"><span class="chat-name">Избранное</span></div>
+            <div class="chat-bottom-row"><div class="chat-last-msg">Личные заметки и файлы</div></div>
+          </div>
+        </div>
 
-        // Отправка сообщения в Firestore
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const text = messageInput.value.trim();
-            const sender = usernameInput.value.trim();
+        <div class="chat-item" onclick="openDinoNews()">
+          <div class="chat-avatar" style="background: none; border: none;">🦖</div>
+          <div class="chat-info">
+            <div class="chat-name-row">
+              <div class="chat-name-wrapper">
+                <span class="chat-name">Dino News</span>
+              </div>
+            </div>
+            <div class="chat-bottom-row"><div class="chat-last-msg" id="channel-list-desc">@dinonews — Официальный канал 🚀</div></div>
+          </div>
+        </div>
 
-            if (!text || !sender) return;
+        <div id="dynamic-users-list"></div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-item active" data-tab="chats"><span class="tab-icon">💬</span><span>Чаты</span></button>
+        <button class="tab-item" data-tab="settings"><span class="tab-icon">⚙️</span><span>Настройки</span></button>
+      </div>
+    </div>
 
-            try {
-                await addDoc(collection(db, "messages"), {
-                    name: sender,
-                    text: text,
-                    timestamp: serverTimestamp()
-                });
-                messageInput.value = '';
-            } catch (error) {
-                console.error("Ошибка при отправке сообщения: ", error);
-                alert("Не удалось отправить сообщение!");
-            }
-        });
+    <!-- 2.1 ИЗБРАННОЕ -->
+    <div id="saved-screen" class="app-screen hidden">
+      <div class="room-header">
+        <button class="back-btn" id="back-from-saved">&lt; Назад</button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="room-avatar" style="background: linear-gradient(135deg, var(--accent-color), var(--border-color)); font-size: 18px;">⭐</div>
+          <div>
+            <span style="font-size: 15px; font-weight: 600;">Избранное</span>
+            <div style="font-size: 11px; color: var(--text-sub);">Ваши личные заметки</div>
+          </div>
+        </div>
+      </div>
 
-        // Получение сообщений в реальном времени
-        const q = query(collection(db, "messages"), orderBy("timestamp", "asc"));
+      <div class="channel-screen-container">
+        <div class="channel-messages-list" id="saved-messages-list"></div>
         
-        onSnapshot(q, (snapshot) => {
-            chatContainer.innerHTML = '';
-            snapshot.forEach((doc) => {
-                const data = doc.data();
-                const messageDiv = document.createElement('div');
-                messageDiv.classList.add('message');
-                
-                messageDiv.innerHTML = `
-                    <div class="sender">${escapeHtml(data.name || 'Аноним')}</div>
-                    <div class="text">${escapeHtml(data.text || '')}</div>
-                `;
-                chatContainer.appendChild(messageDiv);
-            });
-            // Автопрокрутка вниз к последнему сообщению
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-        });
+        <div id="saved-stickers-popup" class="stickers-popup hidden">
+          <div class="sticker-item" onclick="sendSticker('saved', 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif')"><img src="https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('saved', 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif')"><img src="https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('saved', 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif')"><img src="https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('saved', 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif')"><img src="https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif"></div>
+        </div>
 
-        // Защита от XSS-инъекций
-        function escapeHtml(text) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        <div class="chat-input-bar">
+          <button class="tool-btn" onclick="toggleStickers('saved')" title="Стикеры">👾</button>
+          <button class="tool-btn" onclick="promptImage('saved')" title="Картинка">📎</button>
+          <div class="input-wrapper">
+            <input type="text" id="saved-message-input" class="chat-input" placeholder="Сохранить заметку..." autocomplete="off">
+          </div>
+          <button class="action-icon-btn" id="saved-send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.2 ЛИЧНЫЙ ЧАТ -->
+    <div id="private-screen" class="app-screen hidden">
+      <div class="room-header">
+        <button class="back-btn" id="back-from-private">&lt; Назад</button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div class="room-avatar" id="private-peer-avatar">🦖</div>
+          <div>
+            <span style="font-size: 15px; font-weight: 600;" id="private-peer-name">Пользователь</span>
+            <div style="font-size: 11px; color: var(--text-sub);" id="private-peer-tag">@username</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="channel-screen-container">
+        <div class="channel-messages-list" id="private-messages-list"></div>
+        
+        <div id="private-stickers-popup" class="stickers-popup hidden">
+          <div class="sticker-item" onclick="sendSticker('private', 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif')"><img src="https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('private', 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif')"><img src="https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('private', 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif')"><img src="https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('private', 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif')"><img src="https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif"></div>
+        </div>
+
+        <div class="chat-input-bar">
+          <button class="tool-btn" onclick="toggleStickers('private')" title="Стикеры">👾</button>
+          <button class="tool-btn" onclick="promptImage('private')" title="Картинка">📎</button>
+          <div class="input-wrapper">
+            <input type="text" id="private-message-input" class="chat-input" placeholder="Сообщение..." autocomplete="off">
+          </div>
+          <button class="action-icon-btn" id="private-send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. КАНАЛ -->
+    <div id="channel-screen" class="app-screen hidden">
+      <div class="room-header" id="channel-header-btn" style="justify-content: space-between; cursor: pointer;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="back-btn" id="back-from-channel" onclick="event.stopPropagation();">&lt; Назад</button>
+          <span style="font-size: 15px; font-weight: 600;">Dino News</span>
+        </div>
+        <span style="font-size: 13px; color: var(--text-sub);">@dinonews</span>
+      </div>
+
+      <div class="channel-screen-container">
+        <div class="channel-messages-list" id="channel-messages-list"></div>
+        
+        <div id="channel-stickers-popup" class="stickers-popup hidden">
+          <div class="sticker-item" onclick="sendSticker('channel', 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif')"><img src="https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('channel', 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif')"><img src="https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('channel', 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif')"><img src="https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('channel', 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif')"><img src="https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif"></div>
+        </div>
+
+        <div class="chat-input-bar hidden" id="channel-input-bar">
+          <button class="tool-btn" onclick="toggleStickers('channel')" title="Стикеры">👾</button>
+          <button class="tool-btn" onclick="promptImage('channel')" title="Картинка">📎</button>
+          <div class="input-wrapper">
+            <input type="text" id="channel-message-input" class="chat-input" placeholder="Написать в канал..." autocomplete="off">
+          </div>
+          <button class="action-icon-btn" id="channel-send-btn">➤</button>
+        </div>
+        
+        <div class="channel-readonly-bar" id="channel-readonly-bar">Только администраторы могут публиковать посты</div>
+      </div>
+    </div>
+
+    <!-- 3.1 НАСТРОЙКИ КАНАЛА -->
+    <div id="channel-edit-screen" class="app-screen hidden">
+      <div class="room-header">
+        <button class="back-btn" id="back-from-channel-edit">&lt; Назад</button>
+        <span class="chats-title">Настройки канала</span>
+      </div>
+      <div class="settings-content">
+        <div class="settings-section">
+          <h3>Описание канала</h3>
+          <textarea id="channel-bio-input" class="edit-textarea" placeholder="Введите описание канала..."></textarea>
+        </div>
+        <button id="save-channel-settings-btn" class="btn-primary">Сохранить изменения</button>
+      </div>
+    </div>
+
+    <!-- 4. НАСТРОЙКИ -->
+    <div id="settings-screen" class="app-screen hidden">
+      <div class="chats-header"><span class="chats-title">Настройки</span></div>
+      <div class="settings-content">
+        <div class="settings-section">
+          <h3>Профиль</h3>
+          <div class="settings-row">
+            <span>Ваше имя</span>
+            <input type="text" id="settings-name-input" class="settings-input" placeholder="Имя">
+          </div>
+          <div class="settings-row">
+            <span>Ваш юзернейм</span>
+            <input type="text" id="settings-tag-input" class="settings-input" placeholder="@username">
+          </div>
+          <button id="save-profile-btn" class="btn-primary" style="margin-top: 10px; padding: 10px; font-size: 14px;">Сохранить профиль</button>
+        </div>
+
+        <div class="settings-section">
+          <h3>Тема оформления</h3>
+          <div class="theme-grid">
+            <div class="theme-card active" onclick="applyTheme('normal')">🟩<span>Normal</span></div>
+            <div class="theme-card" onclick="applyTheme('black')">⬛<span>Black</span></div>
+            <div class="theme-card" onclick="applyTheme('orange')">🟧<span>Orange</span></div>
+            <div class="theme-card" onclick="applyTheme('white')">⬜<span>White</span></div>
+          </div>
+        </div>
+
+        <button id="logout-btn" class="btn-danger">Выйти из аккаунта</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-item" data-tab="chats"><span class="tab-icon">💬</span><span>Чаты</span></button>
+        <button class="tab-item active" data-tab="settings"><span class="tab-icon">⚙️</span><span>Настройки</span></button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- МЕНЮ УПРАВЛЕНИЯ СООБЩЕНИЕМ -->
+  <div id="msg-menu-modal" class="msg-menu-overlay hidden">
+    <div class="msg-menu-content">
+      <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); text-align: center;">Управление сообщением</h3>
+      <button class="menu-btn" id="edit-post-btn">✏️ Редактировать</button>
+      <button class="menu-btn" id="delete-post-btn" style="color: #f85149;">🗑️ Удалить</button>
+      <button class="menu-btn" id="close-msg-menu-btn">Отмена</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
+  <div id="edit-post-modal" class="msg-menu-overlay hidden">
+    <div class="msg-menu-content">
+      <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); text-align: center;">Редактировать сообщение</h3>
+      <textarea id="edit-post-textarea" class="edit-textarea"></textarea>
+      <div style="display: flex; gap: 8px; margin-top: 10px;">
+        <button class="menu-btn" id="confirm-edit-post-btn" style="flex: 1; background: var(--accent-color); color: white;">Сохранить</button>
+        <button class="menu-btn" id="cancel-edit-post-btn" style="flex: 1;">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    let selectedAvatarEmoji = '🦖';
+    let currentChannelDesc = '@dinonews — Официальный канал 🚀';
+    let activeMsgId = null;
+    let activeMsgText = '';
+    let activeMsgType = '';
+    let currentChatPeer = null; 
+    let privateUnsub = null;
+
+    function normalizeTag(tag) {
+      if (!tag) return '';
+      return tag.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+    }
+
+    function getPrivateChatId(tag1, tag2) {
+      const clean1 = normalizeTag(tag1);
+      const clean2 = normalizeTag(tag2);
+      return [clean1, clean2].sort().join('_vs_');
+    }
+
+    window.selectAvatarEmoji = function(emoji) {
+      selectedAvatarEmoji = emoji;
+      document.getElementById('avatar-preview').textContent = emoji;
+      document.querySelectorAll('.emoji-option').forEach(btn => {
+        btn.classList.toggle('selected', btn.textContent === emoji);
+      });
+    };
+
+    window.applyTheme = function(themeName) {
+      document.body.className = '';
+      if (themeName !== 'normal') document.body.classList.add(`theme-${themeName}`);
+      else document.body.classList.add('theme-normal');
+      localStorage.setItem('app_theme', themeName);
+      
+      document.querySelectorAll('.theme-card').forEach(card => {
+        card.classList.toggle('active', card.getAttribute('onclick')?.includes(themeName));
+      });
+    };
+    if (localStorage.getItem('app_theme')) {
+      applyTheme(localStorage.getItem('app_theme'));
+    }
+
+    function showScreen(screen) {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('chats-screen').classList.add('hidden');
+      document.getElementById('saved-screen').classList.add('hidden');
+      document.getElementById('private-screen').classList.add('hidden');
+      document.getElementById('channel-screen').classList.add('hidden');
+      document.getElementById('channel-edit-screen').classList.add('hidden');
+      document.getElementById('settings-screen').classList.add('hidden');
+      screen.classList.remove('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const savedUser = localStorage.getItem('app_username');
+      if (savedUser) {
+        showScreen(document.getElementById('chats-screen'));
+        document.getElementById('settings-name-input').value = savedUser;
+        document.getElementById('settings-tag-input').value = localStorage.getItem('app_usertag') || '';
+        loadUsersList();
+      }
+    });
+
+    document.getElementById('register-btn').addEventListener('click', async () => {
+      const name = document.getElementById('username').value.trim();
+      const tag = document.getElementById('user-tag').value.trim();
+      if (!name || !tag) { alert("Заполните имя и юзернейм!"); return; }
+      const formattedTag = tag.startsWith('@') ? tag : '@' + tag;
+      localStorage.setItem('app_username', name);
+      localStorage.setItem('app_usertag', formattedTag);
+      localStorage.setItem('app_avatar', selectedAvatarEmoji);
+
+      try {
+        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "users", formattedTag), {
+          name, tag: formattedTag, avatar: selectedAvatarEmoji, joined: Date.now()
+        });
+      } catch (e) {}
+
+      showScreen(document.getElementById('chats-screen'));
+      loadUsersList();
+    });
+
+    document.getElementById('save-profile-btn').addEventListener('click', async () => {
+      const newName = document.getElementById('settings-name-input').value.trim();
+      let newTag = document.getElementById('settings-tag-input').value.trim();
+      if (!newName || !newTag) return;
+      if (!newTag.startsWith('@')) newTag = '@' + newTag;
+
+      localStorage.setItem('app_username', newName);
+      localStorage.setItem('app_usertag', newTag);
+      try {
+        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "users", newTag), {
+          name: newName,
+          tag: newTag,
+          avatar: localStorage.getItem('app_avatar') || '🦖'
+        }, { merge: true });
+        alert("Профиль обновлен!");
+      } catch (err) { alert("Сохранено!"); }
+    });
+
+    document.querySelectorAll('.tab-item').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabName = tab.getAttribute('data-tab');
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        if (tabName === 'chats') {
+          showScreen(document.getElementById('chats-screen'));
+          loadUsersList();
+        } else if (tabName === 'settings') {
+          showScreen(document.getElementById('settings-screen'));
+          document.getElementById('settings-name-input').value = localStorage.getItem('app_username') || '';
+          document.getElementById('settings-tag-input').value = localStorage.getItem('app_usertag') || '';
         }
-    </script>
+      });
+    });
+
+    async function loadUsersList(filter = '') {
+      const container = document.getElementById('dynamic-users-list');
+      const myTag = localStorage.getItem('app_usertag');
+      const myNormTag = normalizeTag(myTag);
+
+      try {
+        const snapshot = await window.fbMethods.getDocs(window.fbMethods.collection(window.db, "users"));
+        container.innerHTML = '';
+        snapshot.forEach(docSnap => {
+          const user = docSnap.data();
+          const userTag = user.tag || docSnap.id;
+          
+          if (normalizeTag(userTag) !== myNormTag) {
+            if (filter && !userTag.toLowerCase().includes(filter) && !(user.name || '').toLowerCase().includes(filter)) return;
+
+            const item = document.createElement('div');
+            item.className = 'chat-item';
+            item.innerHTML = `
+              <div class="chat-avatar">${user.avatar || '🦖'}</div>
+              <div class="chat-info">
+                <div class="chat-name-row"><span class="chat-name">${user.name || 'Пользователь'}</span></div>
+                <div class="chat-bottom-row"><div class="chat-last-msg">${userTag}</div></div>
+              </div>
+            `;
+            item.onclick = () => openPrivateChat({ name: user.name || 'Пользователь', tag: userTag, avatar: user.avatar || '🦖' });
+            container.appendChild(item);
+          }
+        });
+      } catch(e) {}
+    }
+
+    document.getElementById('search-users-input').addEventListener('input', (e) => {
+      loadUsersList(e.target.value.trim().toLowerCase());
+    });
+
+    window.openPrivateChat = function(user) {
+      currentChatPeer = user;
+      document.getElementById('private-peer-name').textContent = user.name;
+      document.getElementById('private-peer-tag').textContent = user.tag;
+      document.getElementById('private-peer-avatar').textContent = user.avatar || '🦖';
+      showScreen(document.getElementById('private-screen'));
+      loadPrivateMessages();
+    };
+
+    document.getElementById('back-from-private').addEventListener('click', () => {
+      if (privateUnsub) privateUnsub();
+      showScreen(document.getElementById('chats-screen'));
+    });
+
+    document.getElementById('private-send-btn').addEventListener('click', async () => {
+      const input = document.getElementById('private-message-input');
+      const text = input.value.trim();
+      if (!text || !currentChatPeer) return;
+      await sendPrivateContent(text);
+      input.value = '';
+    });
+
+    document.getElementById('private-message-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('private-send-btn').click();
+    });
+
+    async function sendPrivateContent(contentHtml) {
+      const myTag = localStorage.getItem('app_usertag');
+      const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
+      try {
+        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `chats/${chatId}/messages`), {
+          text: contentHtml,
+          time: Date.now(),
+          sender: normalizeTag(myTag),
+          reactions: { '🔥': 0, '❤️': 0, '👍': 0 }
+        });
+      } catch(e) { alert("Не удалось отправить сообщение"); }
+    }
+
+    function loadPrivateMessages() {
+      const list = document.getElementById('private-messages-list');
+      const myTag = localStorage.getItem('app_usertag');
+      const myNormTag = normalizeTag(myTag);
+      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
+      if (!myTag || !currentChatPeer) return;
+
+      if (privateUnsub) privateUnsub();
+
+      const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
+      list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка диалога...</div>`;
+
+      privateUnsub = window.fbMethods.onSnapshot(
+        window.fbMethods.query(window.fbMethods.collection(window.db, `chats/${chatId}/messages`), window.fbMethods.orderBy("time", "asc")),
+        (snapshot) => {
+          list.innerHTML = '';
+          if (snapshot.empty) {
+            list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Здесь пока нет сообщений. Напишите привет! 👋</div>`;
+            return;
+          }
+          snapshot.forEach(docSnap => {
+            const msg = docSnap.data();
+            const msgId = docSnap.id;
+            const isOutgoing = normalizeTag(msg.sender) === myNormTag;
+            const reactions = msg.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
+
+            const containerEl = document.createElement('div');
+            containerEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
+            
+            const avatarHtml = `<div class="msg-avatar">${isOutgoing ? myAvatar : (currentChatPeer.avatar || '🦖')}</div>`;
+            const contentHtml = `
+              <div class="message">
+                <div>${msg.text}</div>
+                <div class="reactions-row">
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
+                </div>
+              </div>
+            `;
+
+            containerEl.innerHTML = isOutgoing ? (contentHtml + avatarHtml) : (avatarHtml + contentHtml);
+
+            containerEl.addEventListener('click', () => {
+              if (isOutgoing) {
+                activeMsgId = msgId;
+                activeMsgText = msg.text;
+                activeMsgType = 'private';
+                document.getElementById('msg-menu-modal').classList.remove('hidden');
+              }
+            });
+
+            list.appendChild(containerEl);
+          });
+          list.scrollTop = list.scrollHeight;
+        }
+      );
+    }
+
+    window.toggleStickers = function(type) {
+      document.getElementById(`${type}-stickers-popup`).classList.toggle('hidden');
+    };
+
+    window.promptImage = async function(type) {
+      const url = prompt("Введите прямую ссылку на картинку (URL):");
+      if (!url) return;
+      if (type === 'private') sendPrivateContent(`<img src="${url}" alt="image">`);
+      else sendMessageContent(type, `<img src="${url}" alt="image">`);
+    };
+
+    window.sendSticker = function(type, stickerUrl) {
+      document.getElementById(`${type}-stickers-popup`).classList.add('hidden');
+      const html = `<img src="${stickerUrl}" class="sticker-img" alt="animated-sticker">`;
+      if (type === 'private') sendPrivateContent(html);
+      else sendMessageContent(type, html);
+    };
+
+    async function sendMessageContent(type, contentHtml) {
+      const myTag = localStorage.getItem('app_usertag');
+      const path = type === 'channel' ? 'channel_posts' : `users/${myTag}/saved_messages`;
+      try {
+        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, path), {
+          text: contentHtml,
+          time: Date.now(),
+          sender: myTag,
+          reactions: { '🔥': 0, '❤️': 0, '👍': 0 }
+        });
+      } catch(e) { alert("Не удалось отправить"); }
+    }
+
+    window.addReaction = async function(type, msgId, emoji, currentReactions) {
+      const myTag = localStorage.getItem('app_usertag');
+      let path = '';
+      if (type === 'channel') path = 'channel_posts';
+      else if (type === 'saved') path = `users/${myTag}/saved_messages`;
+      else if (type === 'private') {
+        const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
+        path = `chats/${chatId}/messages`;
+      }
+
+      let reactions = currentReactions || { '🔥': 0, '❤️': 0, '👍': 0 };
+      reactions[emoji] = (reactions[emoji] || 0) + 1;
+
+      try {
+        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, path, msgId), { reactions: reactions });
+      } catch(e) {}
+    };
+
+    window.openSavedMessages = function() {
+      showScreen(document.getElementById('saved-screen'));
+      loadSavedMessages();
+    };
+    document.getElementById('back-from-saved').addEventListener('click', () => showScreen(document.getElementById('chats-screen')));
+
+    document.getElementById('saved-send-btn').addEventListener('click', async () => {
+      const input = document.getElementById('saved-message-input');
+      const text = input.value.trim();
+      if (!text) return;
+      await sendMessageContent('saved', text);
+      input.value = '';
+    });
+    document.getElementById('saved-message-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('saved-send-btn').click();
+    });
+
+    function loadSavedMessages() {
+      const list = document.getElementById('saved-messages-list');
+      const myTag = localStorage.getItem('app_usertag');
+      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
+      if (!myTag) return;
+
+      list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка...</div>`;
+
+      window.fbMethods.onSnapshot(
+        window.fbMethods.query(window.fbMethods.collection(window.db, `users/${myTag}/saved_messages`), window.fbMethods.orderBy("time", "asc")),
+        (snapshot) => {
+          list.innerHTML = '';
+          if (snapshot.empty) {
+            list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Ваши заметки пусты. Напишите что-нибудь!</div>`;
+            return;
+          }
+          snapshot.forEach(docSnap => {
+            const msg = docSnap.data();
+            const msgId = docSnap.id;
+            const reactions = msg.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
+
+            const containerEl = document.createElement('div');
+            containerEl.className = 'message-container outgoing';
+            containerEl.innerHTML = `
+              <div class="message">
+                <div>${msg.text}</div>
+                <div class="reactions-row">
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('saved', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('saved', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('saved', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
+                </div>
+              </div>
+              <div class="msg-avatar">${myAvatar}</div>
+            `;
+
+            containerEl.addEventListener('click', () => {
+              activeMsgId = msgId;
+              activeMsgText = msg.text;
+              activeMsgType = 'saved';
+              document.getElementById('msg-menu-modal').classList.remove('hidden');
+            });
+
+            list.appendChild(containerEl);
+          });
+          list.scrollTop = list.scrollHeight;
+        }
+      );
+    }
+
+    window.openDinoNews = function() {
+      showScreen(document.getElementById('channel-screen'));
+      const myTag = localStorage.getItem('app_usertag');
+      if (myTag === '@dinonews') {
+        document.getElementById('channel-input-bar').classList.remove('hidden');
+        document.getElementById('channel-readonly-bar').classList.add('hidden');
+      } else {
+        document.getElementById('channel-input-bar').classList.add('hidden');
+        document.getElementById('channel-readonly-bar').classList.remove('hidden');
+      }
+      loadChannelMessages();
+    };
+
+    document.getElementById('back-from-channel').addEventListener('click', () => showScreen(document.getElementById('chats-screen')));
+
+    document.getElementById('channel-header-btn').addEventListener('click', () => {
+      if (localStorage.getItem('app_usertag') !== '@dinonews') {
+        alert("Только создатель (@dinonews) может менять настройки канала!");
+        return;
+      }
+      document.getElementById('channel-bio-input').value = currentChannelDesc;
+      showScreen(document.getElementById('channel-edit-screen'));
+    });
+    document.getElementById('back-from-channel-edit').addEventListener('click', () => showScreen(document.getElementById('channel-screen')));
+
+    document.getElementById('save-channel-settings-btn').addEventListener('click', async () => {
+      const newDesc = document.getElementById('channel-bio-input').value.trim();
+      try {
+        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "channels", "dinonews"), { description: newDesc }, { merge: true });
+        currentChannelDesc = newDesc;
+        document.getElementById('channel-list-desc').textContent = newDesc;
+        showScreen(document.getElementById('channel-screen'));
+      } catch(e) {}
+    });
+
+    document.getElementById('channel-send-btn').addEventListener('click', async () => {
+      const input = document.getElementById('channel-message-input');
+      const text = input.value.trim();
+      if (!text) return;
+      await sendMessageContent('channel', text);
+      input.value = '';
+    });
+    document.getElementById('channel-message-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('channel-send-btn').click();
+    });
+
+    function loadChannelMessages() {
+      const list = document.getElementById('channel-messages-list');
+      list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка постов...</div>`;
+      
+      window.fbMethods.onSnapshot(
+        window.fbMethods.query(window.fbMethods.collection(window.db, "channel_posts"), window.fbMethods.orderBy("time", "asc")),
+        (snapshot) => {
+          list.innerHTML = '';
+          if (snapshot.empty) {
+            list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Пока нет постов в канале</div>`;
+            return;
+          }
+          snapshot.forEach(docSnap => {
+            const post = docSnap.data();
+            const msgId = docSnap.id;
+            const reactions = post.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
+
+            const containerEl = document.createElement('div');
+            containerEl.className = 'message-container incoming';
+            containerEl.style.width = '100%';
+            containerEl.innerHTML = `
+              <div class="msg-avatar">🦖</div>
+              <div class="message" style="flex:1;">
+                <span class="message-sender-tag">Dino News 🦖</span>
+                <div>${post.text}</div>
+                <div class="reactions-row">
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('channel', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('channel', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
+                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('channel', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
+                </div>
+              </div>
+            `;
+
+            containerEl.addEventListener('click', () => {
+              if (localStorage.getItem('app_usertag') === '@dinonews') {
+                activeMsgId = msgId;
+                activeMsgText = post.text;
+                activeMsgType = 'channel';
+                document.getElementById('msg-menu-modal').classList.remove('hidden');
+              }
+            });
+
+            list.appendChild(containerEl);
+          });
+          list.scrollTop = list.scrollHeight;
+        }
+      );
+    }
+
+    document.getElementById('close-msg-menu-btn').addEventListener('click', () => document.getElementById('msg-menu-modal').classList.add('hidden'));
+
+    document.getElementById('delete-post-btn').addEventListener('click', async () => {
+      document.getElementById('msg-menu-modal').classList.add('hidden');
+      if (!activeMsgId) return;
+      if (confirm("Удалить сообщение?")) {
+        const myTag = localStorage.getItem('app_usertag');
+        let path = '';
+        if (activeMsgType === 'channel') path = 'channel_posts';
+        else if (activeMsgType === 'saved') path = `users/${myTag}/saved_messages`;
+        else if (activeMsgType === 'private') {
+          const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
+          path = `chats/${chatId}/messages`;
+        }
+        await window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, path, activeMsgId));
+      }
+    });
+
+    document.getElementById('edit-post-btn').addEventListener('click', () => {
+      document.getElementById('msg-menu-modal').classList.add('hidden');
+      document.getElementById('edit-post-textarea').value = activeMsgText;
+      document.getElementById('edit-post-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('cancel-edit-post-btn').addEventListener('click', () => document.getElementById('edit-post-modal').classList.add('hidden'));
+
+    document.getElementById('confirm-edit-post-btn').addEventListener('click', async () => {
+      const newText = document.getElementById('edit-post-textarea').value.trim();
+      document.getElementById('edit-post-modal').classList.add('hidden');
+      if (!activeMsgId || !newText) return;
+
+      const myTag = localStorage.getItem('app_usertag');
+      let path = '';
+      if (activeMsgType === 'channel') path = 'channel_posts';
+      else if (activeMsgType === 'saved') path = `users/${myTag}/saved_messages`;
+      else if (activeMsgType === 'private') {
+        const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
+        path = `chats/${chatId}/messages`;
+      }
+      await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, path, activeMsgId), { text: newText });
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.clear();
+      location.reload();
+    });
+
+    // Функция переключения аватарки по клику на большой круг
+    window.selectNextAvatar = function() {
+      const emojis = ['🦖', '🦕', '🐇', '🐿️', '🦫', '🦔'];
+      const currentIndex = emojis.indexOf(selectedAvatarEmoji);
+      const nextIndex = (currentIndex + 1) % emojis.length;
+      window.selectAvatarEmoji(emojis[nextIndex]);
+    };
+  </script>
 </body>
 </html>
