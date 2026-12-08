@@ -110,7 +110,7 @@
     }
 
     .profile-setup {
-      padding: 20px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -118,23 +118,51 @@
       overflow-y: auto;
     }
 
+    .auth-mode-switch {
+      display: flex;
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+
+    .auth-mode-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-mode-btn.active {
+      background-color: var(--accent-color);
+      color: #ffffff;
+    }
+
     .avatar-preview {
-      width: 90px;
-      height: 90px;
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
       background-color: var(--card-bg);
       border: 2px solid var(--accent-color);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 45px;
-      margin-bottom: 8px;
+      font-size: 38px;
+      margin-bottom: 6px;
       overflow: hidden;
       cursor: pointer;
     }
 
     .avatar-selector-label {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--text-sub);
       margin-bottom: 6px;
     }
@@ -145,7 +173,7 @@
       gap: 6px;
       justify-content: center;
       max-width: 100%;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       background-color: var(--card-bg);
       padding: 8px;
       border-radius: 12px;
@@ -155,7 +183,7 @@
     .emoji-option {
       background: none;
       border: none;
-      font-size: 22px;
+      font-size: 20px;
       cursor: pointer;
       padding: 4px;
       border-radius: 8px;
@@ -168,15 +196,15 @@
     .title {
       font-size: 22px;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
       text-align: center;
       color: var(--accent-light);
     }
 
     .subtitle {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--text-sub);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       text-align: center;
     }
 
@@ -184,8 +212,8 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .input-field {
@@ -193,14 +221,41 @@
       background: transparent;
       border: none;
       border-bottom: 1px solid var(--border-color);
-      padding: 10px 4px;
+      padding: 9px 4px;
       color: var(--text-main);
-      font-size: 16px;
+      font-size: 15px;
       outline: none;
     }
 
     .input-field::placeholder {
       color: var(--text-sub);
+    }
+
+    .auth-hint {
+      width: 100%;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .security-code-box {
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--accent-light);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .security-code-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--accent-light);
+      margin: 6px 0;
+      user-select: all;
     }
 
     .btn-primary {
@@ -209,11 +264,24 @@
       color: #ffffff;
       border: none;
       border-radius: 12px;
-      padding: 14px;
+      padding: 13px;
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 0.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
     }
 
     .chats-header {
@@ -237,6 +305,22 @@
       font-weight: 700;
       color: var(--accent-light);
       letter-spacing: 0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lock-btn {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 0.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
     }
 
     .create-group-btn {
@@ -713,8 +797,17 @@
       border-radius: 8px;
       font-size: 14px;
       outline: none;
-      width: 150px;
+      width: 160px;
       text-align: right;
+    }
+
+    .security-log-list {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .theme-grid {
@@ -764,18 +857,20 @@
     .msg-menu-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.82);
       display: flex;
       justify-content: center;
       align-items: center;
-      z-index: 1000;
+      z-index: 2000;
+      padding: 16px;
     }
 
     .msg-menu-content {
       background: var(--card-bg);
       border-radius: 16px;
-      padding: 16px;
-      width: 310px;
+      padding: 18px;
+      width: 100%;
+      max-width: 330px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -864,37 +959,50 @@
 
   <div class="app-screen">
 
-    <!-- 1. ЭКРАН РЕГИСТРАЦИИ -->
+    <!-- 1. ЭКРАН ВХОДА И РЕГИСТРАЦИИ -->
     <div id="auth-screen" class="app-screen">
       <div class="profile-setup">
-        <div style="margin-bottom: 12px;">
-          <svg width="84" height="84" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div style="margin-bottom: 8px;">
+          <svg width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="100" height="100" rx="26" fill="#238636" />
             <path d="M 30 22 C 30 20, 33 20, 38 20 H 52 C 68 20, 80 32, 80 48 C 80 64, 68 76, 52 76 H 38 C 33 76, 30 76, 30 74 V 22 Z" fill="#FFFFFF" />
             <path d="M 46 36 H 52 C 59 36, 64 41, 64 48 C 64 55, 59 60, 52 60 H 46 V 36 Z" fill="#0D1B12" />
           </svg>
         </div>
 
-        <div class="avatar-preview" id="avatar-preview" onclick="selectNextAvatar()">🦖</div>
-        <span class="avatar-selector-label">Выберите иконку профиля:</span>
-        <div class="emoji-grid" id="emoji-grid">
-          <button type="button" class="emoji-option selected" onclick="selectAvatarEmoji('🦖')">🦖</button>
-          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦕')">🦕</button>
-          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🐇')">🐇</button>
-          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🐿️')">🐿️</button>
-          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦫')">🦫</button>
-          <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦔')">🦔</button>
+        <h1 class="title">Dino Messenger</h1>
+        <p class="subtitle">Защищённый игровой мессенджер</p>
+
+        <div class="auth-mode-switch">
+          <button type="button" class="auth-mode-btn active" id="mode-register-btn" onclick="switchAuthMode('register')">Регистрация</button>
+          <button type="button" class="auth-mode-btn" id="mode-login-btn" onclick="switchAuthMode('login')">Войти</button>
         </div>
 
-        <h1 class="title">Dino Messenger</h1>
-        <p class="subtitle">Ваш уникальный игровой мессенджер</p>
+        <div id="register-avatar-block" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+          <div class="avatar-preview" id="avatar-preview" onclick="selectNextAvatar()">🦖</div>
+          <span class="avatar-selector-label">Выберите иконку профиля:</span>
+          <div class="emoji-grid" id="emoji-grid">
+            <button type="button" class="emoji-option selected" onclick="selectAvatarEmoji('🦖')">🦖</button>
+            <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦕')">🦕</button>
+            <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🐇')">🐇</button>
+            <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🐿️')">🐿️</button>
+            <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦫')">🦫</button>
+            <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦔')">🦔</button>
+          </div>
+        </div>
 
         <div class="form-group">
           <input type="text" id="username" class="input-field" placeholder="Имя" autocomplete="off">
           <input type="text" id="user-tag" class="input-field" placeholder="Юзернейм (@username)" autocomplete="off">
+          <input type="password" id="user-password" class="input-field" placeholder="Пароль (минимум 6 символов)" autocomplete="new-password">
+          <input type="text" id="login-device-code" class="input-field hidden" placeholder="Код нового устройства (если не в списке доверенных)" autocomplete="off">
         </div>
 
-        <button id="register-btn" class="btn-primary">Войти в мир</button>
+        <div class="auth-hint" id="auth-hint-text">
+          После создания аккаунта вы получите секретный код устройства — сохраните его для входа с других устройств.
+        </div>
+
+        <button id="auth-submit-btn" class="btn-primary">Создать аккаунт</button>
       </div>
     </div>
 
@@ -904,7 +1012,10 @@
         <div class="chats-title-box">
           <span class="chats-title">Dino Messenger</span>
         </div>
-        <button class="create-group-btn" id="open-create-group-btn">+ Группа</button>
+        <div class="header-actions">
+          <button class="lock-btn" id="quick-lock-btn" title="Заблокировать экран">🔒</button>
+          <button class="create-group-btn" id="open-create-group-btn">+ Группа</button>
+        </div>
       </div>
       <div class="search-box">
         <input type="text" class="search-input" id="search-users-input" placeholder="Поиск по юзернейму (@юз) или группе..." autocomplete="off">
@@ -1102,9 +1213,33 @@
           </div>
           <div class="settings-row">
             <span>Ваш юзернейм</span>
-            <input type="text" id="settings-tag-input" class="settings-input" placeholder="@username">
+            <input type="text" id="settings-tag-input" class="settings-input" placeholder="@username" readonly style="opacity: 0.7;">
           </div>
           <button id="save-profile-btn" class="btn-primary" style="margin-top: 10px; padding: 10px; font-size: 14px;">Сохранить профиль</button>
+        </div>
+
+        <div class="settings-section">
+          <h3>Мега-защита аккаунта</h3>
+          <div class="settings-row">
+            <span>Код нового устройства</span>
+            <strong id="settings-device-code" style="color: var(--accent-light); letter-spacing: 2px; user-select: all;">------</strong>
+          </div>
+          <button id="rotate-device-code-btn" class="btn-secondary">Перевыпустить код устройства</button>
+
+          <div class="settings-row" style="margin-top: 10px;">
+            <span>PIN блокировки экрана</span>
+            <input type="password" id="settings-pin-input" class="settings-input" placeholder="4-8 цифр" maxlength="8" autocomplete="new-password">
+          </div>
+          <button id="save-pin-btn" class="btn-secondary">Сохранить / включить PIN</button>
+          <button id="clear-pin-btn" class="btn-secondary">Отключить PIN</button>
+
+          <div class="settings-row" style="margin-top: 10px;">
+            <span>Новый пароль</span>
+            <input type="password" id="settings-new-pass-input" class="settings-input" placeholder="Мин. 6 символов" autocomplete="new-password">
+          </div>
+          <button id="change-password-btn" class="btn-primary" style="margin-top: 8px; padding: 10px; font-size: 14px;">Обновить пароль</button>
+
+          <div class="security-log-list" id="security-events-list"></div>
         </div>
 
         <div class="settings-section">
@@ -1125,6 +1260,30 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО КОДА УСТРОЙСТВА ПРИ РЕГИСТРАЦИИ -->
+  <div id="new-account-code-modal" class="msg-menu-overlay hidden">
+    <div class="msg-menu-content">
+      <h3 style="font-size: 16px; font-weight: 700; color: var(--accent-light); text-align: center;">Сохраните код устройства</h3>
+      <p style="font-size: 12px; color: var(--text-sub); text-align: center; line-height: 1.4;">
+        Если вы захотите войти в этот аккаунт с другого телефона или браузера, понадобится этот код:
+      </p>
+      <div class="security-code-box">
+        <div class="security-code-value" id="modal-device-code">------</div>
+      </div>
+      <button class="menu-btn" id="close-new-code-modal-btn" style="background: var(--accent-color); color: white;">Я сохранил код</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН БЛОКИРОВКИ ПО PIN -->
+  <div id="pin-lock-modal" class="msg-menu-overlay hidden">
+    <div class="msg-menu-content">
+      <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); text-align: center;">🔒 Экран заблокирован</h3>
+      <p style="font-size: 12px; color: var(--text-sub); text-align: center;">Введите PIN-код для доступа к чатам</p>
+      <input type="password" id="unlock-pin-input" class="input-field" style="text-align: center; letter-spacing: 4px;" placeholder="PIN-код" autocomplete="off">
+      <button class="menu-btn" id="unlock-pin-btn" style="background: var(--accent-color); color: white;">Разблокировать</button>
+    </div>
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО СОЗДАНИЯ ГРУППЫ -->
@@ -1163,6 +1322,7 @@
   </div>
 
   <script type="module">
+    let authMode = 'register'; // 'register' | 'login'
     let selectedAvatarEmoji = '🦖';
     let currentChannelDesc = '@dinonews — Официальный канал 🚀';
     let activeMsgId = null;
@@ -1177,8 +1337,8 @@
     const msgCache = {};
     const usersProfileCache = {};
     const groupsCache = {};
-    const chatPreviews = {}; // key: peerNorm -> { text, time, count, typingName }
-    const groupPreviews = {}; // key: groupId -> { text, time, count, typingName }
+    const chatPreviews = {};
+    const groupPreviews = {};
     const privateMessageUnsubs = {};
     const groupMessageUnsubs = {};
 
@@ -1191,6 +1351,65 @@
       const clean = normalizeTag(tag);
       return clean ? '@' + clean : '@user';
     }
+
+    function getOrCreateDeviceId() {
+      let did = localStorage.getItem('dino_device_id');
+      if (!did) {
+        did = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        localStorage.setItem('dino_device_id', did);
+      }
+      return did;
+    }
+
+    function generateSixDigitCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    async function hashValue(raw, salt) {
+      const enc = new TextEncoder();
+      const data = enc.encode(`${salt}::${raw}::dinomessenger_mega_v2`);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getBruteforceKey(normTag) {
+      return `dino_bf_${normTag}`;
+    }
+
+    function getBruteforceState(normTag) {
+      try {
+        return JSON.parse(localStorage.getItem(getBruteforceKey(normTag)) || '{"fails":0,"lockUntil":0}');
+      } catch (e) {
+        return { fails: 0, lockUntil: 0 };
+      }
+    }
+
+    function recordFailedLogin(normTag) {
+      const st = getBruteforceState(normTag);
+      const now = Date.now();
+      const fails = (st.lockUntil && st.lockUntil > now ? st.fails : st.fails) + 1;
+      const lockUntil = fails >= 5 ? now + 15 * 60 * 1000 : 0;
+      localStorage.setItem(getBruteforceKey(normTag), JSON.stringify({ fails, lockUntil }));
+      return { fails, lockUntil };
+    }
+
+    function resetBruteforceState(normTag) {
+      localStorage.removeItem(getBruteforceKey(normTag));
+    }
+
+    window.switchAuthMode = function(mode) {
+      authMode = mode;
+      const isRegister = mode === 'register';
+      document.getElementById('mode-register-btn').classList.toggle('active', isRegister);
+      document.getElementById('mode-login-btn').classList.toggle('active', !isRegister);
+      document.getElementById('register-avatar-block').classList.toggle('hidden', !isRegister);
+      document.getElementById('username').classList.toggle('hidden', !isRegister);
+      document.getElementById('login-device-code').classList.toggle('hidden', isRegister);
+      document.getElementById('auth-submit-btn').textContent = isRegister ? 'Создать аккаунт' : 'Войти в аккаунт';
+      document.getElementById('auth-hint-text').textContent = isRegister
+        ? 'После создания аккаунта вы получите секретный код устройства — сохраните его для входа с других устройств.'
+        : 'Для входа с нового устройства или браузера укажите 6-значный код устройства из настроек профиля.';
+    };
 
     function getPrivateChatId(tag1, tag2) {
       const clean1 = normalizeTag(tag1);
@@ -1307,7 +1526,6 @@
       } catch (e) {}
     }
 
-    // СТАТУС "••• печатает"
     async function setTypingState(targetType, targetId, isTyping) {
       const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
       const myName = localStorage.getItem('app_username') || formatDisplayTag(myNorm);
@@ -1434,7 +1652,7 @@
       screen.classList.remove('hidden');
     }
 
-    async function syncUserProfileToDb(name, tag, avatar) {
+    async function syncUserProfileToDb(name, tag, avatar, extraFields = {}) {
       const displayTag = formatDisplayTag(tag);
       try {
         await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "users", displayTag), {
@@ -1442,7 +1660,8 @@
           tag: displayTag,
           normTag: normalizeTag(displayTag),
           avatar: avatar || '🦖',
-          joined: Date.now()
+          joined: Date.now(),
+          ...extraFields
         }, { merge: true });
       } catch (e) {}
     }
@@ -1613,7 +1832,6 @@
         );
       } catch (e) {}
 
-      // Подписка на статус печати в группах
       try {
         window.fbMethods.onSnapshot(
           window.fbMethods.collection(window.db, "groups"),
@@ -1749,53 +1967,287 @@
       });
     }
 
+    async function renderSecuritySettings(formattedTag) {
+      const devCode = localStorage.getItem(`dino_dev_code_${normalizeTag(formattedTag)}`) || '------';
+      document.getElementById('settings-device-code').textContent = devCode;
+
+      const logEl = document.getElementById('security-events-list');
+      try {
+        const snap = await window.fbMethods.getDoc(window.fbMethods.doc(window.db, "users", formattedTag));
+        const d = snap.exists() ? (snap.data() || {}) : {};
+        const events = Array.isArray(d.securityEvents) ? d.securityEvents.slice(-5).reverse() : [];
+        if (!events.length) {
+          logEl.innerHTML = `<div>Событий безопасности пока нет.</div>`;
+        } else {
+          logEl.innerHTML = events.map(ev => `<div>• ${escapeHtml(ev)}</div>`).join('');
+        }
+      } catch (e) {
+        logEl.innerHTML = '';
+      }
+    }
+
+    async function appendSecurityEvent(formattedTag, text) {
+      const stamp = `${formatTimeShort(Date.now())} — ${text}`;
+      try {
+        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, "users", formattedTag), {
+          securityEvents: window.fbMethods.arrayUnion(stamp)
+        });
+      } catch (e) {}
+    }
+
+    async function enterMainApp(name, formattedTag, avatar, deviceCode = null) {
+      const norm = normalizeTag(formattedTag);
+      localStorage.setItem('app_username', name);
+      localStorage.setItem('app_usertag', formattedTag);
+      localStorage.setItem('app_avatar', avatar || '🦖');
+      if (deviceCode) {
+        localStorage.setItem(`dino_dev_code_${norm}`, deviceCode);
+      }
+
+      const savedPinHash = localStorage.getItem(`dino_pin_hash_${norm}`);
+      if (savedPinHash) {
+        document.getElementById('unlock-pin-input').value = '';
+        document.getElementById('pin-lock-modal').classList.remove('hidden');
+      }
+
+      showScreen(document.getElementById('chats-screen'));
+      document.getElementById('settings-name-input').value = name;
+      document.getElementById('settings-tag-input').value = formattedTag;
+      await renderSecuritySettings(formattedTag);
+      getSavedContacts().forEach(c => subscribeToPrivatePreview(c));
+      await refreshUsersCacheAndIncomingChats();
+      renderAllListsFromCache();
+      await handleInviteFromUrlIfPresent();
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       const savedUser = localStorage.getItem('app_username');
       const savedTag = localStorage.getItem('app_usertag');
       const savedAvatar = localStorage.getItem('app_avatar') || '🦖';
       if (savedUser && savedTag) {
         const cleanTag = formatDisplayTag(savedTag);
-        localStorage.setItem('app_usertag', cleanTag);
-        await syncUserProfileToDb(savedUser, cleanTag, savedAvatar);
-        showScreen(document.getElementById('chats-screen'));
-        document.getElementById('settings-name-input').value = savedUser;
-        document.getElementById('settings-tag-input').value = cleanTag;
-        getSavedContacts().forEach(c => subscribeToPrivatePreview(c));
-        await refreshUsersCacheAndIncomingChats();
-        renderAllListsFromCache();
-        await handleInviteFromUrlIfPresent();
+        await enterMainApp(savedUser, cleanTag, savedAvatar);
       }
     });
 
-    document.getElementById('register-btn').addEventListener('click', async () => {
-      const name = document.getElementById('username').value.trim();
-      const tag = document.getElementById('user-tag').value.trim();
-      if (!name || !tag) { alert("Заполните имя и юзернейм!"); return; }
-      const formattedTag = formatDisplayTag(tag);
-      localStorage.setItem('app_username', name);
-      localStorage.setItem('app_usertag', formattedTag);
-      localStorage.setItem('app_avatar', selectedAvatarEmoji);
+    document.getElementById('auth-submit-btn').addEventListener('click', async () => {
+      const nameInput = document.getElementById('username').value.trim();
+      const tagRaw = document.getElementById('user-tag').value.trim();
+      const password = document.getElementById('user-password').value;
+      const enteredDeviceCode = document.getElementById('login-device-code').value.trim();
 
-      await syncUserProfileToDb(name, formattedTag, selectedAvatarEmoji);
+      if (!tagRaw || !password) {
+        alert("Введите юзернейм и пароль!");
+        return;
+      }
+      if (password.length < 6) {
+        alert("Пароль должен быть не короче 6 символов!");
+        return;
+      }
 
-      showScreen(document.getElementById('chats-screen'));
-      await refreshUsersCacheAndIncomingChats();
-      renderAllListsFromCache();
-      await handleInviteFromUrlIfPresent();
+      const normTag = normalizeTag(tagRaw);
+      if (normTag === 'dinonews') {
+        alert("Этот юзернейм зарезервирован для официального канала.");
+        return;
+      }
+
+      const bf = getBruteforceState(normTag);
+      if (bf.lockUntil && bf.lockUntil > Date.now()) {
+        const minsLeft = Math.ceil((bf.lockUntil - Date.now()) / 60000);
+        alert(`Слишком много неверных попыток. Вход заблокирован на ${minsLeft} мин.`);
+        return;
+      }
+
+      const formattedTag = formatDisplayTag(normTag);
+      const userDocRef = window.fbMethods.doc(window.db, "users", formattedTag);
+      const currentDeviceId = getOrCreateDeviceId();
+
+      try {
+        const existingSnap = await window.fbMethods.getDoc(userDocRef);
+
+        if (authMode === 'register') {
+          if (!nameInput) {
+            alert("Введите имя для регистрации!");
+            return;
+          }
+          if (existingSnap.exists()) {
+            const existingData = existingSnap.data() || {};
+            if (existingData.passwordHash) {
+              alert("Этот @username уже занят! Переключитесь на вкладку «Войти».");
+              return;
+            }
+          }
+          const salt = `${normTag}_${Date.now().toString(36)}`;
+          const passwordHash = await hashValue(password, salt);
+          const newDeviceCode = generateSixDigitCode();
+
+          await syncUserProfileToDb(nameInput, formattedTag, selectedAvatarEmoji, {
+            passwordHash,
+            passwordSalt: salt,
+            trustedDevices: [currentDeviceId],
+            deviceAccessCode: newDeviceCode,
+            securityEvents: [`${formatTimeShort(Date.now())} — Аккаунт создан`]
+          });
+
+          resetBruteforceState(normTag);
+          await enterMainApp(nameInput, formattedTag, selectedAvatarEmoji, newDeviceCode);
+
+          document.getElementById('modal-device-code').textContent = newDeviceCode;
+          document.getElementById('new-account-code-modal').classList.remove('hidden');
+        } else {
+          if (!existingSnap.exists()) {
+            alert("Аккаунт с таким @username не найден. Зарегистрируйтесь сначала.");
+            return;
+          }
+          const userData = existingSnap.data() || {};
+          if (!userData.passwordHash || !userData.passwordSalt) {
+            alert("У этого аккаунта не задан пароль. Зарегистрируйте новый @username.");
+            return;
+          }
+
+          const candidateHash = await hashValue(password, userData.passwordSalt);
+          if (candidateHash !== userData.passwordHash) {
+            const updatedBf = recordFailedLogin(normTag);
+            await appendSecurityEvent(formattedTag, `Неверный пароль (попытка ${updatedBf.fails})`);
+            if (updatedBf.lockUntil > Date.now()) {
+              alert("5 неверных попыток! Аккаунт временно заблокирован на 15 минут.");
+            } else {
+              alert(`Неверный пароль! Осталось попыток: ${5 - updatedBf.fails}`);
+            }
+            return;
+          }
+
+          const trustedDevices = Array.isArray(userData.trustedDevices) ? userData.trustedDevices : [];
+          const isTrusted = trustedDevices.includes(currentDeviceId);
+          const expectedDevCode = String(userData.deviceAccessCode || '');
+
+          if (!isTrusted) {
+            if (!enteredDeviceCode || enteredDeviceCode !== expectedDevCode) {
+              await appendSecurityEvent(formattedTag, "Попытка входа с нового устройства без кода");
+              alert("Это новое устройство! Введите 6-значный код устройства из настроек вашего профиля.");
+              return;
+            }
+            await window.fbMethods.updateDoc(userDocRef, {
+              trustedDevices: window.fbMethods.arrayUnion(currentDeviceId)
+            });
+            await appendSecurityEvent(formattedTag, "Добавлено новое доверенное устройство");
+          }
+
+          resetBruteforceState(normTag);
+          await enterMainApp(userData.name || 'Пользователь', formattedTag, userData.avatar || '🦖', expectedDevCode || null);
+        }
+      } catch (e) {
+        alert("Ошибка подключения к базе: " + (e.message || e));
+      }
+    });
+
+    document.getElementById('close-new-code-modal-btn').addEventListener('click', () => {
+      document.getElementById('new-account-code-modal').classList.add('hidden');
+    });
+
+    document.getElementById('quick-lock-btn').addEventListener('click', () => {
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      const savedPinHash = localStorage.getItem(`dino_pin_hash_${myNorm}`);
+      if (!savedPinHash) {
+        alert("Сначала задайте PIN-код в разделе «Настройки → Мега-защита аккаунта».");
+        return;
+      }
+      document.getElementById('unlock-pin-input').value = '';
+      document.getElementById('pin-lock-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('unlock-pin-btn').addEventListener('click', async () => {
+      const pinVal = document.getElementById('unlock-pin-input').value;
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      const savedPinHash = localStorage.getItem(`dino_pin_hash_${myNorm}`);
+      if (!pinVal || !savedPinHash) return;
+      const candidatePinHash = await hashValue(pinVal, `pin_${myNorm}`);
+      if (candidatePinHash === savedPinHash) {
+        document.getElementById('pin-lock-modal').classList.add('hidden');
+      } else {
+        alert("Неверный PIN-код!");
+      }
+    });
+
+    document.getElementById('save-pin-btn').addEventListener('click', async () => {
+      const pinVal = document.getElementById('settings-pin-input').value.trim();
+      if (!/^\d{4,8}$/.test(pinVal)) {
+        alert("PIN должен состоять из 4–8 цифр!");
+        return;
+      }
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      const myTag = formatDisplayTag(myNorm);
+      const pinHash = await hashValue(pinVal, `pin_${myNorm}`);
+      localStorage.setItem(`dino_pin_hash_${myNorm}`, pinHash);
+      document.getElementById('settings-pin-input').value = '';
+      await appendSecurityEvent(myTag, "Включён PIN-код экрана");
+      await renderSecuritySettings(myTag);
+      alert("PIN-код сохранён! Нажмите 🔒 в шапке чатов для проверки.");
+    });
+
+    document.getElementById('clear-pin-btn').addEventListener('click', async () => {
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      const myTag = formatDisplayTag(myNorm);
+      localStorage.removeItem(`dino_pin_hash_${myNorm}`);
+      await appendSecurityEvent(myTag, "PIN-код экрана отключён");
+      await renderSecuritySettings(myTag);
+      alert("PIN-код отключён.");
+    });
+
+    document.getElementById('rotate-device-code-btn').addEventListener('click', async () => {
+      const myTag = formatDisplayTag(localStorage.getItem('app_usertag') || '');
+      const myNorm = normalizeTag(myTag);
+      if (!myTag) return;
+      const freshCode = generateSixDigitCode();
+      try {
+        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, "users", myTag), {
+          deviceAccessCode: freshCode,
+          trustedDevices: [getOrCreateDeviceId()]
+        });
+        localStorage.setItem(`dino_dev_code_${myNorm}`, freshCode);
+        await appendSecurityEvent(myTag, "Обновлён код устройства и сброшены остальные сессии");
+        await renderSecuritySettings(myTag);
+        alert("Новый код устройства: " + freshCode);
+      } catch (e) {
+        alert("Не удалось обновить код");
+      }
     });
 
     document.getElementById('save-profile-btn').addEventListener('click', async () => {
       const newName = document.getElementById('settings-name-input').value.trim();
-      const newTagRaw = document.getElementById('settings-tag-input').value.trim();
-      if (!newName || !newTagRaw) return;
-      const newTag = formatDisplayTag(newTagRaw);
+      const myTag = formatDisplayTag(localStorage.getItem('app_usertag'));
       const avatar = localStorage.getItem('app_avatar') || '🦖';
+      if (!newName || !myTag) return;
 
       localStorage.setItem('app_username', newName);
-      localStorage.setItem('app_usertag', newTag);
-      await syncUserProfileToDb(newName, newTag, avatar);
+      await syncUserProfileToDb(newName, myTag, avatar);
       await refreshUsersCacheAndIncomingChats();
       alert("Профиль обновлен!");
+    });
+
+    document.getElementById('change-password-btn').addEventListener('click', async () => {
+      const newPass = document.getElementById('settings-new-pass-input').value;
+      if (!newPass || newPass.length < 6) {
+        alert("Новый пароль должен быть не короче 6 символов!");
+        return;
+      }
+      const myTag = formatDisplayTag(localStorage.getItem('app_usertag'));
+      const myNorm = normalizeTag(myTag);
+      const salt = `${myNorm}_${Date.now().toString(36)}`;
+      const passwordHash = await hashValue(newPass, salt);
+
+      try {
+        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, "users", myTag), {
+          passwordHash,
+          passwordSalt: salt
+        });
+        document.getElementById('settings-new-pass-input').value = '';
+        await appendSecurityEvent(myTag, "Пароль аккаунта изменён");
+        await renderSecuritySettings(myTag);
+        alert("Пароль успешно обновлён!");
+      } catch (e) {
+        alert("Не удалось обновить пароль");
+      }
     });
 
     document.querySelectorAll('.tab-item').forEach(tab => {
@@ -1808,14 +2260,15 @@
           await refreshUsersCacheAndIncomingChats();
           renderAllListsFromCache();
         } else if (tabName === 'settings') {
+          const myTag = localStorage.getItem('app_usertag') || '';
           showScreen(document.getElementById('settings-screen'));
           document.getElementById('settings-name-input').value = localStorage.getItem('app_username') || '';
-          document.getElementById('settings-tag-input').value = localStorage.getItem('app_usertag') || '';
+          document.getElementById('settings-tag-input').value = myTag;
+          if (myTag) await renderSecuritySettings(myTag);
         }
       });
     });
 
-    // СОЗДАНИЕ ГРУППЫ
     document.getElementById('open-create-group-btn').addEventListener('click', () => {
       document.getElementById('new-group-name-input').value = '';
       document.getElementById('new-group-emoji-input').value = '';
