@@ -1117,7 +1117,9 @@
     let currentGroup = null;
     let privateUnsub = null;
     let groupUnsub = null;
+    let incomingChatsUnsub = null;
     const msgCache = {};
+    const usersProfileCache = {};
 
     function normalizeTag(tag) {
       if (!tag) return '';
@@ -1152,12 +1154,14 @@
     function addSavedContact(tag) {
       const clean = normalizeTag(tag);
       const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
-      if (!clean || clean === myNorm) return;
+      if (!clean || clean === myNorm) return false;
       const list = getSavedContacts();
       if (!list.includes(clean)) {
         list.push(clean);
         localStorage.setItem(getContactsStorageKey(), JSON.stringify(list));
+        return true;
       }
+      return false;
     }
 
     function getGroupsStorageKey() {
@@ -1296,6 +1300,60 @@
       } catch (e) {}
     }
 
+    // Автопоявление личных чатов, в которых есть сообщения с нашим тегом
+    async function refreshUsersCacheAndIncomingChats() {
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      if (!myNorm) return;
+
+      try {
+        const usersSnap = await window.fbMethods.getDocs(window.fbMethods.collection(window.db, "users"));
+        usersSnap.forEach(docSnap => {
+          const u = docSnap.data();
+          const dispTag = formatDisplayTag(u.tag || docSnap.id);
+          const norm = normalizeTag(dispTag);
+          if (norm) {
+            usersProfileCache[norm] = {
+              name: u.name || 'Пользователь',
+              tag: dispTag,
+              avatar: u.avatar || '🦖'
+            };
+          }
+        });
+      } catch (e) {}
+
+      if (incomingChatsUnsub) incomingChatsUnsub();
+
+      try {
+        incomingChatsUnsub = window.fbMethods.onSnapshot(
+          window.fbMethods.collection(window.db, "chats"),
+          async (chatsSnap) => {
+            let addedAny = false;
+            for (const chatDoc of chatsSnap.docs) {
+              const chatId = chatDoc.id;
+              const parts = chatId.split('_vs_');
+              if (parts.length !== 2) continue;
+              const [p1, p2] = parts;
+              let peerNorm = null;
+              if (p1 === myNorm && p2 !== myNorm) peerNorm = p2;
+              else if (p2 === myNorm && p1 !== myNorm) peerNorm = p1;
+              if (!peerNorm) continue;
+
+              const msgsSnap = await window.fbMethods.getDocs(window.fbMethods.collection(window.db, `chats/${chatId}/messages`));
+              if (!msgsSnap.empty) {
+                if (addSavedContact(peerNorm)) {
+                  addedAny = true;
+                }
+              }
+            }
+            if (addedAny) {
+              const filterVal = document.getElementById('search-users-input').value.trim().toLowerCase();
+              await loadUsersList(filterVal);
+            }
+          }
+        );
+      } catch (e) {}
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       const savedUser = localStorage.getItem('app_username');
       const savedTag = localStorage.getItem('app_usertag');
@@ -1309,6 +1367,7 @@
         document.getElementById('settings-tag-input').value = cleanTag;
         await loadGroupsList();
         await loadUsersList();
+        await refreshUsersCacheAndIncomingChats();
         await handleInviteFromUrlIfPresent();
       }
     });
@@ -1327,6 +1386,7 @@
       showScreen(document.getElementById('chats-screen'));
       await loadGroupsList();
       await loadUsersList();
+      await refreshUsersCacheAndIncomingChats();
       await handleInviteFromUrlIfPresent();
     });
 
@@ -1340,6 +1400,7 @@
       localStorage.setItem('app_username', newName);
       localStorage.setItem('app_usertag', newTag);
       await syncUserProfileToDb(newName, newTag, avatar);
+      await refreshUsersCacheAndIncomingChats();
       alert("Профиль обновлен!");
     });
 
@@ -1352,6 +1413,7 @@
           showScreen(document.getElementById('chats-screen'));
           await loadGroupsList();
           await loadUsersList();
+          await refreshUsersCacheAndIncomingChats();
         } else if (tabName === 'settings') {
           showScreen(document.getElementById('settings-screen'));
           document.getElementById('settings-name-input').value = localStorage.getItem('app_username') || '';
@@ -1559,13 +1621,35 @@
 
       try {
         const snapshot = await window.fbMethods.getDocs(window.fbMethods.collection(window.db, "users"));
-        container.innerHTML = '';
+        const dbUsersMap = {};
         snapshot.forEach(docSnap => {
           const user = docSnap.data();
           const rawTag = user.tag || docSnap.id;
           const displayTag = formatDisplayTag(rawTag);
           const userNorm = normalizeTag(displayTag);
+          if (userNorm) {
+            dbUsersMap[userNorm] = {
+              name: user.name || 'Пользователь',
+              tag: displayTag,
+              avatar: user.avatar || '🦖'
+            };
+            usersProfileCache[userNorm] = dbUsersMap[userNorm];
+          }
+        });
+
+        // Объединяем пользователей из БД и сохранённые контакты (на случай, если у собеседника ещё не было документа в users)
+        const candidateNorms = new Set(Object.keys(dbUsersMap));
+        savedContacts.forEach(c => candidateNorms.add(c));
+
+        container.innerHTML = '';
+        candidateNorms.forEach(userNorm => {
           if (!userNorm || userNorm === myNormTag) return;
+          const user = dbUsersMap[userNorm] || usersProfileCache[userNorm] || {
+            name: 'Пользователь',
+            tag: formatDisplayTag(userNorm),
+            avatar: '🦖'
+          };
+          const displayTag = user.tag;
 
           if (filter) {
             const matchTag = userNorm.includes(normFilter) || displayTag.toLowerCase().includes(filter);
@@ -1634,6 +1718,10 @@
       addSavedContact(currentChatPeer.tag);
       const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
       try {
+        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "chats", chatId), {
+          participants: [normalizeTag(myTag), normalizeTag(currentChatPeer.tag)],
+          updatedAt: Date.now()
+        }, { merge: true });
         await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `chats/${chatId}/messages`), {
           text: contentHtml,
           time: Date.now(),
