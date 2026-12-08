@@ -1213,7 +1213,7 @@
           </div>
           <div class="settings-row">
             <span>Ваш юзернейм</span>
-            <input type="text" id="settings-tag-input" class="settings-input" placeholder="@username" readonly style="opacity: 0.7;">
+            <input type="text" id="settings-tag-input" class="settings-input" placeholder="@username">
           </div>
           <button id="save-profile-btn" class="btn-primary" style="margin-top: 10px; padding: 10px; font-size: 14px;">Сохранить профиль</button>
         </div>
@@ -2215,14 +2215,102 @@
 
     document.getElementById('save-profile-btn').addEventListener('click', async () => {
       const newName = document.getElementById('settings-name-input').value.trim();
-      const myTag = formatDisplayTag(localStorage.getItem('app_usertag'));
+      const rawNewTag = document.getElementById('settings-tag-input').value.trim();
+      const oldTag = formatDisplayTag(localStorage.getItem('app_usertag'));
+      const oldNorm = normalizeTag(oldTag);
+      const newNorm = normalizeTag(rawNewTag);
       const avatar = localStorage.getItem('app_avatar') || '🦖';
-      if (!newName || !myTag) return;
 
-      localStorage.setItem('app_username', newName);
-      await syncUserProfileToDb(newName, myTag, avatar);
-      await refreshUsersCacheAndIncomingChats();
-      alert("Профиль обновлен!");
+      if (!newName) {
+        alert("Введите имя!");
+        return;
+      }
+      if (!newNorm || newNorm.length < 2) {
+        alert("Введите корректный юзернейм (минимум 2 символа)!");
+        return;
+      }
+      if (newNorm === 'dinonews') {
+        alert("Юзернейм @dinonews зарезервирован!");
+        return;
+      }
+
+      const newTag = formatDisplayTag(newNorm);
+
+      try {
+        if (newNorm !== oldNorm) {
+          const targetSnap = await window.fbMethods.getDoc(window.fbMethods.doc(window.db, "users", newTag));
+          if (targetSnap.exists()) {
+            alert(`Юзернейм ${newTag} уже занят!`);
+            return;
+          }
+
+          const oldSnap = await window.fbMethods.getDoc(window.fbMethods.doc(window.db, "users", oldTag));
+          const oldData = oldSnap.exists() ? (oldSnap.data() || {}) : {};
+
+          await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "users", newTag), {
+            ...oldData,
+            name: newName,
+            tag: newTag,
+            normTag: newNorm,
+            avatar: avatar
+          }, { merge: true });
+
+          const savedMsgsSnap = await window.fbMethods.getDocs(
+            window.fbMethods.collection(window.db, `users/${oldTag}/saved_messages`)
+          );
+          for (const mDoc of savedMsgsSnap.docs) {
+            await window.fbMethods.setDoc(
+              window.fbMethods.doc(window.db, `users/${newTag}/saved_messages`, mDoc.id),
+              { ...mDoc.data(), sender: newTag }
+            );
+            await window.fbMethods.deleteDoc(
+              window.fbMethods.doc(window.db, `users/${oldTag}/saved_messages`, mDoc.id)
+            );
+          }
+
+          if (oldSnap.exists()) {
+            await window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, "users", oldTag));
+          }
+
+          const oldPin = localStorage.getItem(`dino_pin_hash_${oldNorm}`);
+          if (oldPin) {
+            localStorage.setItem(`dino_pin_hash_${newNorm}`, oldPin);
+            localStorage.removeItem(`dino_pin_hash_${oldNorm}`);
+          }
+
+          const oldDevCode = localStorage.getItem(`dino_dev_code_${oldNorm}`);
+          if (oldDevCode) {
+            localStorage.setItem(`dino_dev_code_${newNorm}`, oldDevCode);
+            localStorage.removeItem(`dino_dev_code_${oldNorm}`);
+          }
+
+          const oldContacts = localStorage.getItem(`dino_contacts_${oldNorm}`);
+          if (oldContacts) {
+            localStorage.setItem(`dino_contacts_${newNorm}`, oldContacts);
+            localStorage.removeItem(`dino_contacts_${oldNorm}`);
+          }
+
+          const oldGroups = localStorage.getItem(`dino_joined_groups_${oldNorm}`);
+          if (oldGroups) {
+            localStorage.setItem(`dino_joined_groups_${newNorm}`, oldGroups);
+            localStorage.removeItem(`dino_joined_groups_${oldNorm}`);
+          }
+
+          localStorage.setItem('app_usertag', newTag);
+          document.getElementById('settings-tag-input').value = newTag;
+          await appendSecurityEvent(newTag, `Юзернейм изменён с ${oldTag} на ${newTag}`);
+          await renderSecuritySettings(newTag);
+        } else {
+          await syncUserProfileToDb(newName, newTag, avatar);
+        }
+
+        localStorage.setItem('app_username', newName);
+        await refreshUsersCacheAndIncomingChats();
+        renderAllListsFromCache();
+        alert("Профиль и юзернейм обновлены!");
+      } catch (e) {
+        alert("Ошибка при обновлении профиля: " + (e.message || e));
+      }
     });
 
     document.getElementById('change-password-btn').addEventListener('click', async () => {
