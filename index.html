@@ -239,6 +239,30 @@
       letter-spacing: 0.5px;
     }
 
+    .create-group-btn {
+      background-color: var(--accent-color);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .invite-btn {
+      background-color: var(--card-bg);
+      color: var(--accent-light);
+      border: 0.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
     .search-box {
       padding: 10px 16px;
       background: var(--header-bg);
@@ -819,9 +843,10 @@
         <div class="chats-title-box">
           <span class="chats-title">Dino Messenger</span>
         </div>
+        <button class="create-group-btn" id="open-create-group-btn">+ Группа</button>
       </div>
       <div class="search-box">
-        <input type="text" class="search-input" id="search-users-input" placeholder="Поиск по юзернейму (@юз)..." autocomplete="off">
+        <input type="text" class="search-input" id="search-users-input" placeholder="Поиск по юзернейму (@юз) или группе..." autocomplete="off">
       </div>
       <div id="chats-container" class="chats-list">
         <div class="chat-item" onclick="openSavedMessages()">
@@ -844,6 +869,7 @@
           </div>
         </div>
 
+        <div id="dynamic-groups-list"></div>
         <div id="dynamic-users-list"></div>
       </div>
       <div class="tab-bar">
@@ -916,6 +942,41 @@
             <input type="text" id="private-message-input" class="chat-input" placeholder="Сообщение..." autocomplete="off">
           </div>
           <button class="action-icon-btn" id="private-send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.3 ГРУППОВОЙ ЧАТ -->
+    <div id="group-screen" class="app-screen hidden">
+      <div class="room-header">
+        <button class="back-btn" id="back-from-group">&lt; Назад</button>
+        <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
+          <div class="room-avatar" id="group-header-avatar">👥</div>
+          <div style="overflow: hidden;">
+            <div style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="group-header-name">Группа</div>
+            <div style="font-size: 11px; color: var(--text-sub);" id="group-header-sub">Групповой чат</div>
+          </div>
+        </div>
+        <button class="invite-btn" id="copy-group-invite-btn">🔗 Ссылка</button>
+      </div>
+
+      <div class="channel-screen-container">
+        <div class="channel-messages-list" id="group-messages-list"></div>
+
+        <div id="group-stickers-popup" class="stickers-popup hidden">
+          <div class="sticker-item" onclick="sendSticker('group', 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif')"><img src="https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('group', 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif')"><img src="https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('group', 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif')"><img src="https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif"></div>
+          <div class="sticker-item" onclick="sendSticker('group', 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif')"><img src="https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif"></div>
+        </div>
+
+        <div class="chat-input-bar">
+          <button class="tool-btn" onclick="toggleStickers('group')" title="Стикеры">👾</button>
+          <button class="tool-btn" onclick="promptImage('group')" title="Картинка">📎</button>
+          <div class="input-wrapper">
+            <input type="text" id="group-message-input" class="chat-input" placeholder="Сообщение в группу..." autocomplete="off">
+          </div>
+          <button class="action-icon-btn" id="group-send-btn">➤</button>
         </div>
       </div>
     </div>
@@ -1005,6 +1066,19 @@
 
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО СОЗДАНИЯ ГРУППЫ -->
+  <div id="create-group-modal" class="msg-menu-overlay hidden">
+    <div class="msg-menu-content">
+      <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); text-align: center;">Новая группа</h3>
+      <input type="text" id="new-group-name-input" class="input-field" placeholder="Название группы..." autocomplete="off">
+      <input type="text" id="new-group-emoji-input" class="input-field" placeholder="Иконка (например, 👥 или 🎮)" maxlength="4" autocomplete="off">
+      <div style="display: flex; gap: 8px; margin-top: 6px;">
+        <button class="menu-btn" id="confirm-create-group-btn" style="flex: 1; background: var(--accent-color); color: white;">Создать</button>
+        <button class="menu-btn" id="cancel-create-group-btn" style="flex: 1;">Отмена</button>
+      </div>
+    </div>
+  </div>
+
   <!-- МЕНЮ УПРАВЛЕНИЯ СООБЩЕНИЕМ -->
   <div id="msg-menu-modal" class="msg-menu-overlay hidden">
     <div class="msg-menu-content">
@@ -1033,8 +1107,10 @@
     let activeMsgId = null;
     let activeMsgText = '';
     let activeMsgType = '';
-    let currentChatPeer = null; 
+    let currentChatPeer = null;
+    let currentGroup = null;
     let privateUnsub = null;
+    let groupUnsub = null;
 
     function normalizeTag(tag) {
       if (!tag) return '';
@@ -1045,6 +1121,47 @@
       const clean1 = normalizeTag(tag1);
       const clean2 = normalizeTag(tag2);
       return [clean1, clean2].sort().join('_vs_');
+    }
+
+    function getJoinedGroupIds() {
+      try {
+        const raw = localStorage.getItem('dino_joined_groups');
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveJoinedGroupId(groupId) {
+      if (!groupId) return;
+      const list = getJoinedGroupIds();
+      if (!list.includes(groupId)) {
+        list.push(groupId);
+        localStorage.setItem('dino_joined_groups', JSON.stringify(list));
+      }
+    }
+
+    function extractInviteGroupId() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromQuery = urlParams.get('group');
+      if (fromQuery) return fromQuery.trim();
+      const hash = window.location.hash || '';
+      const match = hash.match(/group=([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : null;
+    }
+
+    async function handleInviteFromUrlIfPresent() {
+      const inviteGroupId = extractInviteGroupId();
+      if (!inviteGroupId) return;
+      saveJoinedGroupId(inviteGroupId);
+      try {
+        const snap = await window.fbMethods.getDoc(window.fbMethods.doc(window.db, "groups", inviteGroupId));
+        if (snap.exists()) {
+          const gData = snap.data();
+          await loadGroupsList(document.getElementById('search-users-input').value.trim().toLowerCase());
+          openGroupChat({ id: snap.id, name: gData.name || 'Группа', avatar: gData.avatar || '👥' });
+        }
+      } catch (e) {}
     }
 
     window.selectAvatarEmoji = function(emoji) {
@@ -1074,6 +1191,7 @@
       document.getElementById('chats-screen').classList.add('hidden');
       document.getElementById('saved-screen').classList.add('hidden');
       document.getElementById('private-screen').classList.add('hidden');
+      document.getElementById('group-screen').classList.add('hidden');
       document.getElementById('channel-screen').classList.add('hidden');
       document.getElementById('channel-edit-screen').classList.add('hidden');
       document.getElementById('settings-screen').classList.add('hidden');
@@ -1086,7 +1204,9 @@
         showScreen(document.getElementById('chats-screen'));
         document.getElementById('settings-name-input').value = savedUser;
         document.getElementById('settings-tag-input').value = localStorage.getItem('app_usertag') || '';
-        loadUsersList();
+        await loadGroupsList();
+        await loadUsersList();
+        await handleInviteFromUrlIfPresent();
       }
     });
 
@@ -1106,7 +1226,9 @@
       } catch (e) {}
 
       showScreen(document.getElementById('chats-screen'));
-      loadUsersList();
+      await loadGroupsList();
+      await loadUsersList();
+      await handleInviteFromUrlIfPresent();
     });
 
     document.getElementById('save-profile-btn').addEventListener('click', async () => {
@@ -1128,13 +1250,14 @@
     });
 
     document.querySelectorAll('.tab-item').forEach(tab => {
-      tab.addEventListener('click', () => {
+      tab.addEventListener('click', async () => {
         const tabName = tab.getAttribute('data-tab');
         document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
         if (tabName === 'chats') {
           showScreen(document.getElementById('chats-screen'));
-          loadUsersList();
+          await loadGroupsList();
+          await loadUsersList();
         } else if (tabName === 'settings') {
           showScreen(document.getElementById('settings-screen'));
           document.getElementById('settings-name-input').value = localStorage.getItem('app_username') || '';
@@ -1142,6 +1265,199 @@
         }
       });
     });
+
+    // СОЗДАНИЕ ГРУППЫ
+    document.getElementById('open-create-group-btn').addEventListener('click', () => {
+      document.getElementById('new-group-name-input').value = '';
+      document.getElementById('new-group-emoji-input').value = '';
+      document.getElementById('create-group-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('cancel-create-group-btn').addEventListener('click', () => {
+      document.getElementById('create-group-modal').classList.add('hidden');
+    });
+
+    document.getElementById('confirm-create-group-btn').addEventListener('click', async () => {
+      const name = document.getElementById('new-group-name-input').value.trim();
+      const emoji = document.getElementById('new-group-emoji-input').value.trim() || '👥';
+      if (!name) { alert("Введите название группы!"); return; }
+
+      const myTag = localStorage.getItem('app_usertag') || '@user';
+      const groupId = 'grp_' + Date.now().toString(36);
+
+      try {
+        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "groups", groupId), {
+          id: groupId,
+          name: name,
+          avatar: emoji,
+          owner: myTag,
+          createdAt: Date.now()
+        });
+        saveJoinedGroupId(groupId);
+        document.getElementById('create-group-modal').classList.add('hidden');
+        await loadGroupsList(document.getElementById('search-users-input').value.trim().toLowerCase());
+        openGroupChat({ id: groupId, name: name, avatar: emoji });
+      } catch (e) {
+        alert("Не удалось создать группу");
+      }
+    });
+
+    async function loadGroupsList(filter = '') {
+      const container = document.getElementById('dynamic-groups-list');
+      const joinedIds = getJoinedGroupIds();
+      if (!joinedIds.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      try {
+        const snapshot = await window.fbMethods.getDocs(window.fbMethods.collection(window.db, "groups"));
+        container.innerHTML = '';
+        snapshot.forEach(docSnap => {
+          const g = docSnap.data();
+          const gid = g.id || docSnap.id;
+          if (!joinedIds.includes(gid)) return;
+          if (filter && !(g.name || '').toLowerCase().includes(filter) && !gid.toLowerCase().includes(filter)) return;
+
+          const item = document.createElement('div');
+          item.className = 'chat-item';
+          item.innerHTML = `
+            <div class="chat-avatar">${g.avatar || '👥'}</div>
+            <div class="chat-info">
+              <div class="chat-name-row"><span class="chat-name">${escapeHtml(g.name || 'Группа')}</span></div>
+              <div class="chat-bottom-row"><div class="chat-last-msg">Группа • приглашение по ссылке</div></div>
+            </div>
+          `;
+          item.onclick = () => openGroupChat({ id: gid, name: g.name || 'Группа', avatar: g.avatar || '👥' });
+          container.appendChild(item);
+        });
+      } catch (e) {}
+    }
+
+    window.openGroupChat = function(group) {
+      currentGroup = group;
+      saveJoinedGroupId(group.id);
+      document.getElementById('group-header-name').textContent = group.name;
+      document.getElementById('group-header-avatar').textContent = group.avatar || '👥';
+      document.getElementById('group-header-sub').textContent = `ID: ${group.id}`;
+      showScreen(document.getElementById('group-screen'));
+      loadGroupMessages();
+    };
+
+    document.getElementById('back-from-group').addEventListener('click', async () => {
+      if (groupUnsub) groupUnsub();
+      showScreen(document.getElementById('chats-screen'));
+      await loadGroupsList(document.getElementById('search-users-input').value.trim().toLowerCase());
+    });
+
+    document.getElementById('copy-group-invite-btn').addEventListener('click', async () => {
+      if (!currentGroup) return;
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const inviteLink = `${baseUrl}?group=${encodeURIComponent(currentGroup.id)}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(inviteLink);
+          alert("Ссылка-приглашение скопирована:\n" + inviteLink);
+        } else {
+          prompt("Скопируйте ссылку-приглашение:", inviteLink);
+        }
+      } catch (e) {
+        prompt("Скопируйте ссылку-приглашение:", inviteLink);
+      }
+    });
+
+    document.getElementById('group-send-btn').addEventListener('click', async () => {
+      const input = document.getElementById('group-message-input');
+      const text = input.value.trim();
+      if (!text || !currentGroup) return;
+      await sendGroupContent(escapeHtml(text));
+      input.value = '';
+    });
+
+    document.getElementById('group-message-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('group-send-btn').click();
+    });
+
+    async function sendGroupContent(contentHtml) {
+      if (!currentGroup) return;
+      const myTag = localStorage.getItem('app_usertag') || '@user';
+      const myName = localStorage.getItem('app_username') || 'Участник';
+      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
+      try {
+        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `groups/${currentGroup.id}/messages`), {
+          text: contentHtml,
+          time: Date.now(),
+          sender: normalizeTag(myTag),
+          senderName: myName,
+          senderAvatar: myAvatar,
+          reactions: { '🔥': 0, '❤️': 0, '👍': 0 }
+        });
+      } catch (e) {
+        alert("Не удалось отправить сообщение в группу");
+      }
+    }
+
+    function loadGroupMessages() {
+      const list = document.getElementById('group-messages-list');
+      const myTag = localStorage.getItem('app_usertag');
+      const myNormTag = normalizeTag(myTag);
+      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
+      if (!currentGroup) return;
+
+      if (groupUnsub) groupUnsub();
+
+      list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка сообщений группы...</div>`;
+
+      const q = window.fbMethods.query(
+        window.fbMethods.collection(window.db, `groups/${currentGroup.id}/messages`),
+        window.fbMethods.orderBy("time", "asc")
+      );
+
+      groupUnsub = window.fbMethods.onSnapshot(q, (snapshot) => {
+        list.innerHTML = '';
+        if (snapshot.empty) {
+          list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Группа создана! Отправьте ссылку друзьям или напишите первое сообщение.</div>`;
+          return;
+        }
+        snapshot.forEach(docSnap => {
+          const msg = docSnap.data();
+          const msgId = docSnap.id;
+          const isOutgoing = myNormTag && normalizeTag(msg.sender) === myNormTag;
+          const reactions = msg.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
+
+          const containerEl = document.createElement('div');
+          containerEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
+
+          const avatarHtml = `<div class="msg-avatar">${isOutgoing ? myAvatar : (msg.senderAvatar || '🦖')}</div>`;
+          const authorTagHtml = isOutgoing ? '' : `<span class="message-sender-tag">${escapeHtml(msg.senderName || msg.sender || 'Участник')}</span>`;
+          const contentHtml = `
+            <div class="message">
+              ${authorTagHtml}
+              <div>${msg.text}</div>
+              <div class="reactions-row">
+                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('group', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
+                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('group', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
+                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('group', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
+              </div>
+            </div>
+          `;
+
+          containerEl.innerHTML = isOutgoing ? (contentHtml + avatarHtml) : (avatarHtml + contentHtml);
+
+          containerEl.addEventListener('click', () => {
+            if (isOutgoing) {
+              activeMsgId = msgId;
+              activeMsgText = msg.text;
+              activeMsgType = 'group';
+              document.getElementById('msg-menu-modal').classList.remove('hidden');
+            }
+          });
+
+          list.appendChild(containerEl);
+        });
+        list.scrollTop = list.scrollHeight;
+      });
+    }
 
     async function loadUsersList(filter = '') {
       const container = document.getElementById('dynamic-users-list');
@@ -1163,8 +1479,8 @@
             item.innerHTML = `
               <div class="chat-avatar">${user.avatar || '🦖'}</div>
               <div class="chat-info">
-                <div class="chat-name-row"><span class="chat-name">${user.name || 'Пользователь'}</span></div>
-                <div class="chat-bottom-row"><div class="chat-last-msg">${userTag}</div></div>
+                <div class="chat-name-row"><span class="chat-name">${escapeHtml(user.name || 'Пользователь')}</span></div>
+                <div class="chat-bottom-row"><div class="chat-last-msg">${escapeHtml(userTag)}</div></div>
               </div>
             `;
             item.onclick = () => openPrivateChat({ name: user.name || 'Пользователь', tag: userTag, avatar: user.avatar || '🦖' });
@@ -1174,8 +1490,10 @@
       } catch(e) {}
     }
 
-    document.getElementById('search-users-input').addEventListener('input', (e) => {
-      loadUsersList(e.target.value.trim().toLowerCase());
+    document.getElementById('search-users-input').addEventListener('input', async (e) => {
+      const val = e.target.value.trim().toLowerCase();
+      await loadGroupsList(val);
+      await loadUsersList(val);
     });
 
     window.openPrivateChat = function(user) {
@@ -1196,7 +1514,7 @@
       const input = document.getElementById('private-message-input');
       const text = input.value.trim();
       if (!text || !currentChatPeer) return;
-      await sendPrivateContent(text);
+      await sendPrivateContent(escapeHtml(text));
       input.value = '';
     });
 
@@ -1217,7 +1535,6 @@
       } catch(e) { alert("Не удалось отправить сообщение"); }
     }
 
-    // ИСПРАВЛЕННАЯ ФУНКЦИЯ ДЛЯ МГНОВЕННОГО ОБНОВЛЕНИЯ ЧАТА В РЕАЛЬНОМ ВРЕМЕНИ
     function loadPrivateMessages() {
       const list = document.getElementById('private-messages-list');
       const myTag = localStorage.getItem('app_usertag');
@@ -1277,8 +1594,6 @@
           list.appendChild(containerEl);
         });
         list.scrollTop = list.scrollHeight;
-      }, (error) => {
-        console.error("Ошибка подписки: ", error);
       });
     }
 
@@ -1289,14 +1604,17 @@
     window.promptImage = async function(type) {
       const url = prompt("Введите прямую ссылку на картинку (URL):");
       if (!url) return;
-      if (type === 'private') sendPrivateContent(`<img src="${url}" alt="image">`);
-      else sendMessageContent(type, `<img src="${url}" alt="image">`);
+      const safeUrl = url.replace(/"/g, '&quot;');
+      if (type === 'private') sendPrivateContent(`<img src="${safeUrl}" alt="image">`);
+      else if (type === 'group') sendGroupContent(`<img src="${safeUrl}" alt="image">`);
+      else sendMessageContent(type, `<img src="${safeUrl}" alt="image">`);
     };
 
     window.sendSticker = function(type, stickerUrl) {
       document.getElementById(`${type}-stickers-popup`).classList.add('hidden');
       const html = `<img src="${stickerUrl}" class="sticker-img" alt="animated-sticker">`;
       if (type === 'private') sendPrivateContent(html);
+      else if (type === 'group') sendGroupContent(html);
       else sendMessageContent(type, html);
     };
 
@@ -1318,6 +1636,7 @@
       let path = '';
       if (type === 'channel') path = 'channel_posts';
       else if (type === 'saved') path = `users/${myTag}/saved_messages`;
+      else if (type === 'group') path = `groups/${currentGroup.id}/messages`;
       else if (type === 'private') {
         const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
         path = `chats/${chatId}/messages`;
@@ -1341,7 +1660,7 @@
       const input = document.getElementById('saved-message-input');
       const text = input.value.trim();
       if (!text) return;
-      await sendMessageContent('saved', text);
+      await sendMessageContent('saved', escapeHtml(text));
       input.value = '';
     });
     document.getElementById('saved-message-input').addEventListener('keydown', (e) => {
@@ -1436,7 +1755,7 @@
       const input = document.getElementById('channel-message-input');
       const text = input.value.trim();
       if (!text) return;
-      await sendMessageContent('channel', text);
+      await sendMessageContent('channel', escapeHtml(text));
       input.value = '';
     });
     document.getElementById('channel-message-input').addEventListener('keydown', (e) => {
@@ -1502,6 +1821,7 @@
         let path = '';
         if (activeMsgType === 'channel') path = 'channel_posts';
         else if (activeMsgType === 'saved') path = `users/${myTag}/saved_messages`;
+        else if (activeMsgType === 'group') path = `groups/${currentGroup.id}/messages`;
         else if (activeMsgType === 'private') {
           const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
           path = `chats/${chatId}/messages`;
@@ -1527,11 +1847,12 @@
       let path = '';
       if (activeMsgType === 'channel') path = 'channel_posts';
       else if (activeMsgType === 'saved') path = `users/${myTag}/saved_messages`;
+      else if (activeMsgType === 'group') path = `groups/${currentGroup.id}/messages`;
       else if (activeMsgType === 'private') {
         const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
         path = `chats/${chatId}/messages`;
       }
-      await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, path, activeMsgId), { text: newText });
+      await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, path, activeMsgId), { text: escapeHtml(newText) });
     });
 
     document.getElementById('logout-btn').addEventListener('click', () => {
@@ -1545,6 +1866,13 @@
       const nextIndex = (currentIndex + 1) % emojis.length;
       window.selectAvatarEmoji(emojis[nextIndex]);
     };
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text.replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+      });
+    }
   </script>
 </body>
 </html>
