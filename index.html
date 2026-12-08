@@ -445,6 +445,12 @@
       align-items: center;
       gap: 4px;
       color: var(--text-main);
+      user-select: none;
+    }
+
+    .reaction-badge.reacted {
+      border: 1.5px solid var(--accent-light);
+      background-color: rgba(63, 185, 80, 0.25);
     }
 
     .reaction-badge:hover {
@@ -781,7 +787,7 @@
   <!-- Настройки постоянного проекта DinoMessenger (dinomessenger-54164) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA5A47MRX29oI0X8lSwA8YsNyFjualyo4Y",
@@ -796,7 +802,7 @@
     const db = getFirestore(app);
 
     window.db = db;
-    window.fbMethods = { doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs };
+    window.fbMethods = { doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove };
   </script>
 </head>
 <body class="theme-normal">
@@ -1111,6 +1117,7 @@
     let currentGroup = null;
     let privateUnsub = null;
     let groupUnsub = null;
+    const msgCache = {};
 
     function normalizeTag(tag) {
       if (!tag) return '';
@@ -1123,9 +1130,39 @@
       return [clean1, clean2].sort().join('_vs_');
     }
 
+    function getContactsStorageKey() {
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      return `dino_contacts_${myNorm}`;
+    }
+
+    function getSavedContacts() {
+      try {
+        const raw = localStorage.getItem(getContactsStorageKey());
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function addSavedContact(tag) {
+      const clean = normalizeTag(tag);
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      if (!clean || clean === myNorm) return;
+      const list = getSavedContacts();
+      if (!list.includes(clean)) {
+        list.push(clean);
+        localStorage.setItem(getContactsStorageKey(), JSON.stringify(list));
+      }
+    }
+
+    function getGroupsStorageKey() {
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      return `dino_joined_groups_${myNorm}`;
+    }
+
     function getJoinedGroupIds() {
       try {
-        const raw = localStorage.getItem('dino_joined_groups');
+        const raw = localStorage.getItem(getGroupsStorageKey());
         return raw ? JSON.parse(raw) : [];
       } catch (e) {
         return [];
@@ -1137,7 +1174,7 @@
       const list = getJoinedGroupIds();
       if (!list.includes(groupId)) {
         list.push(groupId);
-        localStorage.setItem('dino_joined_groups', JSON.stringify(list));
+        localStorage.setItem(getGroupsStorageKey(), JSON.stringify(list));
       }
     }
 
@@ -1163,6 +1200,50 @@
         }
       } catch (e) {}
     }
+
+    // Рендер кнопок реакций (1 голос на 1 пользователя)
+    function renderReactionsHtml(type, msgId, msgData) {
+      msgCache[`${type}_${msgId}`] = msgData;
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      const reactions = msgData.reactions || {};
+      const reactedBy = msgData.reactedBy || {};
+      const emojis = ['🔥', '❤️', '👍'];
+
+      return emojis.map(emoji => {
+        const usersList = Array.isArray(reactedBy[emoji]) ? reactedBy[emoji] : [];
+        const count = reactedBy[emoji] ? usersList.length : (reactions[emoji] || 0);
+        const iReacted = myNorm && usersList.includes(myNorm);
+        return `<span class="reaction-badge ${iReacted ? 'reacted' : ''}" onclick="event.stopPropagation(); toggleReaction('${type}', '${msgId}', '${emoji}')">${emoji} ${count}</span>`;
+      }).join('');
+    }
+
+    window.toggleReaction = async function(type, msgId, emoji) {
+      const myTag = localStorage.getItem('app_usertag');
+      const myNorm = normalizeTag(myTag);
+      if (!myNorm) return;
+
+      let path = '';
+      if (type === 'channel') path = 'channel_posts';
+      else if (type === 'saved') path = `users/${myTag}/saved_messages`;
+      else if (type === 'group') path = `groups/${currentGroup.id}/messages`;
+      else if (type === 'private') {
+        const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
+        path = `chats/${chatId}/messages`;
+      }
+
+      const cached = msgCache[`${type}_${msgId}`] || {};
+      const reactedBy = cached.reactedBy || {};
+      const usersList = Array.isArray(reactedBy[emoji]) ? reactedBy[emoji] : [];
+      const alreadyReacted = usersList.includes(myNorm);
+
+      try {
+        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, path, msgId), {
+          [`reactedBy.${emoji}`]: alreadyReacted
+            ? window.fbMethods.arrayRemove(myNorm)
+            : window.fbMethods.arrayUnion(myNorm)
+        });
+      } catch (e) {}
+    };
 
     window.selectAvatarEmoji = function(emoji) {
       selectedAvatarEmoji = emoji;
@@ -1390,7 +1471,7 @@
           sender: normalizeTag(myTag),
           senderName: myName,
           senderAvatar: myAvatar,
-          reactions: { '🔥': 0, '❤️': 0, '👍': 0 }
+          reactedBy: { '🔥': [], '❤️': [], '👍': [] }
         });
       } catch (e) {
         alert("Не удалось отправить сообщение в группу");
@@ -1423,7 +1504,6 @@
           const msg = docSnap.data();
           const msgId = docSnap.id;
           const isOutgoing = myNormTag && normalizeTag(msg.sender) === myNormTag;
-          const reactions = msg.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
 
           const containerEl = document.createElement('div');
           containerEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
@@ -1434,11 +1514,7 @@
             <div class="message">
               ${authorTagHtml}
               <div>${msg.text}</div>
-              <div class="reactions-row">
-                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('group', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
-                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('group', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
-                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('group', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
-              </div>
+              <div class="reactions-row">${renderReactionsHtml('group', msgId, msg)}</div>
             </div>
           `;
 
@@ -1459,10 +1535,12 @@
       });
     }
 
+    // ПОКАЗЫВАЕМ ТОЛЬКО СВОИ КОНТАКТЫ, А ВСЕХ ОСТАЛЬНЫХ — ТОЛЬКО ЧЕРЕЗ ПОИСК ПО @ЮЗУ
     async function loadUsersList(filter = '') {
       const container = document.getElementById('dynamic-users-list');
       const myTag = localStorage.getItem('app_usertag');
       const myNormTag = normalizeTag(myTag);
+      const savedContacts = getSavedContacts();
 
       try {
         const snapshot = await window.fbMethods.getDocs(window.fbMethods.collection(window.db, "users"));
@@ -1470,22 +1548,26 @@
         snapshot.forEach(docSnap => {
           const user = docSnap.data();
           const userTag = user.tag || docSnap.id;
-          
-          if (normalizeTag(userTag) !== myNormTag) {
-            if (filter && !userTag.toLowerCase().includes(filter) && !(user.name || '').toLowerCase().includes(filter)) return;
+          const userNorm = normalizeTag(userTag);
+          if (userNorm === myNormTag) return;
 
-            const item = document.createElement('div');
-            item.className = 'chat-item';
-            item.innerHTML = `
-              <div class="chat-avatar">${user.avatar || '🦖'}</div>
-              <div class="chat-info">
-                <div class="chat-name-row"><span class="chat-name">${escapeHtml(user.name || 'Пользователь')}</span></div>
-                <div class="chat-bottom-row"><div class="chat-last-msg">${escapeHtml(userTag)}</div></div>
-              </div>
-            `;
-            item.onclick = () => openPrivateChat({ name: user.name || 'Пользователь', tag: userTag, avatar: user.avatar || '🦖' });
-            container.appendChild(item);
+          if (filter) {
+            if (!userTag.toLowerCase().includes(filter) && !(user.name || '').toLowerCase().includes(filter)) return;
+          } else {
+            if (!savedContacts.includes(userNorm)) return;
           }
+
+          const item = document.createElement('div');
+          item.className = 'chat-item';
+          item.innerHTML = `
+            <div class="chat-avatar">${user.avatar || '🦖'}</div>
+            <div class="chat-info">
+              <div class="chat-name-row"><span class="chat-name">${escapeHtml(user.name || 'Пользователь')}</span></div>
+              <div class="chat-bottom-row"><div class="chat-last-msg">${escapeHtml(userTag)}</div></div>
+            </div>
+          `;
+          item.onclick = () => openPrivateChat({ name: user.name || 'Пользователь', tag: userTag, avatar: user.avatar || '🦖' });
+          container.appendChild(item);
         });
       } catch(e) {}
     }
@@ -1498,6 +1580,7 @@
 
     window.openPrivateChat = function(user) {
       currentChatPeer = user;
+      addSavedContact(user.tag);
       document.getElementById('private-peer-name').textContent = user.name;
       document.getElementById('private-peer-tag').textContent = user.tag;
       document.getElementById('private-peer-avatar').textContent = user.avatar || '🦖';
@@ -1505,9 +1588,10 @@
       loadPrivateMessages();
     };
 
-    document.getElementById('back-from-private').addEventListener('click', () => {
+    document.getElementById('back-from-private').addEventListener('click', async () => {
       if (privateUnsub) privateUnsub();
       showScreen(document.getElementById('chats-screen'));
+      await loadUsersList(document.getElementById('search-users-input').value.trim().toLowerCase());
     });
 
     document.getElementById('private-send-btn').addEventListener('click', async () => {
@@ -1524,13 +1608,14 @@
 
     async function sendPrivateContent(contentHtml) {
       const myTag = localStorage.getItem('app_usertag');
+      addSavedContact(currentChatPeer.tag);
       const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
       try {
         await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `chats/${chatId}/messages`), {
           text: contentHtml,
           time: Date.now(),
           sender: normalizeTag(myTag),
-          reactions: { '🔥': 0, '❤️': 0, '👍': 0 }
+          reactedBy: { '🔥': [], '❤️': [], '👍': [] }
         });
       } catch(e) { alert("Не удалось отправить сообщение"); }
     }
@@ -1563,7 +1648,6 @@
           const msg = docSnap.data();
           const msgId = docSnap.id;
           const isOutgoing = normalizeTag(msg.sender) === myNormTag;
-          const reactions = msg.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
 
           const containerEl = document.createElement('div');
           containerEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
@@ -1572,11 +1656,7 @@
           const contentHtml = `
             <div class="message">
               <div>${msg.text}</div>
-              <div class="reactions-row">
-                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
-                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
-                <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('private', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
-              </div>
+              <div class="reactions-row">${renderReactionsHtml('private', msgId, msg)}</div>
             </div>
           `;
 
@@ -1626,29 +1706,10 @@
           text: contentHtml,
           time: Date.now(),
           sender: myTag,
-          reactions: { '🔥': 0, '❤️': 0, '👍': 0 }
+          reactedBy: { '🔥': [], '❤️': [], '👍': [] }
         });
       } catch(e) { alert("Не удалось отправить"); }
     }
-
-    window.addReaction = async function(type, msgId, emoji, currentReactions) {
-      const myTag = localStorage.getItem('app_usertag');
-      let path = '';
-      if (type === 'channel') path = 'channel_posts';
-      else if (type === 'saved') path = `users/${myTag}/saved_messages`;
-      else if (type === 'group') path = `groups/${currentGroup.id}/messages`;
-      else if (type === 'private') {
-        const chatId = getPrivateChatId(myTag, currentChatPeer.tag);
-        path = `chats/${chatId}/messages`;
-      }
-
-      let reactions = currentReactions || { '🔥': 0, '❤️': 0, '👍': 0 };
-      reactions[emoji] = (reactions[emoji] || 0) + 1;
-
-      try {
-        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, path, msgId), { reactions: reactions });
-      } catch(e) {}
-    };
 
     window.openSavedMessages = function() {
       showScreen(document.getElementById('saved-screen'));
@@ -1686,18 +1747,13 @@
           snapshot.forEach(docSnap => {
             const msg = docSnap.data();
             const msgId = docSnap.id;
-            const reactions = msg.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
 
             const containerEl = document.createElement('div');
             containerEl.className = 'message-container outgoing';
             containerEl.innerHTML = `
               <div class="message">
                 <div>${msg.text}</div>
-                <div class="reactions-row">
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('saved', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('saved', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('saved', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
-                </div>
+                <div class="reactions-row">${renderReactionsHtml('saved', msgId, msg)}</div>
               </div>
               <div class="msg-avatar">${myAvatar}</div>
             `;
@@ -1777,7 +1833,6 @@
           snapshot.forEach(docSnap => {
             const post = docSnap.data();
             const msgId = docSnap.id;
-            const reactions = post.reactions || { '🔥': 0, '❤️': 0, '👍': 0 };
 
             const containerEl = document.createElement('div');
             containerEl.className = 'message-container incoming';
@@ -1787,11 +1842,7 @@
               <div class="message" style="flex:1;">
                 <span class="message-sender-tag">Dino News 🦖</span>
                 <div>${post.text}</div>
-                <div class="reactions-row">
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('channel', '${msgId}', '🔥', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">🔥 ${reactions['🔥'] || 0}</span>
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('channel', '${msgId}', '❤️', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">❤️ ${reactions['❤️'] || 0}</span>
-                  <span class="reaction-badge" onclick="event.stopPropagation(); addReaction('channel', '${msgId}', '👍', ${JSON.stringify(reactions).replace(/"/g, '&quot;')})">👍 ${reactions['👍'] || 0}</span>
-                </div>
+                <div class="reactions-row">${renderReactionsHtml('channel', msgId, post)}</div>
               </div>
             `;
 
@@ -1856,7 +1907,9 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', () => {
-      localStorage.clear();
+      localStorage.removeItem('app_username');
+      localStorage.removeItem('app_usertag');
+      localStorage.removeItem('app_avatar');
       location.reload();
     });
 
