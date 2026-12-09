@@ -109,6 +109,119 @@
       display: none !important;
     }
 
+    /* Предпросмотр фото перед отправкой в канал */
+    .channel-photo-draft-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--accent-light);
+      flex-shrink: 0;
+    }
+
+    .channel-photo-draft-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .channel-photo-draft-preview img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .channel-photo-draft-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-post-caption {
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    /* Анимации для всех подарков */
+    @keyframes giftPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.45) translateY(10px) rotate(-8deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0) rotate(0deg);
+      }
+    }
+
+    @keyframes giftFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-4px) rotate(2deg);
+      }
+    }
+
+    @keyframes giftPulseBurst {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.16) rotate(-9deg); }
+      50% { transform: scale(0.95) rotate(9deg); }
+      75% { transform: scale(1.2) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .gift-tile,
+    .profile-gift-card,
+    .gift-msg-card,
+    .gift-inspect-big-emoji,
+    .gift-compose-emoji {
+      animation: giftPopIn 0.4s cubic-bezier(0.22, 1.35, 0.36, 1) both,
+                 giftFloat 3.2s ease-in-out 0.4s infinite;
+    }
+
+    .gift-tile:hover,
+    .profile-gift-card:hover {
+      border-color: var(--accent-light);
+    }
+
+    .gift-tile:hover .gift-tile-icon,
+    .profile-gift-card:hover .profile-gift-emoji,
+    .gift-msg-card:hover .gift-msg-emoji,
+    .gift-inspect-big-emoji:hover,
+    .gift-compose-emoji:hover {
+      animation: giftPulseBurst 0.7s ease;
+    }
+
+    /* Статус онлайн / был(а) недавно */
+    .online-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #3fb950;
+      margin-right: 5px;
+      box-shadow: 0 0 8px rgba(63, 185, 80, 0.8);
+      vertical-align: middle;
+    }
+
+    .status-online-text {
+      color: #3fb950 !important;
+      font-weight: 600;
+    }
+
     .profile-setup {
       padding: 18px 20px;
       display: flex;
@@ -1472,6 +1585,7 @@
       max-width: 100%;
       border-radius: 10px;
       margin-top: 4px;
+      display: block;
     }
 
     .sticker-img {
@@ -2175,7 +2289,7 @@
   <!-- Настройки постоянного проекта DinoMessenger (dinomessenger-54164) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA5A47MRX29oI0X8lSwA8YsNyFjualyo4Y",
@@ -2190,12 +2304,13 @@
     const db = getFirestore(app);
 
     window.db = db;
-    window.fbMethods = { doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove };
+    window.fbMethods = { doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp };
   </script>
 </head>
 <body class="theme-normal">
 
   <input type="file" id="avatar-file-input" accept="image/*" class="hidden">
+  <input type="file" id="channel-photo-file-input" accept="image/*" class="hidden">
 
   <!-- РЕДАКТОР ФОТО В СТИЛЕ TELEGRAM -->
   <div id="tg-photo-editor" class="tg-editor-overlay hidden">
@@ -2429,7 +2544,7 @@
           <div class="room-avatar" id="private-peer-avatar">🦖</div>
           <div style="overflow: hidden;">
             <div style="font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="private-peer-name">Пользователь</div>
-            <div style="font-size: 12px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="private-peer-status">@username</div>
+            <div style="font-size: 12px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="private-peer-status">был(а) недавно</div>
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0;">
@@ -2474,7 +2589,7 @@
         <div class="user-profile-hero">
           <div class="user-profile-big-avatar" id="profile-screen-avatar">🦖</div>
           <div class="user-profile-name" id="profile-screen-name">Пользователь</div>
-          <div class="user-profile-seen" id="profile-screen-seen">в сети</div>
+          <div class="user-profile-seen" id="profile-screen-seen">был(а) недавно</div>
         </div>
 
         <div class="user-profile-actions-row">
@@ -2571,7 +2686,7 @@
 
           <div class="gift-preview-stage">
             <div class="gift-msg-top-pill" id="gift-compose-top-pill">Вы отправите подарок стоимостью 15 💎</div>
-            <div class="gift-msg-emoji" id="gift-compose-emoji">💝</div>
+            <div class="gift-msg-emoji gift-compose-emoji" id="gift-compose-emoji">💝</div>
             <div class="gift-msg-from" id="gift-compose-title">Сердце с лентой</div>
             <div class="gift-msg-sub" id="gift-compose-recipient-line">Для пользователя</div>
           </div>
@@ -2660,6 +2775,14 @@
         
         <div id="channel-stickers-popup" class="stickers-popup hidden"></div>
 
+        <div id="channel-photo-draft-bar" class="channel-photo-draft-bar hidden">
+          <div class="channel-photo-draft-preview">
+            <img id="channel-photo-draft-img" alt="Предпросмотр">
+            <span class="channel-photo-draft-name" id="channel-photo-draft-name">Фото прикреплено</span>
+          </div>
+          <button type="button" class="reply-cancel-btn" onclick="clearChannelPhotoDraft()" title="Убрать фото">✕</button>
+        </div>
+
         <div id="channel-reply-bar" class="reply-compose-bar hidden">
           <div class="reply-compose-info">
             <span class="reply-compose-title" id="channel-reply-author">Ответ</span>
@@ -2670,9 +2793,10 @@
 
         <div class="chat-input-bar hidden" id="channel-input-bar">
           <button class="tool-btn" onclick="toggleStickers('channel')" title="Стикеры">👾</button>
-          <button class="tool-btn" onclick="promptImage('channel')" title="Картинка">📎</button>
+          <button class="tool-btn" onclick="triggerChannelPhotoPick()" title="Фото из файла">📷</button>
+          <button class="tool-btn" onclick="promptImage('channel')" title="Картинка по ссылке">📎</button>
           <div class="input-wrapper">
-            <input type="text" id="channel-message-input" class="chat-input" placeholder="Написать в канал..." autocomplete="off">
+            <input type="text" id="channel-message-input" class="chat-input" placeholder="Текст поста или подпись к фото..." autocomplete="off">
           </div>
           <button class="action-icon-btn" id="channel-send-btn">➤</button>
         </div>
@@ -3129,6 +3253,238 @@
       });
     }
 
+    // =========================================================================
+    // 1. СТАТУС ОНЛАЙН / БЫЛ(А) НЕДАВНО В FIRESTORE В РЕАЛЬНОМ ВРЕМЕНИ
+    // =========================================================================
+    let presenceHeartbeatTimer = null;
+    let presenceStatusRefreshTimer = null;
+    let presenceBound = false;
+
+    function timestampToMillis(tsVal) {
+      if (!tsVal) return 0;
+      if (typeof tsVal === 'number') return tsVal;
+      if (typeof tsVal.toMillis === 'function') return tsVal.toMillis();
+      if (typeof tsVal.toDate === 'function') return tsVal.toDate().getTime();
+      if (tsVal.seconds) return Number(tsVal.seconds) * 1000;
+      return 0;
+    }
+
+    function isUserOnlineNow(userObj) {
+      if (!userObj || !userObj.isOnline) return false;
+      const lastSeenMs = timestampToMillis(userObj.lastSeen);
+      if (!lastSeenMs) return false;
+      return (Date.now() - lastSeenMs) <= 95000;
+    }
+
+    function formatPresenceStatusText(userObj) {
+      if (!userObj) return 'был(а) недавно';
+      if (isUserOnlineNow(userObj)) return 'в сети';
+
+      const lastSeenMs = timestampToMillis(userObj.lastSeen);
+      if (!lastSeenMs) return 'был(а) недавно';
+
+      const diffMs = Math.max(0, Date.now() - lastSeenMs);
+      const diffSec = Math.floor(diffMs / 1000);
+      const diffMin = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+
+      if (diffSec < 45) return 'был(а) только что';
+      if (diffMin < 60) return `был(а) ${diffMin} мин. назад`;
+
+      const d = new Date(lastSeenMs);
+      const now = new Date();
+      const timePart = formatTimeShort(lastSeenMs);
+
+      const isSameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+
+      if (isSameDay) {
+        return `был(а) сегодня в ${timePart}`;
+      }
+
+      const yesterday = new Date(now.getTime() - 86400000);
+      const isYesterday =
+        d.getFullYear() === yesterday.getFullYear() &&
+        d.getMonth() === yesterday.getMonth() &&
+        d.getDate() === yesterday.getDate();
+
+      if (isYesterday) {
+        return `был(а) вчера в ${timePart}`;
+      }
+
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      if (diffHours < 24 * 365) {
+        return `был(а) ${day}.${month} в ${timePart}`;
+      }
+      return `был(а) ${day}.${month}.${d.getFullYear()} в ${timePart}`;
+    }
+
+    function renderPresenceHtml(userObj) {
+      const text = formatPresenceStatusText(userObj);
+      if (text === 'в сети') {
+        return `<span class="status-online-text"><span class="online-dot"></span>в сети</span>`;
+      }
+      return escapeHtml(text);
+    }
+
+    async function writeUserPresence(onlineFlag) {
+      const me = getStrictMyTag();
+      if (!me || !(await ensureFirebaseReady())) return;
+      try {
+        await window.fbMethods.setDoc(
+          window.fbMethods.doc(window.db, "users", me.display),
+          {
+            isOnline: !!onlineFlag,
+            lastSeen: window.fbMethods.serverTimestamp(),
+            lastSeenClient: Date.now()
+          },
+          { merge: true }
+        );
+      } catch (e) {}
+    }
+
+    function startRealtimePresenceEngine() {
+      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+      if (presenceStatusRefreshTimer) clearInterval(presenceStatusRefreshTimer);
+
+      writeUserPresence(document.visibilityState !== 'hidden');
+
+      presenceHeartbeatTimer = setInterval(() => {
+        if (document.visibilityState !== 'hidden') {
+          writeUserPresence(true);
+        }
+      }, 30000);
+
+      presenceStatusRefreshTimer = setInterval(() => {
+        updatePrivateHeaderStatus();
+        syncUserProfileScreenPresence();
+        renderAllListsFromCache();
+      }, 30000);
+
+      if (!presenceBound) {
+        presenceBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            writeUserPresence(false);
+          } else {
+            writeUserPresence(true);
+          }
+        });
+        window.addEventListener('pagehide', () => {
+          writeUserPresence(false);
+        });
+        window.addEventListener('beforeunload', () => {
+          writeUserPresence(false);
+        });
+      }
+    }
+
+    function syncUserProfileScreenPresence() {
+      if (!currentChatPeer) return;
+      const seenEl = document.getElementById('profile-screen-seen');
+      if (!seenEl) return;
+      const peerNorm = normalizeTag(currentChatPeer.tag);
+      const profile = usersProfileCache[peerNorm] || {};
+      seenEl.innerHTML = renderPresenceHtml(profile);
+    }
+
+    // =========================================================================
+    // 2. ОТПРАВКА ФОТО С ТЕКСТОМ В КАНАЛ (@dinonews)
+    // =========================================================================
+    let pendingChannelPhotoDataUrl = null;
+    let pendingChannelPhotoName = '';
+
+    window.triggerChannelPhotoPick = function() {
+      if (!canWriteToChannel()) {
+        alert("Публиковать посты в @dinonews может только администратор.");
+        return;
+      }
+      document.getElementById('channel-photo-file-input').click();
+    };
+
+    window.clearChannelPhotoDraft = function() {
+      pendingChannelPhotoDataUrl = null;
+      pendingChannelPhotoName = '';
+      const bar = document.getElementById('channel-photo-draft-bar');
+      const img = document.getElementById('channel-photo-draft-img');
+      const lbl = document.getElementById('channel-photo-draft-name');
+      if (img) img.removeAttribute('src');
+      if (lbl) lbl.textContent = '';
+      if (bar) bar.classList.add('hidden');
+    };
+
+    function compressPhotoFileToDataUrl(file, maxSide = 1280, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('channel-photo-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        alert("Выберите файл изображения.");
+        return;
+      }
+      try {
+        const dataUrl = await compressPhotoFileToDataUrl(file);
+        pendingChannelPhotoDataUrl = dataUrl;
+        pendingChannelPhotoName = file.name || 'Фото';
+        document.getElementById('channel-photo-draft-img').src = dataUrl;
+        document.getElementById('channel-photo-draft-name').textContent = pendingChannelPhotoName;
+        document.getElementById('channel-photo-draft-bar').classList.remove('hidden');
+        document.getElementById('channel-message-input').focus();
+      } catch (err) {
+        alert("Не удалось обработать фото.");
+      }
+    });
+
+    function buildChannelPostBodyHtml(captionText, photoSrc) {
+      const cleanCaption = (captionText || '').trim();
+      const parts = [];
+      if (photoSrc) {
+        const safeSrc = String(photoSrc).replace(/"/g, '&quot;');
+        parts.push(`<img src="${safeSrc}" alt="channel-photo">`);
+      }
+      if (cleanCaption) {
+        parts.push(`<div class="channel-post-caption">${escapeHtml(cleanCaption)}</div>`);
+      }
+      return parts.join('');
+    }
+
+    // =========================================================================
+    // 3. ПОДАРКИ, ПРОФИЛЬ, КРИСТАЛЛЫ И АДМИНКА
+    // =========================================================================
     let activeGiftCategory = 'all';
     let selectedGiftItem = null;
     let inspectedGiftRecord = null;
@@ -3152,7 +3508,6 @@
       return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} в ${formatTimeShort(ts)}`;
     }
 
-    // --- ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ ---
     document.getElementById('open-peer-profile-btn').addEventListener('click', () => {
       openPeerProfileScreen();
     });
@@ -3280,10 +3635,13 @@
         if (snap.exists()) {
           const d = snap.data() || {};
           profile = {
+            ...profile,
             name: d.name || currentChatPeer.name,
             tag: d.tag || currentChatPeer.tag,
             avatar: d.avatar || currentChatPeer.avatar,
-            bio: d.bio || 'В сети'
+            bio: d.bio || 'В сети',
+            isOnline: !!d.isOnline,
+            lastSeen: d.lastSeen || d.lastSeenClient || null
           };
           usersProfileCache[peerNorm] = profile;
         }
@@ -3292,7 +3650,7 @@
       const firstName = (profile.name || currentChatPeer.name || 'Пользователь').split(' ')[0];
       document.getElementById('profile-screen-avatar').innerHTML = renderAvatarContent(profile.avatar, '🦖');
       document.getElementById('profile-screen-name').textContent = profile.name || currentChatPeer.name;
-      document.getElementById('profile-screen-seen').textContent = profile.bio || 'в сети';
+      document.getElementById('profile-screen-seen').innerHTML = renderPresenceHtml(profile);
       document.getElementById('profile-screen-bio').textContent = profile.bio || 'В сети';
       document.getElementById('profile-screen-tag').textContent = profile.tag || currentChatPeer.tag;
       document.getElementById('profile-send-gift-cta-text').textContent = `Отправить подарок ${firstName}`;
@@ -3328,7 +3686,12 @@
       const recNorm = normalizeTag(record.recipientTag || '');
       const isRecipient = myNorm && recNorm && myNorm === recNorm;
 
-      document.getElementById('inspect-gift-emoji').textContent = record.emoji || '🎁';
+      const bigEmojiEl = document.getElementById('inspect-gift-emoji');
+      bigEmojiEl.textContent = record.emoji || '🎁';
+      bigEmojiEl.style.animation = 'none';
+      void bigEmojiEl.offsetWidth;
+      bigEmojiEl.style.animation = 'giftPopIn 0.4s cubic-bezier(0.22, 1.35, 0.36, 1) both, giftFloat 3.2s ease-in-out 0.4s infinite';
+
       document.getElementById('inspect-gift-heading').textContent = isRecipient ? 'Подарок Вам' : `Подарок: ${record.giftName || 'Подарок'}`;
       document.getElementById('inspect-gift-sub').textContent = isRecipient
         ? 'Вы можете добавить этот подарок в профиль или скрыть его.'
@@ -4118,8 +4481,8 @@
           cctx.drawImage(bOff, 0, 0);
           cctx.save();
           cctx.beginPath();
-          ctx.rect(0, topY, w, botY - topY);
-          ctx.clip();
+          cctx.rect(0, topY, w, botY - topY);
+          cctx.clip();
           drawTransformedPhoto(cctx, w, h, buildFilterString());
           cctx.restore();
         }
@@ -4249,6 +4612,7 @@
     let channelMetaUnsub = null;
     let groupsCollectionUnsub = null;
     let incomingChatsUnsub = null;
+    let usersCollectionUnsub = null;
     let typingTimeout = null;
     let audioCtx = null;
 
@@ -4453,10 +4817,13 @@
       if (!htmlStr) return '';
       if (htmlStr.includes('class="gift-msg-card"')) return '🎁 Подарок';
       if (htmlStr.includes('class="sticker-img"')) return '👾 Стикер';
-      if (htmlStr.includes('<img')) return '📎 Изображение';
+      const hasImg = htmlStr.includes('<img');
       const tmp = document.createElement('div');
       tmp.innerHTML = htmlStr;
-      return (tmp.textContent || tmp.innerText || '').trim();
+      const txt = (tmp.textContent || tmp.innerText || '').trim();
+      if (hasImg && txt) return `📷 ${txt}`;
+      if (hasImg) return '📷 Фото';
+      return txt;
     }
 
     function getLastReadKey(roomKey) {
@@ -4599,12 +4966,12 @@
       const peerNorm = normalizeTag(currentChatPeer.tag);
       const prev = chatPreviews[peerNorm];
       const profile = usersProfileCache[peerNorm] || {};
-      const bioText = profile.bio ? ` • ${profile.bio}` : '';
       const el = document.getElementById('private-peer-status');
+      if (!el) return;
       if (prev && prev.typingActive) {
         el.innerHTML = `<span class="typing-text"><span class="typing-dots">•••</span> печатает</span>`;
       } else {
-        el.textContent = `${currentChatPeer.tag}${bioText}`;
+        el.innerHTML = renderPresenceHtml(profile);
       }
     }
 
@@ -4766,6 +5133,9 @@
           avatar: avatar || '🦖',
           bio: bio,
           joined: Date.now(),
+          isOnline: true,
+          lastSeen: window.fbMethods.serverTimestamp(),
+          lastSeenClient: Date.now(),
           ...extraFields
         }, { merge: true });
       } catch (e) {}
@@ -4877,10 +5247,40 @@
               name: u.name || 'Пользователь',
               tag: dispTag,
               avatar: u.avatar || '🦖',
-              bio: u.bio || 'В сети'
+              bio: u.bio || 'В сети',
+              isOnline: !!u.isOnline,
+              lastSeen: u.lastSeen || u.lastSeenClient || null
             };
           }
         });
+      } catch (e) {}
+
+      if (usersCollectionUnsub) usersCollectionUnsub();
+      try {
+        usersCollectionUnsub = window.fbMethods.onSnapshot(
+          window.fbMethods.collection(window.db, "users"),
+          (usersSnap) => {
+            usersSnap.forEach(docSnap => {
+              const u = docSnap.data() || {};
+              const dispTag = formatDisplayTag(u.tag || docSnap.id);
+              const norm = normalizeTag(dispTag);
+              if (norm) {
+                usersProfileCache[norm] = {
+                  ...(usersProfileCache[norm] || {}),
+                  name: u.name || 'Пользователь',
+                  tag: dispTag,
+                  avatar: u.avatar || '🦖',
+                  bio: u.bio || 'В сети',
+                  isOnline: !!u.isOnline,
+                  lastSeen: u.lastSeen || u.lastSeenClient || null
+                };
+              }
+            });
+            updatePrivateHeaderStatus();
+            syncUserProfileScreenPresence();
+            renderAllListsFromCache();
+          }
+        );
       } catch (e) {}
 
       try {
@@ -5054,12 +5454,14 @@
         }
 
         const prev = chatPreviews[userNorm] || {};
-        const bioSuffix = user.bio ? ` (${user.bio})` : '';
+        const presenceText = formatPresenceStatusText(user);
         const subHtml = prev.typingActive
           ? `<span class="typing-text"><span class="typing-dots">•••</span> печатает</span>`
-          : escapeHtml(prev.text || `${displayTag}${bioSuffix}`);
+          : (prev.text && prev.text !== displayTag
+              ? `${escapeHtml(prev.text)} · ${renderPresenceHtml(user)}`
+              : `${displayTag} · ${renderPresenceHtml(user)}`);
 
-        const timeStr = prev.time ? formatTimeShort(prev.time) : '';
+        const timeStr = prev.time ? formatTimeShort(prev.time) : (presenceText === 'в сети' ? 'онлайн' : '');
         const unread = prev.count || 0;
         const badgeHtml = unread > 0 ? `<span class="unread-badge">${unread}</span>` : '';
 
@@ -5071,7 +5473,7 @@
             <div class="chat-name-row">
               <span class="chat-name">${escapeHtml(user.name || 'Пользователь')}</span>
               <div class="chat-meta-right">
-                <span class="chat-time ${unread > 0 ? 'has-unread' : ''}">${timeStr}</span>
+                <span class="chat-time ${unread > 0 ? 'has-unread' : (presenceText === 'в сети' ? 'status-online-text' : '')}">${timeStr}</span>
                 ${badgeHtml}
               </div>
             </div>
@@ -5139,6 +5541,7 @@
       syncCrystalCounters();
       syncAdminVisibility();
       updateSoundButtonLabel();
+      startRealtimePresenceEngine();
       await renderSecuritySettings(formattedTag);
       getSavedContacts().forEach(c => subscribeToPrivatePreview(c));
       await refreshUsersCacheAndIncomingChats();
@@ -5410,7 +5813,10 @@
             tag: newTag,
             normTag: newNorm,
             avatar: avatar,
-            bio: newBio
+            bio: newBio,
+            isOnline: true,
+            lastSeen: window.fbMethods.serverTimestamp(),
+            lastSeenClient: Date.now()
           }, { merge: true });
 
           const savedMsgsSnap = await window.fbMethods.getDocs(
@@ -5431,7 +5837,7 @@
           }
 
           delete usersProfileCache[oldNorm];
-          usersProfileCache[newNorm] = { name: newName, tag: newTag, avatar: avatar, bio: newBio };
+          usersProfileCache[newNorm] = { name: newName, tag: newTag, avatar: avatar, bio: newBio, isOnline: true, lastSeenClient: Date.now() };
 
           const oldPin = localStorage.getItem(`dino_pin_hash_${oldNorm}`);
           if (oldPin) {
@@ -5472,7 +5878,9 @@
             name: newName,
             tag: newTag,
             avatar: avatar,
-            bio: newBio
+            bio: newBio,
+            isOnline: true,
+            lastSeenClient: Date.now()
           };
         }
 
@@ -5610,11 +6018,13 @@
 
     window.scrollToMessage = function(roomType, msgId) {
       if (!msgId) return;
-      const el = document.querySelector(`#${roomType}-messages-list [data-msg-id="${CSS.escape(msgId)}"]`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.style.outline = '2px solid var(--accent-light)';
-        setTimeout(() => { el.style.outline = ''; }, 1400);
+      const listEl = document.getElementById(`${roomType}-messages-list`);
+      if (!listEl) return;
+      const target = listEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.style.outline = '2px solid var(--accent-light)';
+        setTimeout(() => { target.style.outline = ''; }, 1400);
       }
     };
 
@@ -5622,594 +6032,594 @@
       e.stopPropagation();
       if (!currentGroup) return;
       try {
-        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, "groups", currentGroup.id), { pinnedMessage: null });
+        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, "groups", currentGroup.id), {
+          pinnedMessage: null
+        });
       } catch (err) {}
     });
 
     document.getElementById('channel-unpin-btn').addEventListener('click', async (e) => {
       e.stopPropagation();
-      if (!canWriteToChannel()) return;
       try {
-        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "channels", "dinonews"), { pinnedMessage: null }, { merge: true });
+        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "channel_meta", "dinonews"), {
+          pinnedMessage: null
+        }, { merge: true });
       } catch (err) {}
-    });
-
-    window.openGroupChat = function(group) {
-      currentGroup = group;
-      initialLoadDone.group = false;
-      seenMsgIds.group.clear();
-      saveJoinedGroupId(group.id);
-      groupsCache[group.id] = { ...(groupsCache[group.id] || {}), ...group };
-      subscribeToGroupPreview(group.id);
-      markRoomRead(group.id);
-      publishReadReceipt('group', group.id, Date.now());
-      document.getElementById('group-header-name').textContent = group.name;
-      document.getElementById('group-header-avatar').innerHTML = renderAvatarContent(group.avatar, '👥');
-      applyGroupPinnedBanner(groupsCache[group.id]?.pinnedMessage || null);
-      updateGroupHeaderStatus();
-      showScreen(document.getElementById('group-screen'));
-      loadGroupMessages();
-    };
-
-    document.getElementById('back-from-group').addEventListener('click', () => {
-      if (currentGroup) setTypingState('group', currentGroup.id, false);
-      if (groupUnsub) { groupUnsub(); groupUnsub = null; }
-      const gid = currentGroup ? currentGroup.id : null;
-      currentGroup = null;
-      if (gid) markRoomRead(gid);
-      showScreen(document.getElementById('chats-screen'));
-      renderAllListsFromCache();
     });
 
     document.getElementById('copy-group-invite-btn').addEventListener('click', async () => {
       if (!currentGroup) return;
-      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const inviteLink = `${baseUrl}?group=${encodeURIComponent(currentGroup.id)}`;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(inviteLink);
-          alert("Ссылка-приглашение скопирована:\n" + inviteLink);
-        } else {
-          prompt("Скопируйте ссылку-приглашение:", inviteLink);
         }
-      } catch (e) {
-        prompt("Скопируйте ссылку-приглашение:", inviteLink);
-      }
+      } catch (e) {}
+      alert(`Ссылка-приглашение в группу «${currentGroup.name}»:\n${inviteLink}`);
     });
 
-    document.getElementById('group-message-input').addEventListener('input', () => {
-      if (currentGroup) notifyTyping('group', currentGroup.id);
-    });
-
-    document.getElementById('group-send-btn').addEventListener('click', async () => {
-      const input = document.getElementById('group-message-input');
-      const text = input.value.trim();
-      if (!text || !currentGroup) return;
-      const targetGid = currentGroup.id;
-      await setTypingState('group', targetGid, false);
-      const sent = await sendGroupContent(escapeHtml(text), replyDrafts.group, null, targetGid);
-      if (sent) {
-        input.value = '';
-        clearReplyDraft('group');
-      }
-    });
-
-    document.getElementById('group-message-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('group-send-btn').click();
-    });
-
-    async function sendGroupContent(contentHtml, replyMeta = null, forwardedFrom = null, targetGroupId = null) {
-      const gid = targetGroupId || (currentGroup && currentGroup.id);
+    window.openSavedMessages = function() {
       const me = getStrictMyTag();
-      if (!gid || !me || !(await ensureFirebaseReady())) return false;
-      const myName = localStorage.getItem('app_username') || 'Участник';
-      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
-      try {
-        const payload = normalizeMessagePayload({
-          text: contentHtml,
-          time: Date.now(),
-          sender: me.norm,
-          senderName: myName,
-          senderAvatar: myAvatar,
-          replyTo: replyMeta,
-          forwardedFrom: forwardedFrom
-        });
-        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `groups/${gid}/messages`), payload);
-        return true;
-      } catch (e) {
-        alert("Не удалось отправить сообщение в группу: " + (e.code || e.message || e));
-        return false;
-      }
-    }
+      if (!me) { alert("Войдите в аккаунт!"); return; }
+      showScreen(document.getElementById('saved-screen'));
+      clearReplyDraft('saved');
+      if (savedUnsub) savedUnsub();
 
-    function openMessageMenu(opts) {
-      activeMsgId = opts.id;
-      activeMsgText = opts.text;
-      activeMsgSenderLabel = opts.senderLabel || 'Сообщение';
-      activeMsgType = opts.type;
-      activeMsgCanEditDelete = !!opts.canEditDelete;
-
-      document.getElementById('edit-post-btn').classList.toggle('hidden', !activeMsgCanEditDelete);
-      document.getElementById('delete-post-btn').classList.toggle('hidden', !activeMsgCanEditDelete);
-
-      const canPin = (opts.type === 'group') || (opts.type === 'channel' && canWriteToChannel());
-      document.getElementById('pin-post-btn').classList.toggle('hidden', !canPin);
-
-      document.getElementById('msg-menu-modal').classList.remove('hidden');
-    }
-
-    function renderGroupMessageInnerHtml(msgId, msg, isOutgoing, myAvatar, readByMap) {
-      const mTime = Number(msg.time || 0);
-      const avatarHtml = `<div class="msg-avatar">${renderAvatarContent(isOutgoing ? myAvatar : msg.senderAvatar, '🦖')}</div>`;
-      const senderLabel = msg.senderName || msg.sender || 'Участник';
-      const authorTagHtml = isOutgoing ? '' : `<span class="message-sender-tag">${escapeHtml(senderLabel)}</span>`;
-      const metaHtml = isOutgoing ? renderOutgoingMetaHtml('group', mTime, readByMap) : `<div class="msg-footer-meta"><span>${formatTimeShort(mTime)}</span></div>`;
-
-      const contentHtml = `
-        <div class="message">
-          ${authorTagHtml}
-          ${buildReplyAndForwardHtml(msg)}
-          <div>${msg.text}</div>
-          <div class="reactions-row">${renderReactionsHtml('group', msgId, msg)}</div>
-          ${metaHtml}
-        </div>
-      `;
-      return isOutgoing ? (contentHtml + avatarHtml) : (avatarHtml + contentHtml);
-    }
-
-    function buildGroupMessageElement(msgId, msg, myNormTag, myAvatar, readByMap) {
-      const isOutgoing = myNormTag && normalizeTag(msg.sender) === myNormTag;
-      const senderLabel = msg.senderName || msg.sender || 'Участник';
-      const containerEl = document.createElement('div');
-      containerEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
-      containerEl.innerHTML = renderGroupMessageInnerHtml(msgId, msg, isOutgoing, myAvatar, readByMap);
-      containerEl.addEventListener('click', () => {
-        openMessageMenu({
-          id: msgId,
-          text: msg.text,
-          senderLabel: senderLabel,
-          type: 'group',
-          canEditDelete: isOutgoing
-        });
-      });
-      return containerEl;
-    }
-
-    function loadGroupMessages() {
-      const list = document.getElementById('group-messages-list');
-      const me = getStrictMyTag();
-      const myNormTag = me ? me.norm : '';
-      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
-      if (!myNormTag || !currentGroup || !window.db || !window.fbMethods) return;
-
-      const subscribedGid = currentGroup.id;
-      if (groupUnsub) { groupUnsub(); groupUnsub = null; }
-
-      list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка сообщений группы...</div>`;
+      const listEl = document.getElementById('saved-messages-list');
+      listEl.innerHTML = '';
+      seenMsgIds.saved.clear();
+      initialLoadDone.saved = false;
 
       const q = window.fbMethods.query(
-        window.fbMethods.collection(window.db, `groups/${subscribedGid}/messages`),
+        window.fbMethods.collection(window.db, `users/${me.display}/saved_messages`),
         window.fbMethods.orderBy("time", "asc")
       );
 
-      groupUnsub = window.fbMethods.onSnapshot(q, (snapshot) => {
-        if (!currentGroup || currentGroup.id !== subscribedGid) return;
-        const shouldStickBottom = !initialLoadDone.group || isScrolledNearBottom(list);
-
-        if (snapshot.empty) {
-          initialLoadDone.group = true;
-          list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Группа создана! Отправьте ссылку друзьям или напишите первое сообщение.</div>`;
-          return;
-        }
-
-        const placeholder = list.querySelector('div:not([data-msg-id])');
-        if (placeholder) placeholder.remove();
-
-        let maxTime = 0;
-        let hasNewIncoming = false;
-        const readByMap = (groupPreviews[subscribedGid] && groupPreviews[subscribedGid].readBy) || {};
-        const nextIds = new Set();
-        const orderedNodes = [];
-
-        snapshot.forEach(docSnap => {
-          const msg = docSnap.data();
-          const msgId = docSnap.id;
-          nextIds.add(msgId);
-          const mTime = Number(msg.time || 0);
-          if (mTime > maxTime) maxTime = mTime;
-          const isOutgoing = myNormTag && normalizeTag(msg.sender) === myNormTag;
-
-          if (!seenMsgIds.group.has(msgId)) {
-            if (initialLoadDone.group && !isOutgoing) hasNewIncoming = true;
-            seenMsgIds.group.add(msgId);
-          }
-
-          const node = syncMessageDomElement(
-            list,
-            msgId,
-            () => buildGroupMessageElement(msgId, msg, myNormTag, myAvatar, readByMap),
-            (existingEl) => {
-              existingEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
-              existingEl.innerHTML = renderGroupMessageInnerHtml(msgId, msg, isOutgoing, myAvatar, readByMap);
-            }
-          );
-          orderedNodes.push(node);
+      savedUnsub = window.fbMethods.onSnapshot(q, (snap) => {
+        const shouldAutoScroll = isScrolledNearBottom(listEl);
+        const docs = [];
+        snap.forEach((docSnap) => {
+          docs.push({ id: docSnap.id, data: docSnap.data() });
         });
 
-        reconcileOrderedList(list, orderedNodes, nextIds);
+        const activeIds = new Set();
+        const orderedEls = docs.map(({ id, data: msg }) => {
+          activeIds.add(id);
+          const isNew = !seenMsgIds.saved.has(id);
+          seenMsgIds.saved.add(id);
+          if (isNew && initialLoadDone.saved && normalizeTag(msg.sender) !== me.norm) {
+            playNotificationSound();
+          }
 
-        initialLoadDone.group = true;
-        if (hasNewIncoming) playNotificationSound();
-        if (currentGroup && currentGroup.id === subscribedGid && maxTime > 0) {
-          markRoomRead(subscribedGid, maxTime);
-          publishReadReceipt('group', subscribedGid, maxTime);
-        }
-        if (shouldStickBottom) list.scrollTop = list.scrollHeight;
+          const topHtml = buildReplyAndForwardHtml(msg);
+          const metaHtml = renderOutgoingMetaHtml('saved', msg.time);
+
+          const buildFresh = () => {
+            const container = document.createElement('div');
+            container.className = 'message-container outgoing';
+            container.innerHTML = `
+              <div class="message" onclick="openMsgMenu('${id}', 'saved', true)">
+                ${topHtml}
+                <div class="msg-body-content">${msg.text || ''}</div>
+                ${metaHtml}
+                <div class="reactions-row">${renderReactionsHtml('saved', id, msg)}</div>
+              </div>
+            `;
+            return container;
+          };
+
+          const patchExisting = (existingEl) => {
+            existingEl.className = 'message-container outgoing';
+            const msgBox = existingEl.querySelector('.message');
+            if (msgBox) {
+              msgBox.setAttribute('onclick', `openMsgMenu('${id}', 'saved', true)`);
+              const bodyEl = msgBox.querySelector('.msg-body-content');
+              if (bodyEl) bodyEl.innerHTML = msg.text || '';
+              const reactEl = msgBox.querySelector('.reactions-row');
+              if (reactEl) reactEl.innerHTML = renderReactionsHtml('saved', id, msg);
+            }
+          };
+
+          return syncMessageDomElement(listEl, id, buildFresh, patchExisting);
+        });
+
+        reconcileOrderedList(listEl, orderedEls, activeIds);
+        initialLoadDone.saved = true;
+        if (shouldAutoScroll) listEl.scrollTop = listEl.scrollHeight;
       });
-    }
-
-    document.getElementById('search-users-input').addEventListener('input', () => {
-      renderAllListsFromCache();
-    });
-
-    window.openPrivateChat = async function(user) {
-      const me = getStrictMyTag();
-      if (!me) {
-        alert("Сначала войдите или зарегистрируйтесь под своим @username.");
-        return;
-      }
-      currentChatPeer = {
-        name: user.name || 'Пользователь',
-        tag: formatDisplayTag(user.tag),
-        avatar: user.avatar || '🦖'
-      };
-      initialLoadDone.private = false;
-      seenMsgIds.private.clear();
-      const peerNorm = normalizeTag(currentChatPeer.tag);
-      const chatId = getPrivateChatId(me.norm, peerNorm);
-
-      addSavedContact(currentChatPeer.tag);
-      subscribeToPrivatePreview(peerNorm);
-      markRoomRead(peerNorm);
-      publishReadReceipt('private', chatId, Date.now());
-      document.getElementById('private-peer-name').textContent = currentChatPeer.name;
-      document.getElementById('private-peer-avatar').innerHTML = renderAvatarContent(currentChatPeer.avatar, '🦖');
-      updatePrivateHeaderStatus();
-      showScreen(document.getElementById('private-screen'));
-      await loadPrivateMessages();
     };
 
-    document.getElementById('back-from-private').addEventListener('click', () => {
-      const me = getStrictMyTag();
-      if (me && currentChatPeer) {
-        setTypingState('private', getPrivateChatId(me.norm, currentChatPeer.tag), false);
-      }
-      if (privateUnsub) { privateUnsub(); privateUnsub = null; }
-      const peerNorm = currentChatPeer ? normalizeTag(currentChatPeer.tag) : null;
-      currentChatPeer = null;
-      if (peerNorm) markRoomRead(peerNorm);
+    document.getElementById('back-from-saved').addEventListener('click', () => {
+      if (savedUnsub) { savedUnsub(); savedUnsub = null; }
+      clearReplyDraft('saved');
       showScreen(document.getElementById('chats-screen'));
       renderAllListsFromCache();
     });
 
-    document.getElementById('private-message-input').addEventListener('input', () => {
-      const me = getStrictMyTag();
-      if (me && currentChatPeer) {
-        notifyTyping('private', getPrivateChatId(me.norm, currentChatPeer.tag));
-      }
-    });
-
-    document.getElementById('private-send-btn').addEventListener('click', async () => {
-      const input = document.getElementById('private-message-input');
+    document.getElementById('saved-send-btn').addEventListener('click', () => {
+      const input = document.getElementById('saved-message-input');
       const text = input.value.trim();
-      if (!text || !currentChatPeer) return;
-      const me = getStrictMyTag();
-      const targetTag = currentChatPeer.tag;
-      if (me) await setTypingState('private', getPrivateChatId(me.norm, targetTag), false);
-      const sent = await window.sendPrivateContent(escapeHtml(text), replyDrafts.private, null, targetTag);
-      if (sent) {
-        input.value = '';
-        clearReplyDraft('private');
-      }
+      if (!text) return;
+      sendSavedContent(escapeHtml(text), replyDrafts.saved, null);
+      input.value = '';
+      clearReplyDraft('saved');
     });
 
-    document.getElementById('private-message-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('private-send-btn').click();
-    });
-
-    window.sendPrivateContent = async function(contentHtml, replyMeta = null, forwardedFrom = null, targetPeerTag = null) {
+    async function sendSavedContent(contentHtml, replyObj = null, forwardedFrom = null) {
       const me = getStrictMyTag();
-      const peerTag = formatDisplayTag(targetPeerTag || (currentChatPeer && currentChatPeer.tag));
-      if (!me || !peerTag || !(await ensureFirebaseReady())) return false;
-      const peerNorm = normalizeTag(peerTag);
-      addSavedContact(peerTag);
-      subscribeToPrivatePreview(peerNorm);
-      const chatId = getPrivateChatId(me.norm, peerNorm);
-
-      try {
-        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "chats", chatId), {
-          participants: [me.norm, peerNorm],
-          updatedAt: Date.now(),
-          typing: null
-        }, { merge: true });
-        const payload = normalizeMessagePayload({
-          text: contentHtml,
-          time: Date.now(),
-          sender: me.norm,
-          recipient: peerNorm,
-          replyTo: replyMeta,
-          forwardedFrom: forwardedFrom
-        });
-        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `chats/${chatId}/messages`), payload);
-        return true;
-      } catch(e) {
-        console.error('[DinoMessenger] sendPrivateContent error:', e);
-        alert("Не удалось отправить сообщение: " + (e.code || e.message || e));
-        return false;
-      }
-    };
-
-    function renderPrivateMessageInnerHtml(msgId, msg, isOutgoing, myAvatar, peerAvatar, readByMap) {
-      const mTime = Number(msg.time || 0);
-      const avatarHtml = `<div class="msg-avatar">${renderAvatarContent(isOutgoing ? myAvatar : (msg.senderAvatar || peerAvatar), '🦖')}</div>`;
-      const metaHtml = isOutgoing ? renderOutgoingMetaHtml('private', mTime, readByMap) : `<div class="msg-footer-meta"><span>${formatTimeShort(mTime)}</span></div>`;
-
-      const contentHtml = `
-        <div class="message">
-          ${buildReplyAndForwardHtml(msg)}
-          <div>${msg.text}</div>
-          <div class="reactions-row">${renderReactionsHtml('private', msgId, msg)}</div>
-          ${metaHtml}
-        </div>
-      `;
-      return isOutgoing ? (contentHtml + avatarHtml) : (avatarHtml + contentHtml);
-    }
-
-    function buildPrivateMessageElement(msgId, msg, isOutgoing, myAvatar, peerAvatar, peerLabel, readByMap) {
-      const containerEl = document.createElement('div');
-      containerEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
-      containerEl.innerHTML = renderPrivateMessageInnerHtml(msgId, msg, isOutgoing, myAvatar, peerAvatar, readByMap);
-      containerEl.addEventListener('click', () => {
-        openMessageMenu({
-          id: msgId,
-          text: msg.text,
-          senderLabel: isOutgoing ? (localStorage.getItem('app_username') || 'Вы') : peerLabel,
-          type: 'private',
-          canEditDelete: isOutgoing
-        });
+      if (!me || !(await ensureFirebaseReady())) return;
+      const now = Date.now();
+      const payload = normalizeMessagePayload({
+        text: contentHtml,
+        sender: me.display,
+        senderName: localStorage.getItem('app_username') || me.display,
+        time: now,
+        replyTo: replyObj,
+        forwardedFrom: forwardedFrom
       });
-      return containerEl;
+      await window.fbMethods.addDoc(
+        window.fbMethods.collection(window.db, `users/${me.display}/saved_messages`),
+        payload
+      );
     }
 
-    async function loadPrivateMessages() {
-      const list = document.getElementById('private-messages-list');
+    window.openPrivateChat = async function(peer) {
       const me = getStrictMyTag();
-      if (!me || !currentChatPeer || !(await ensureFirebaseReady())) return;
-      const myNormTag = me.norm;
-      const peerNorm = normalizeTag(currentChatPeer.tag);
-      const chatId = getPrivateChatId(myNormTag, peerNorm);
-      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
-      const peerAvatar = currentChatPeer.avatar || '🦖';
-      const peerLabel = currentChatPeer.name || currentChatPeer.tag;
+      if (!me || !peer || !peer.tag) return;
+      currentChatPeer = peer;
+      const peerNorm = normalizeTag(peer.tag);
 
-      if (privateUnsub) { privateUnsub(); privateUnsub = null; }
+      addSavedContact(peerNorm);
+      subscribeToPrivatePreview(peerNorm);
+      markRoomRead(peerNorm, Date.now());
 
-      list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка переписки...</div>`;
+      document.getElementById('private-peer-name').textContent = peer.name || 'Пользователь';
+      document.getElementById('private-peer-avatar').innerHTML = renderAvatarContent(peer.avatar, '🦖');
+      updatePrivateHeaderStatus();
+      showScreen(document.getElementById('private-screen'));
+      clearReplyDraft('private');
+
+      if (privateUnsub) privateUnsub();
+      const chatId = getPrivateChatId(me.norm, peerNorm);
+      publishReadReceipt('private', chatId, Date.now());
+
+      const listEl = document.getElementById('private-messages-list');
+      listEl.innerHTML = '';
+      seenMsgIds.private.clear();
+      initialLoadDone.private = false;
+
+      let latestChatReadBy = {};
 
       const q = window.fbMethods.query(
         window.fbMethods.collection(window.db, `chats/${chatId}/messages`),
         window.fbMethods.orderBy("time", "asc")
       );
 
-      privateUnsub = window.fbMethods.onSnapshot(q, (snapshot) => {
-        if (!currentChatPeer || normalizeTag(currentChatPeer.tag) !== peerNorm) return;
-        const shouldStickBottom = !initialLoadDone.private || isScrolledNearBottom(list);
+      privateUnsub = window.fbMethods.onSnapshot(q, (snap) => {
+        const shouldAutoScroll = isScrolledNearBottom(listEl);
+        let maxIncomingTime = 0;
+        const docs = [];
 
-        if (snapshot.empty) {
-          initialLoadDone.private = true;
-          list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Начните переписку с ${escapeHtml(currentChatPeer.name)}!</div>`;
-          return;
+        snap.forEach((docSnap) => {
+          const msg = docSnap.data();
+          const mTime = Number(msg.time || 0);
+          if (normalizeTag(msg.sender) !== me.norm && mTime > maxIncomingTime) {
+            maxIncomingTime = mTime;
+          }
+          docs.push({ id: docSnap.id, data: msg });
+        });
+
+        if (maxIncomingTime > 0) {
+          markRoomRead(peerNorm, maxIncomingTime);
+          publishReadReceipt('private', chatId, maxIncomingTime);
         }
 
-        const placeholder = list.querySelector('div:not([data-msg-id])');
-        if (placeholder) placeholder.remove();
-
-        let maxTime = 0;
-        let hasNewIncoming = false;
-        const readByMap = (chatPreviews[peerNorm] && chatPreviews[peerNorm].readBy) || {};
-        const nextIds = new Set();
-        const orderedNodes = [];
-
-        snapshot.forEach(docSnap => {
-          const msg = docSnap.data();
-          const msgId = docSnap.id;
-          nextIds.add(msgId);
-          const mTime = Number(msg.time || 0);
-          if (mTime > maxTime) maxTime = mTime;
-          const isOutgoing = normalizeTag(msg.sender) === myNormTag;
-
-          if (!seenMsgIds.private.has(msgId)) {
-            if (initialLoadDone.private && !isOutgoing) hasNewIncoming = true;
-            seenMsgIds.private.add(msgId);
+        const activeIds = new Set();
+        const orderedEls = docs.map(({ id, data: msg }) => {
+          activeIds.add(id);
+          const isMe = normalizeTag(msg.sender) === me.norm;
+          const isNew = !seenMsgIds.private.has(id);
+          seenMsgIds.private.add(id);
+          if (isNew && initialLoadDone.private && !isMe) {
+            playNotificationSound();
           }
 
-          const node = syncMessageDomElement(
-            list,
-            msgId,
-            () => buildPrivateMessageElement(msgId, msg, isOutgoing, myAvatar, peerAvatar, peerLabel, readByMap),
-            (existingEl) => {
-              existingEl.className = `message-container ${isOutgoing ? 'outgoing' : 'incoming'}`;
-              existingEl.innerHTML = renderPrivateMessageInnerHtml(msgId, msg, isOutgoing, myAvatar, peerAvatar, readByMap);
+          const topHtml = buildReplyAndForwardHtml(msg);
+          const metaHtml = isMe ? renderOutgoingMetaHtml('private', msg.time, latestChatReadBy) : `<div class="msg-footer-meta"><span>${formatTimeShort(msg.time)}</span></div>`;
+
+          const buildFresh = () => {
+            const container = document.createElement('div');
+            container.className = `message-container ${isMe ? 'outgoing' : 'incoming'}`;
+
+            const avatarHtml = !isMe
+              ? `<div class="msg-avatar">${renderAvatarContent(peer.avatar, '🦖')}</div>`
+              : '';
+
+            const messageHtml = `
+              <div class="message" onclick="openMsgMenu('${id}', 'private', ${isMe})">
+                ${topHtml}
+                <div class="msg-body-content">${msg.text || ''}</div>
+                ${metaHtml}
+                <div class="reactions-row">${renderReactionsHtml('private', id, msg)}</div>
+              </div>
+            `;
+
+            container.innerHTML = isMe ? messageHtml : `${avatarHtml}${messageHtml}`;
+            return container;
+          };
+
+          const patchExisting = (existingEl) => {
+            existingEl.className = `message-container ${isMe ? 'outgoing' : 'incoming'}`;
+            const msgBox = existingEl.querySelector('.message');
+            if (msgBox) {
+              msgBox.setAttribute('onclick', `openMsgMenu('${id}', 'private', ${isMe})`);
+              const bodyEl = msgBox.querySelector('.msg-body-content');
+              if (bodyEl) bodyEl.innerHTML = msg.text || '';
+              const reactEl = msgBox.querySelector('.reactions-row');
+              if (reactEl) reactEl.innerHTML = renderReactionsHtml('private', id, msg);
             }
-          );
-          orderedNodes.push(node);
+          };
+
+          return syncMessageDomElement(listEl, id, buildFresh, patchExisting);
         });
 
-        reconcileOrderedList(list, orderedNodes, nextIds);
-
+        reconcileOrderedList(listEl, orderedEls, activeIds);
         initialLoadDone.private = true;
-        if (hasNewIncoming) playNotificationSound();
-        if (currentChatPeer && normalizeTag(currentChatPeer.tag) === peerNorm && maxTime > 0) {
-          markRoomRead(peerNorm, maxTime);
-          publishReadReceipt('private', chatId, maxTime);
-        }
-        if (shouldStickBottom) list.scrollTop = list.scrollHeight;
+        if (shouldAutoScroll) listEl.scrollTop = listEl.scrollHeight;
       });
-    }
 
-    window.openSavedMessages = function() {
-      initialLoadDone.saved = false;
-      seenMsgIds.saved.clear();
-      showScreen(document.getElementById('saved-screen'));
-      loadSavedMessages();
+      window.fbMethods.onSnapshot(window.fbMethods.doc(window.db, "chats", chatId), (chatDoc) => {
+        if (!chatDoc.exists()) return;
+        const d = chatDoc.data() || {};
+        const now = Date.now();
+        const isTyping = !!(d.typing && d.typing.user && d.typing.user !== me.norm && (now - Number(d.typing.at || 0) < 4000));
+        latestChatReadBy = d.readBy || {};
+        chatPreviews[peerNorm] = {
+          ...(chatPreviews[peerNorm] || {}),
+          typingActive: isTyping,
+          readBy: latestChatReadBy
+        };
+        updatePrivateHeaderStatus();
+      });
     };
 
-    document.getElementById('back-from-saved').addEventListener('click', () => {
-      if (savedUnsub) { savedUnsub(); savedUnsub = null; }
+    document.getElementById('back-from-private').addEventListener('click', () => {
+      if (currentChatPeer) {
+        setTypingState('private', getPrivateChatId(normalizeTag(localStorage.getItem('app_usertag')), currentChatPeer.tag), false);
+      }
+      if (privateUnsub) { privateUnsub(); privateUnsub = null; }
+      clearReplyDraft('private');
+      currentChatPeer = null;
       showScreen(document.getElementById('chats-screen'));
+      renderAllListsFromCache();
     });
 
-    document.getElementById('saved-send-btn').addEventListener('click', async () => {
-      const input = document.getElementById('saved-message-input');
+    document.getElementById('private-message-input').addEventListener('input', () => {
+      const me = getStrictMyTag();
+      if (!me || !currentChatPeer) return;
+      notifyTyping('private', getPrivateChatId(me.norm, currentChatPeer.tag));
+    });
+
+    document.getElementById('private-send-btn').addEventListener('click', async () => {
+      const input = document.getElementById('private-message-input');
       const text = input.value.trim();
-      if (!text) return;
-      const sent = await sendSavedContent(escapeHtml(text), replyDrafts.saved, null);
+      if (!text || !currentChatPeer) return;
+      const sent = await window.sendPrivateContent(escapeHtml(text), replyDrafts.private, null);
       if (sent) {
         input.value = '';
-        clearReplyDraft('saved');
+        clearReplyDraft('private');
       }
     });
 
-    document.getElementById('saved-message-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('saved-send-btn').click();
-    });
-
-    async function sendSavedContent(contentHtml, replyMeta = null, forwardedFrom = null) {
+    window.sendPrivateContent = async function(contentHtml, replyObj = null, forwardedFrom = null, explicitPeerTag = null) {
       const me = getStrictMyTag();
-      if (!me || !(await ensureFirebaseReady())) return false;
+      const targetTag = explicitPeerTag || (currentChatPeer ? currentChatPeer.tag : null);
+      if (!me || !targetTag || !(await ensureFirebaseReady())) return false;
+      const peerNorm = normalizeTag(targetTag);
+      const chatId = getPrivateChatId(me.norm, peerNorm);
+      const now = Date.now();
+
       try {
+        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "chats", chatId), {
+          participants: [me.norm, peerNorm],
+          updatedAt: now,
+          typing: null
+        }, { merge: true });
+
         const payload = normalizeMessagePayload({
           text: contentHtml,
-          time: Date.now(),
           sender: me.display,
-          replyTo: replyMeta,
+          senderName: localStorage.getItem('app_username') || me.display,
+          time: now,
+          replyTo: replyObj,
           forwardedFrom: forwardedFrom
         });
-        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `users/${me.display}/saved_messages`), payload);
+
+        await window.fbMethods.addDoc(
+          window.fbMethods.collection(window.db, `chats/${chatId}/messages`),
+          payload
+        );
+
+        addSavedContact(peerNorm);
+        subscribeToPrivatePreview(peerNorm);
+        markRoomRead(peerNorm, now);
         return true;
       } catch (e) {
-        alert("Не удалось сохранить заметку: " + (e.code || e.message || e));
+        alert("Ошибка отправки сообщения: " + (e.message || e));
         return false;
       }
-    }
+    };
 
-    function renderSavedMessageInnerHtml(msgId, msg, myAvatar) {
-      const mTime = Number(msg.time || 0);
-      return `
-        <div class="message">
-          ${buildReplyAndForwardHtml(msg)}
-          <div>${msg.text}</div>
-          <div class="reactions-row">${renderReactionsHtml('saved', msgId, msg)}</div>
-          <div class="msg-footer-meta"><span>${formatTimeShort(mTime)}</span></div>
-        </div>
-        <div class="msg-avatar">${renderAvatarContent(myAvatar, '🦖')}</div>
-      `;
-    }
-
-    function buildSavedMessageElement(msgId, msg, myAvatar) {
-      const containerEl = document.createElement('div');
-      containerEl.className = 'message-container outgoing';
-      containerEl.innerHTML = renderSavedMessageInnerHtml(msgId, msg, myAvatar);
-      containerEl.addEventListener('click', () => {
-        openMessageMenu({
-          id: msgId,
-          text: msg.text,
-          senderLabel: 'Избранное',
-          type: 'saved',
-          canEditDelete: true
-        });
-      });
-      return containerEl;
-    }
-
-    function loadSavedMessages() {
-      const list = document.getElementById('saved-messages-list');
+    window.openGroupChat = function(groupObj) {
       const me = getStrictMyTag();
-      if (!me || !window.db || !window.fbMethods) return;
-      const myTag = me.display;
-      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
+      if (!me || !groupObj || !groupObj.id) return;
+      currentGroup = groupObj;
+      saveJoinedGroupId(groupObj.id);
+      subscribeToGroupPreview(groupObj.id);
+      markRoomRead(groupObj.id, Date.now());
+      publishReadReceipt('group', groupObj.id, Date.now());
 
-      if (savedUnsub) { savedUnsub(); savedUnsub = null; }
-      list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка избранного...</div>`;
+      document.getElementById('group-header-name').textContent = groupObj.name || 'Группа';
+      document.getElementById('group-header-avatar').innerHTML = renderAvatarContent(groupObj.avatar, '👥');
+      updateGroupHeaderStatus();
+      applyGroupPinnedBanner((groupsCache[groupObj.id] && groupsCache[groupObj.id].pinnedMessage) || null);
+      showScreen(document.getElementById('group-screen'));
+      clearReplyDraft('group');
+
+      if (groupUnsub) groupUnsub();
+      const listEl = document.getElementById('group-messages-list');
+      listEl.innerHTML = '';
+      seenMsgIds.group.clear();
+      initialLoadDone.group = false;
+
+      let latestGroupReadBy = {};
 
       const q = window.fbMethods.query(
-        window.fbMethods.collection(window.db, `users/${myTag}/saved_messages`),
+        window.fbMethods.collection(window.db, `groups/${groupObj.id}/messages`),
         window.fbMethods.orderBy("time", "asc")
       );
 
-      savedUnsub = window.fbMethods.onSnapshot(q, (snapshot) => {
-        const shouldStickBottom = !initialLoadDone.saved || isScrolledNearBottom(list);
-        if (snapshot.empty) {
-          initialLoadDone.saved = true;
-          list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Здесь пусто. Сохраняйте нужные сообщения сюда!</div>`;
-          return;
-        }
+      groupUnsub = window.fbMethods.onSnapshot(q, (snap) => {
+        const shouldAutoScroll = isScrolledNearBottom(listEl);
+        let maxIncomingTime = 0;
+        const docs = [];
 
-        const placeholder = list.querySelector('div:not([data-msg-id])');
-        if (placeholder) placeholder.remove();
-
-        const nextIds = new Set();
-        const orderedNodes = [];
-
-        snapshot.forEach(docSnap => {
+        snap.forEach((docSnap) => {
           const msg = docSnap.data();
-          const msgId = docSnap.id;
-          nextIds.add(msgId);
-          seenMsgIds.saved.add(msgId);
-
-          const node = syncMessageDomElement(
-            list,
-            msgId,
-            () => buildSavedMessageElement(msgId, msg, myAvatar),
-            (existingEl) => {
-              existingEl.className = 'message-container outgoing';
-              existingEl.innerHTML = renderSavedMessageInnerHtml(msgId, msg, myAvatar);
-            }
-          );
-          orderedNodes.push(node);
+          const mTime = Number(msg.time || 0);
+          if (normalizeTag(msg.sender) !== me.norm && mTime > maxIncomingTime) {
+            maxIncomingTime = mTime;
+          }
+          docs.push({ id: docSnap.id, data: msg });
         });
 
-        reconcileOrderedList(list, orderedNodes, nextIds);
-        initialLoadDone.saved = true;
-        if (shouldStickBottom) list.scrollTop = list.scrollHeight;
-      });
-    }
+        if (maxIncomingTime > 0) {
+          markRoomRead(groupObj.id, maxIncomingTime);
+          publishReadReceipt('group', groupObj.id, maxIncomingTime);
+        }
 
-    function applyChannelAccessUi() {
-      const canWrite = canWriteToChannel();
-      document.getElementById('channel-input-bar').classList.toggle('hidden', !canWrite);
-      document.getElementById('channel-readonly-bar').classList.toggle('hidden', canWrite);
+        const activeIds = new Set();
+        const orderedEls = docs.map(({ id, data: msg }) => {
+          activeIds.add(id);
+          const isMe = normalizeTag(msg.sender) === me.norm;
+          const isNew = !seenMsgIds.group.has(id);
+          seenMsgIds.group.add(id);
+          if (isNew && initialLoadDone.group && !isMe) {
+            playNotificationSound();
+          }
+
+          const senderNorm = normalizeTag(msg.sender);
+          const senderProfile = usersProfileCache[senderNorm] || {};
+          const senderAv = senderProfile.avatar || msg.senderAvatar || '🦖';
+          const senderTitle = senderProfile.name || msg.senderName || msg.sender || 'Участник';
+          const topHtml = buildReplyAndForwardHtml(msg);
+          const metaHtml = isMe ? renderOutgoingMetaHtml('group', msg.time, latestGroupReadBy) : `<div class="msg-footer-meta"><span>${formatTimeShort(msg.time)}</span></div>`;
+
+          const buildFresh = () => {
+            const container = document.createElement('div');
+            container.className = `message-container ${isMe ? 'outgoing' : 'incoming'}`;
+
+            const avatarHtml = !isMe
+              ? `<div class="msg-avatar">${renderAvatarContent(senderAv, '🦖')}</div>`
+              : '';
+
+            const senderTagHtml = !isMe
+              ? `<span class="message-sender-tag">${escapeHtml(senderTitle)}</span>`
+              : '';
+
+            const messageHtml = `
+              <div class="message" onclick="openMsgMenu('${id}', 'group', ${isMe})">
+                ${senderTagHtml}
+                ${topHtml}
+                <div class="msg-body-content">${msg.text || ''}</div>
+                ${metaHtml}
+                <div class="reactions-row">${renderReactionsHtml('group', id, msg)}</div>
+              </div>
+            `;
+
+            container.innerHTML = isMe ? messageHtml : `${avatarHtml}${messageHtml}`;
+            return container;
+          };
+
+          const patchExisting = (existingEl) => {
+            existingEl.className = `message-container ${isMe ? 'outgoing' : 'incoming'}`;
+            const msgBox = existingEl.querySelector('.message');
+            if (msgBox) {
+              msgBox.setAttribute('onclick', `openMsgMenu('${id}', 'group', ${isMe})`);
+              const bodyEl = msgBox.querySelector('.msg-body-content');
+              if (bodyEl) bodyEl.innerHTML = msg.text || '';
+              const reactEl = msgBox.querySelector('.reactions-row');
+              if (reactEl) reactEl.innerHTML = renderReactionsHtml('group', id, msg);
+            }
+          };
+
+          return syncMessageDomElement(listEl, id, buildFresh, patchExisting);
+        });
+
+        reconcileOrderedList(listEl, orderedEls, activeIds);
+        initialLoadDone.group = true;
+        if (shouldAutoScroll) listEl.scrollTop = listEl.scrollHeight;
+      });
+    };
+
+    document.getElementById('back-from-group').addEventListener('click', () => {
+      if (currentGroup) {
+        setTypingState('group', currentGroup.id, false);
+      }
+      if (groupUnsub) { groupUnsub(); groupUnsub = null; }
+      clearReplyDraft('group');
+      currentGroup = null;
+      showScreen(document.getElementById('chats-screen'));
+      renderAllListsFromCache();
+    });
+
+    document.getElementById('group-message-input').addEventListener('input', () => {
+      if (!currentGroup) return;
+      notifyTyping('group', currentGroup.id);
+    });
+
+    document.getElementById('group-send-btn').addEventListener('click', () => {
+      const input = document.getElementById('group-message-input');
+      const text = input.value.trim();
+      if (!text || !currentGroup) return;
+      sendGroupContent(escapeHtml(text), replyDrafts.group, null);
+      input.value = '';
+      clearReplyDraft('group');
+    });
+
+    async function sendGroupContent(contentHtml, replyObj = null, forwardedFrom = null, explicitGroupId = null) {
+      const me = getStrictMyTag();
+      const targetGroupId = explicitGroupId || (currentGroup ? currentGroup.id : null);
+      if (!me || !targetGroupId || !(await ensureFirebaseReady())) return;
+      const now = Date.now();
+      await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "groups", targetGroupId), {
+        updatedAt: now,
+        typing: null
+      }, { merge: true });
+
+      const payload = normalizeMessagePayload({
+        text: contentHtml,
+        sender: me.display,
+        senderName: localStorage.getItem('app_username') || me.display,
+        senderAvatar: localStorage.getItem('app_avatar') || '🦖',
+        time: now,
+        replyTo: replyObj,
+        forwardedFrom: forwardedFrom
+      });
+
+      await window.fbMethods.addDoc(
+        window.fbMethods.collection(window.db, `groups/${targetGroupId}/messages`),
+        payload
+      );
+      markRoomRead(targetGroupId, now);
     }
 
     window.openDinoNews = function() {
-      initialLoadDone.channel = false;
-      seenMsgIds.channel.clear();
       showScreen(document.getElementById('channel-screen'));
-      applyChannelAccessUi();
-      loadChannelMessages();
-      loadChannelMeta();
+      clearReplyDraft('channel');
+      clearChannelPhotoDraft();
+
+      const canWrite = canWriteToChannel();
+      document.getElementById('channel-input-bar').classList.toggle('hidden', !canWrite);
+      document.getElementById('channel-readonly-bar').classList.toggle('hidden', canWrite);
+
+      if (channelMetaUnsub) channelMetaUnsub();
+      channelMetaUnsub = window.fbMethods.onSnapshot(
+        window.fbMethods.doc(window.db, "channel_meta", "dinonews"),
+        (docSnap) => {
+          if (!docSnap.exists()) return;
+          const meta = docSnap.data() || {};
+          if (meta.description) {
+            currentChannelDesc = meta.description;
+            document.getElementById('channel-list-desc').textContent = meta.description;
+          }
+          applyChannelPinnedBanner(meta.pinnedMessage || null);
+        }
+      );
+
+      if (channelPostsUnsub) channelPostsUnsub();
+      const listEl = document.getElementById('channel-messages-list');
+      listEl.innerHTML = '';
+      seenMsgIds.channel.clear();
+      initialLoadDone.channel = false;
+      const me = getStrictMyTag();
+      const myTag = me ? me.display : '';
+
+      const q = window.fbMethods.query(
+        window.fbMethods.collection(window.db, "channel_posts"),
+        window.fbMethods.orderBy("time", "asc")
+      );
+
+      channelPostsUnsub = window.fbMethods.onSnapshot(q, (snap) => {
+        const shouldAutoScroll = isScrolledNearBottom(listEl);
+        const docs = [];
+        snap.forEach((docSnap) => {
+          docs.push({ id: docSnap.id, data: docSnap.data() });
+        });
+
+        const activeIds = new Set();
+        const orderedEls = docs.map(({ id, data: post }) => {
+          activeIds.add(id);
+          const canManagePost = canWrite || post.sender === myTag;
+          const isNew = !seenMsgIds.channel.has(id);
+          seenMsgIds.channel.add(id);
+          if (isNew && initialLoadDone.channel && post.sender !== myTag) {
+            playNotificationSound();
+          }
+
+          const topHtml = buildReplyAndForwardHtml(post);
+          const metaHtml = renderOutgoingMetaHtml('channel', post.time);
+
+          const buildFresh = () => {
+            const container = document.createElement('div');
+            container.className = 'message-container incoming';
+            container.innerHTML = `
+              <div class="msg-avatar">🦖</div>
+              <div class="message" style="max-width: 82%; background: var(--card-bg); color: var(--text-main); border-bottom-left-radius: 4px; border: 0.5px solid var(--border-color);" onclick="openMsgMenu('${id}', 'channel', ${canManagePost})">
+                <span class="message-sender-tag">🦖 Dino News</span>
+                ${topHtml}
+                <div class="msg-body-content">${post.text || ''}</div>
+                ${metaHtml}
+                <div class="reactions-row">${renderReactionsHtml('channel', id, post)}</div>
+              </div>
+            `;
+            return container;
+          };
+
+          const patchExisting = (existingEl) => {
+            existingEl.className = 'message-container incoming';
+            const msgBox = existingEl.querySelector('.message');
+            if (msgBox) {
+              msgBox.setAttribute('onclick', `openMsgMenu('${id}', 'channel', ${canManagePost})`);
+              const bodyEl = msgBox.querySelector('.msg-body-content');
+              if (bodyEl) bodyEl.innerHTML = post.text || '';
+              const reactEl = msgBox.querySelector('.reactions-row');
+              if (reactEl) reactEl.innerHTML = renderReactionsHtml('channel', id, post);
+            }
+          };
+
+          return syncMessageDomElement(listEl, id, buildFresh, patchExisting);
+        });
+
+        reconcileOrderedList(listEl, orderedEls, activeIds);
+        initialLoadDone.channel = true;
+        if (shouldAutoScroll) listEl.scrollTop = listEl.scrollHeight;
+      });
     };
 
-    document.getElementById('back-from-channel').addEventListener('click', (e) => {
-      e.stopPropagation();
+    document.getElementById('back-from-channel').addEventListener('click', () => {
       if (channelPostsUnsub) { channelPostsUnsub(); channelPostsUnsub = null; }
       if (channelMetaUnsub) { channelMetaUnsub(); channelMetaUnsub = null; }
+      clearReplyDraft('channel');
+      clearChannelPhotoDraft();
       showScreen(document.getElementById('chats-screen'));
+      renderAllListsFromCache();
     });
 
     document.getElementById('channel-header-btn').addEventListener('click', () => {
       if (!canWriteToChannel()) {
-        alert("Редактировать канал может только администратор @dinonews.");
+        alert("Изменять описание канала может только владелец @dinonews.");
         return;
       }
       document.getElementById('channel-bio-input').value = currentChannelDesc;
@@ -6221,166 +6631,58 @@
     });
 
     document.getElementById('save-channel-settings-btn').addEventListener('click', async () => {
-      if (!canWriteToChannel()) {
-        alert("Недостаточно прав для изменения настроек канала.");
-        return;
-      }
-      const newDesc = document.getElementById('channel-bio-input').value.trim();
-      if (!newDesc) { alert("Введите описание канала!"); return; }
+      const desc = document.getElementById('channel-bio-input').value.trim();
+      if (!desc) { alert("Введите описание канала"); return; }
+      currentChannelDesc = desc;
+      document.getElementById('channel-list-desc').textContent = desc;
       try {
-        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "channels", "dinonews"), {
-          description: newDesc
+        await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "channel_meta", "dinonews"), {
+          description: desc
         }, { merge: true });
-        currentChannelDesc = newDesc;
-        document.getElementById('channel-list-desc').textContent = newDesc;
-        alert("Настройки канала сохранены!");
-        showScreen(document.getElementById('channel-screen'));
-      } catch(e) {
-        alert("Ошибка сохранения");
-      }
+      } catch (e) {}
+      showScreen(document.getElementById('channel-screen'));
+      alert("Настройки канала обновлены!");
     });
-
-    function loadChannelMeta() {
-      if (!window.db || !window.fbMethods) return;
-      if (channelMetaUnsub) { channelMetaUnsub(); channelMetaUnsub = null; }
-      channelMetaUnsub = window.fbMethods.onSnapshot(window.fbMethods.doc(window.db, "channels", "dinonews"), (docSnap) => {
-        if (docSnap.exists()) {
-          const d = docSnap.data();
-          if (d.description) {
-            currentChannelDesc = d.description;
-            document.getElementById('channel-list-desc').textContent = currentChannelDesc;
-          }
-          applyChannelPinnedBanner(d.pinnedMessage || null);
-        }
-      });
-    }
 
     document.getElementById('channel-send-btn').addEventListener('click', async () => {
       if (!canWriteToChannel()) {
-        alert("Публиковать посты в @dinonews может только администратор.");
+        alert("Публиковать посты может только администратор канала.");
         return;
       }
       const input = document.getElementById('channel-message-input');
       const text = input.value.trim();
-      if (!text) return;
-      const sent = await sendChannelContent(escapeHtml(text), replyDrafts.channel, null);
-      if (sent) {
-        input.value = '';
-        clearReplyDraft('channel');
-      }
+      const hasPhoto = !!pendingChannelPhotoDataUrl;
+      if (!text && !hasPhoto) return;
+
+      const postHtml = buildChannelPostBodyHtml(text, pendingChannelPhotoDataUrl);
+      await sendChannelContent(postHtml, replyDrafts.channel, null);
+      input.value = '';
+      clearReplyDraft('channel');
+      clearChannelPhotoDraft();
     });
 
-    document.getElementById('channel-message-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('channel-send-btn').click();
-    });
-
-    async function sendChannelContent(contentHtml, replyMeta = null, forwardedFrom = null) {
-      if (!canWriteToChannel() || !(await ensureFirebaseReady())) {
-        alert("Публиковать посты в @dinonews может только администратор.");
-        return false;
-      }
-      try {
-        const payload = normalizeMessagePayload({
-          text: contentHtml,
-          time: Date.now(),
-          sender: '@dinonews',
-          replyTo: replyMeta,
-          forwardedFrom: forwardedFrom
-        });
-        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, "channel_posts"), payload);
-        return true;
-      } catch (e) {
-        alert("Не удалось опубликовать пост: " + (e.code || e.message || e));
-        return false;
-      }
-    }
-
-    function renderChannelPostInnerHtml(postId, post) {
-      const pTime = Number(post.time || 0);
-      return `
-        <div class="message">
-          ${buildReplyAndForwardHtml(post)}
-          <div>${post.text}</div>
-          <div class="reactions-row">${renderReactionsHtml('channel', postId, post)}</div>
-          <div class="msg-footer-meta"><span>${formatTimeShort(pTime)}</span></div>
-        </div>
-        <div class="msg-avatar">🦖</div>
-      `;
-    }
-
-    function buildChannelPostElement(postId, post) {
-      const containerEl = document.createElement('div');
-      containerEl.className = 'message-container outgoing';
-      containerEl.innerHTML = renderChannelPostInnerHtml(postId, post);
-      containerEl.addEventListener('click', () => {
-        openMessageMenu({
-          id: postId,
-          text: post.text,
-          senderLabel: 'Dino News',
-          type: 'channel',
-          canEditDelete: canWriteToChannel()
-        });
+    async function sendChannelContent(contentHtml, replyObj = null, forwardedFrom = null) {
+      const me = getStrictMyTag();
+      const myTag = me ? me.display : '@dinonews';
+      if (!(await ensureFirebaseReady())) return;
+      const payload = normalizeMessagePayload({
+        text: contentHtml,
+        sender: myTag,
+        senderName: 'Dino News',
+        time: Date.now(),
+        replyTo: replyObj,
+        forwardedFrom: forwardedFrom
       });
-      return containerEl;
-    }
-
-    function loadChannelMessages() {
-      const list = document.getElementById('channel-messages-list');
-      if (!window.db || !window.fbMethods) return;
-      if (channelPostsUnsub) { channelPostsUnsub(); channelPostsUnsub = null; }
-
-      list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Загрузка постов канала...</div>`;
-
-      const q = window.fbMethods.query(
-        window.fbMethods.collection(window.db, "channel_posts"),
-        window.fbMethods.orderBy("time", "asc")
-      );
-
-      channelPostsUnsub = window.fbMethods.onSnapshot(q, (snapshot) => {
-        const shouldStickBottom = !initialLoadDone.channel || isScrolledNearBottom(list);
-        if (snapshot.empty) {
-          initialLoadDone.channel = true;
-          list.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:13px; padding:20px;">Пока нет постов в канале.</div>`;
-          return;
-        }
-
-        const placeholder = list.querySelector('div:not([data-msg-id])');
-        if (placeholder) placeholder.remove();
-
-        let hasNewPost = false;
-        const nextIds = new Set();
-        const orderedNodes = [];
-
-        snapshot.forEach(docSnap => {
-          const post = docSnap.data();
-          const postId = docSnap.id;
-          nextIds.add(postId);
-
-          if (!seenMsgIds.channel.has(postId)) {
-            if (initialLoadDone.channel) hasNewPost = true;
-            seenMsgIds.channel.add(postId);
-          }
-
-          const node = syncMessageDomElement(
-            list,
-            postId,
-            () => buildChannelPostElement(postId, post),
-            (existingEl) => {
-              existingEl.className = 'message-container outgoing';
-              existingEl.innerHTML = renderChannelPostInnerHtml(postId, post);
-            }
-          );
-          orderedNodes.push(node);
-        });
-
-        reconcileOrderedList(list, orderedNodes, nextIds);
-        initialLoadDone.channel = true;
-        if (hasNewPost) playNotificationSound();
-        if (shouldStickBottom) list.scrollTop = list.scrollHeight;
-      });
+      await window.fbMethods.addDoc(window.fbMethods.collection(window.db, "channel_posts"), payload);
     }
 
     window.toggleStickers = function(type) {
+      ['saved', 'private', 'group', 'channel'].forEach(k => {
+        if (k !== type) {
+          const other = document.getElementById(`${k}-stickers-popup`);
+          if (other) other.classList.add('hidden');
+        }
+      });
       const popup = document.getElementById(`${type}-stickers-popup`);
       if (popup) popup.classList.toggle('hidden');
     };
@@ -6390,116 +6692,162 @@
       if (popup) popup.classList.add('hidden');
       const stickerHtml = `<img src="${url}" class="sticker-img" alt="sticker">`;
 
-      if (type === 'channel') await sendChannelContent(stickerHtml, replyDrafts.channel, null);
-      else if (type === 'saved') await sendSavedContent(stickerHtml, replyDrafts.saved, null);
-      else if (type === 'group') await sendGroupContent(stickerHtml, replyDrafts.group, null);
-      else if (type === 'private') await window.sendPrivateContent(stickerHtml, replyDrafts.private, null);
-      clearReplyDraft(type);
+      if (type === 'saved') {
+        await sendSavedContent(stickerHtml, replyDrafts.saved, null);
+        clearReplyDraft('saved');
+      } else if (type === 'private') {
+        await window.sendPrivateContent(stickerHtml, replyDrafts.private, null);
+        clearReplyDraft('private');
+      } else if (type === 'group') {
+        await sendGroupContent(stickerHtml, replyDrafts.group, null);
+        clearReplyDraft('group');
+      } else if (type === 'channel') {
+        if (!canWriteToChannel()) { alert("Только администраторы могут публиковать в канал."); return; }
+        await sendChannelContent(stickerHtml, replyDrafts.channel, null);
+        clearReplyDraft('channel');
+      }
     };
 
     window.promptImage = async function(type) {
-      const url = prompt("Введите прямую ссылку на изображение (URL):");
-      if (!url || !url.trim().startsWith('http')) {
-        if (url !== null) alert("Некорректная ссылка!");
+      const url = prompt("Введите прямую ссылку на картинку (https://...):");
+      if (!url) return;
+      const cleanUrl = url.trim();
+      if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+        alert("Введите корректную ссылку начинающуюся с https:// или http://");
         return;
       }
-      const cleanUrl = url.trim().replace(/"/g, '&quot;');
-      const imgHtml = `<img src="${cleanUrl}" alt="image">`;
-      if (type === 'channel') await sendChannelContent(imgHtml, replyDrafts.channel, null);
-      else if (type === 'saved') await sendSavedContent(imgHtml, replyDrafts.saved, null);
-      else if (type === 'group') await sendGroupContent(imgHtml, replyDrafts.group, null);
-      else if (type === 'private') await window.sendPrivateContent(imgHtml, replyDrafts.private, null);
-      clearReplyDraft(type);
+      const imgHtml = `<img src="${cleanUrl.replace(/"/g, '&quot;')}" alt="image">`;
+      if (type === 'saved') {
+        await sendSavedContent(imgHtml, replyDrafts.saved, null);
+        clearReplyDraft('saved');
+      } else if (type === 'private') {
+        await window.sendPrivateContent(imgHtml, replyDrafts.private, null);
+        clearReplyDraft('private');
+      } else if (type === 'group') {
+        await sendGroupContent(imgHtml, replyDrafts.group, null);
+        clearReplyDraft('group');
+      } else if (type === 'channel') {
+        if (!canWriteToChannel()) { alert("Только администраторы могут публиковать в канал."); return; }
+        await sendChannelContent(imgHtml, replyDrafts.channel, null);
+        clearReplyDraft('channel');
+      }
+    };
+
+    window.openMsgMenu = function(msgId, type, canManage) {
+      const cached = msgCache[`${type}_${msgId}`] || {};
+      const msgEl = document.querySelector(`#${type}-messages-list [data-msg-id="${CSS.escape(msgId)}"] .msg-body-content`);
+      const rawHtml = cached.text || (msgEl ? msgEl.innerHTML : '');
+
+      activeMsgId = msgId;
+      activeMsgType = type;
+      activeMsgText = rawHtml;
+      activeMsgSenderLabel = cached.senderName || cached.sender || (type === 'channel' ? 'Dino News' : 'Пользователь');
+      activeMsgCanEditDelete = !!canManage;
+
+      const canPin = (type === 'group') || (type === 'channel' && canWriteToChannel());
+      document.getElementById('pin-post-btn').classList.toggle('hidden', !canPin);
+      document.getElementById('edit-post-btn').classList.toggle('hidden', !activeMsgCanEditDelete);
+      document.getElementById('delete-post-btn').classList.toggle('hidden', !activeMsgCanEditDelete);
+      document.getElementById('msg-menu-modal').classList.remove('hidden');
     };
 
     document.getElementById('reply-post-btn').addEventListener('click', () => {
-      if (!activeMsgId || !activeMsgType) return;
+      if (!activeMsgType) return;
       setReplyDraft(activeMsgType, activeMsgSenderLabel, activeMsgText);
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      const inputEl = document.getElementById(`${activeMsgType}-message-input`);
-      if (inputEl) inputEl.focus();
+    });
+
+    document.getElementById('pin-post-btn').addEventListener('click', async () => {
+      if (!activeMsgId) return;
+      const snippet = stripHtmlToPreview(activeMsgText) || 'Закреплённое сообщение';
+      const pinPayload = { id: activeMsgId, snippet, pinnedAt: Date.now() };
+
+      try {
+        if (activeMsgType === 'group' && currentGroup) {
+          await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, "groups", currentGroup.id), {
+            pinnedMessage: pinPayload
+          });
+          applyGroupPinnedBanner(pinPayload);
+        } else if (activeMsgType === 'channel' && canWriteToChannel()) {
+          await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "channel_meta", "dinonews"), {
+            pinnedMessage: pinPayload
+          }, { merge: true });
+          applyChannelPinnedBanner(pinPayload);
+        }
+      } catch (e) {}
+
+      document.getElementById('msg-menu-modal').classList.add('hidden');
     });
 
     document.getElementById('forward-post-btn').addEventListener('click', () => {
-      if (!activeMsgId || !activeMsgText) return;
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      openForwardTargetModal();
-    });
+      const targetsEl = document.getElementById('forward-targets-list');
+      targetsEl.innerHTML = '';
 
-    function openForwardTargetModal() {
-      const listEl = document.getElementById('forward-targets-list');
-      listEl.innerHTML = '';
-
-      const addTargetBtn = (label, handler) => {
-        const btn = document.createElement('button');
-        btn.className = 'menu-btn';
-        btn.textContent = label;
-        btn.onclick = async () => {
-          document.getElementById('forward-target-modal').classList.add('hidden');
-          await handler();
-        };
-        listEl.appendChild(btn);
-      };
-
-      addTargetBtn('⭐ Избранное', async () => {
+      const savedBtn = document.createElement('button');
+      savedBtn.className = 'menu-btn';
+      savedBtn.textContent = '⭐ Избранное';
+      savedBtn.onclick = async () => {
         await sendSavedContent(activeMsgText, null, activeMsgSenderLabel);
-        alert("Переслано в Избранное!");
-      });
+        document.getElementById('forward-target-modal').classList.add('hidden');
+        alert("Переслано в Избранное");
+      };
+      targetsEl.appendChild(savedBtn);
 
       if (canWriteToChannel()) {
-        addTargetBtn('🦖 Dino News (@dinonews)', async () => {
+        const chBtn = document.createElement('button');
+        chBtn.className = 'menu-btn';
+        chBtn.textContent = '🦖 Dino News';
+        chBtn.onclick = async () => {
           await sendChannelContent(activeMsgText, null, activeMsgSenderLabel);
-          alert("Переслано в Dino News!");
-        });
+          document.getElementById('forward-target-modal').classList.add('hidden');
+          alert("Переслано в Dino News");
+        };
+        targetsEl.appendChild(chBtn);
       }
 
       getJoinedGroupIds().forEach(gid => {
-        const g = groupsCache[gid];
-        if (g) {
-          addTargetBtn(`👥 Группа: ${g.name}`, async () => {
-            await sendGroupContent(activeMsgText, null, activeMsgSenderLabel, g.id);
-            alert(`Переслано в группу «${g.name}»!`);
-          });
-        }
+        const g = groupsCache[gid] || { id: gid, name: 'Группа' };
+        const btn = document.createElement('button');
+        btn.className = 'menu-btn';
+        btn.textContent = `👥 ${g.name}`;
+        btn.onclick = async () => {
+          await sendGroupContent(activeMsgText, null, activeMsgSenderLabel, gid);
+          document.getElementById('forward-target-modal').classList.add('hidden');
+          alert(`Переслано в группу «${g.name}»`);
+        };
+        targetsEl.appendChild(btn);
       });
 
-      getSavedContacts().forEach(peerNorm => {
-        const u = usersProfileCache[peerNorm] || { name: peerNorm, tag: formatDisplayTag(peerNorm) };
-        addTargetBtn(`💬 ${u.name} (${u.tag})`, async () => {
+      getSavedContacts().forEach(cNorm => {
+        const u = usersProfileCache[cNorm] || { name: formatDisplayTag(cNorm), tag: formatDisplayTag(cNorm) };
+        const btn = document.createElement('button');
+        btn.className = 'menu-btn';
+        btn.textContent = `💬 ${u.name} (${u.tag})`;
+        btn.onclick = async () => {
           await window.sendPrivateContent(activeMsgText, null, activeMsgSenderLabel, u.tag);
-          alert(`Переслано пользователю ${u.name}!`);
-        });
+          document.getElementById('forward-target-modal').classList.add('hidden');
+          alert(`Переслано пользователю ${u.name}`);
+        };
+        targetsEl.appendChild(btn);
       });
 
       document.getElementById('forward-target-modal').classList.remove('hidden');
-    }
+    });
 
     document.getElementById('cancel-forward-btn').addEventListener('click', () => {
       document.getElementById('forward-target-modal').classList.add('hidden');
     });
 
-    document.getElementById('pin-post-btn').addEventListener('click', async () => {
-      if (!activeMsgId || !activeMsgType) return;
-      const snippet = stripHtmlToPreview(activeMsgText) || 'Закреплённое сообщение';
-      const pinPayload = { id: activeMsgId, snippet };
-      try {
-        if (activeMsgType === 'group' && currentGroup) {
-          await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, "groups", currentGroup.id), { pinnedMessage: pinPayload });
-          applyGroupPinnedBanner(pinPayload);
-        } else if (activeMsgType === 'channel' && canWriteToChannel()) {
-          await window.fbMethods.setDoc(window.fbMethods.doc(window.db, "channels", "dinonews"), { pinnedMessage: pinPayload }, { merge: true });
-          applyChannelPinnedBanner(pinPayload);
-        }
-      } catch (e) {}
+    document.getElementById('close-msg-menu-btn').addEventListener('click', () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
     });
 
     document.getElementById('edit-post-btn').addEventListener('click', () => {
-      if (!activeMsgId || !activeMsgCanEditDelete) return;
       document.getElementById('msg-menu-modal').classList.add('hidden');
       const tmp = document.createElement('div');
       tmp.innerHTML = activeMsgText;
-      document.getElementById('edit-post-textarea').value = (tmp.textContent || tmp.innerText || '').trim();
+      document.getElementById('edit-post-textarea').value = tmp.textContent || tmp.innerText || activeMsgText;
       document.getElementById('edit-post-modal').classList.remove('hidden');
     });
 
@@ -6508,39 +6856,37 @@
     });
 
     document.getElementById('confirm-edit-post-btn').addEventListener('click', async () => {
-      const updated = document.getElementById('edit-post-textarea').value.trim();
-      if (!updated || !activeMsgId || !activeMsgCanEditDelete) return;
+      const newText = document.getElementById('edit-post-textarea').value.trim();
+      if (!newText || !activeMsgId) return;
       const me = getStrictMyTag();
 
       let path = '';
-      if (activeMsgType === 'channel' && canWriteToChannel()) path = 'channel_posts';
+      if (activeMsgType === 'channel') path = 'channel_posts';
       else if (activeMsgType === 'saved' && me) path = `users/${me.display}/saved_messages`;
       else if (activeMsgType === 'group' && currentGroup) path = `groups/${currentGroup.id}/messages`;
       else if (activeMsgType === 'private' && me && currentChatPeer) {
-        const chatId = getPrivateChatId(me.norm, currentChatPeer.tag);
-        path = `chats/${chatId}/messages`;
+        path = `chats/${getPrivateChatId(me.norm, currentChatPeer.tag)}/messages`;
       }
 
       if (path) {
         try {
-          await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, path, activeMsgId), { text: escapeHtml(updated) });
+          await window.fbMethods.updateDoc(window.fbMethods.doc(window.db, path, activeMsgId), {
+            text: escapeHtml(newText)
+          });
         } catch (e) {}
       }
       document.getElementById('edit-post-modal').classList.add('hidden');
     });
 
     document.getElementById('delete-post-btn').addEventListener('click', async () => {
-      if (!activeMsgId || !activeMsgCanEditDelete) return;
-      if (!confirm("Удалить сообщение?")) return;
+      if (!activeMsgId) return;
       const me = getStrictMyTag();
-
       let path = '';
-      if (activeMsgType === 'channel' && canWriteToChannel()) path = 'channel_posts';
+      if (activeMsgType === 'channel') path = 'channel_posts';
       else if (activeMsgType === 'saved' && me) path = `users/${me.display}/saved_messages`;
       else if (activeMsgType === 'group' && currentGroup) path = `groups/${currentGroup.id}/messages`;
       else if (activeMsgType === 'private' && me && currentChatPeer) {
-        const chatId = getPrivateChatId(me.norm, currentChatPeer.tag);
-        path = `chats/${chatId}/messages`;
+        path = `chats/${getPrivateChatId(me.norm, currentChatPeer.tag)}/messages`;
       }
 
       if (path) {
@@ -6551,46 +6897,61 @@
       document.getElementById('msg-menu-modal').classList.add('hidden');
     });
 
-    document.getElementById('close-msg-menu-btn').addEventListener('click', () => {
-      document.getElementById('msg-menu-modal').classList.add('hidden');
+    document.getElementById('search-users-input').addEventListener('input', () => {
+      renderAllListsFromCache();
     });
 
-    document.getElementById('logout-btn').addEventListener('click', () => {
-      if (confirm("Выйти из аккаунта на этом устройстве?")) {
-        localStorage.removeItem('app_username');
-        localStorage.removeItem('app_usertag');
-        localStorage.removeItem('app_avatar');
-        localStorage.removeItem('app_bio');
-        localStorage.removeItem('dino_channel_owner');
-        if (profileGiftsUnsub) { profileGiftsUnsub(); profileGiftsUnsub = null; }
-        syncAdminVisibility();
-        switchAuthMode('login');
-        showScreen(document.getElementById('auth-screen'));
-      }
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await writeUserPresence(false);
+      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+      if (presenceStatusRefreshTimer) clearInterval(presenceStatusRefreshTimer);
+      if (privateUnsub) { privateUnsub(); privateUnsub = null; }
+      if (groupUnsub) { groupUnsub(); groupUnsub = null; }
+      if (savedUnsub) { savedUnsub(); savedUnsub = null; }
+      if (channelPostsUnsub) { channelPostsUnsub(); channelPostsUnsub = null; }
+      if (channelMetaUnsub) { channelMetaUnsub(); channelMetaUnsub = null; }
+      if (groupsCollectionUnsub) { groupsCollectionUnsub(); groupsCollectionUnsub = null; }
+      if (incomingChatsUnsub) { incomingChatsUnsub(); incomingChatsUnsub = null; }
+      if (usersCollectionUnsub) { usersCollectionUnsub(); usersCollectionUnsub = null; }
+      if (profileGiftsUnsub) { profileGiftsUnsub(); profileGiftsUnsub = null; }
+
+      Object.keys(privateMessageUnsubs).forEach(k => { privateMessageUnsubs[k](); delete privateMessageUnsubs[k]; });
+      Object.keys(groupMessageUnsubs).forEach(k => { groupMessageUnsubs[k](); delete groupMessageUnsubs[k]; });
+
+      localStorage.removeItem('app_username');
+      localStorage.removeItem('app_usertag');
+      localStorage.removeItem('app_bio');
+      localStorage.removeItem('dino_channel_owner');
+      currentChatPeer = null;
+      currentGroup = null;
+      syncAdminVisibility();
+      switchAuthMode('login');
+      showScreen(document.getElementById('auth-screen'));
     });
 
-    function escapeHtml(text) {
-      if (!text) return '';
-      return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
     }
 
-    const avatarList = ['🦖', '🦕', '🐇', '🐿️', '🦫', '🦔'];
-    let avatarIdx = 0;
+    const avatarEmojis = ['🦖', '🦕', '🐇', '🐿️', '🦫', '🦔'];
+    let emojiIdx = 0;
     window.selectNextAvatar = function() {
-      avatarIdx = (avatarIdx + 1) % avatarList.length;
-      const nextAv = avatarList[avatarIdx];
-      selectedAvatarEmoji = nextAv;
-      localStorage.setItem('app_avatar', nextAv);
-      syncAvatarPreviews(nextAv);
+      emojiIdx = (emojiIdx + 1) % avatarEmojis.length;
+      const chosen = avatarEmojis[emojiIdx];
+      selectedAvatarEmoji = chosen;
+      localStorage.setItem('app_avatar', chosen);
+      syncAvatarPreviews(chosen);
+      const regUrl = document.getElementById('reg-avatar-url');
       const setUrl = document.getElementById('settings-avatar-url-input');
+      if (regUrl) regUrl.value = '';
       if (setUrl) setUrl.value = '';
       document.querySelectorAll('.emoji-option').forEach(btn => {
-        btn.classList.toggle('selected', btn.textContent === nextAv);
+        btn.classList.toggle('selected', btn.textContent === chosen);
       });
     };
   </script>
