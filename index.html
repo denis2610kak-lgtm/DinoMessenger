@@ -156,7 +156,7 @@
       align-items: center;
       justify-content: center;
       font-size: 38px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       overflow: hidden;
       cursor: pointer;
       flex-shrink: 0;
@@ -167,6 +167,26 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .tg-pick-photo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #ffffff;
+      color: #111315;
+      border: 1px solid #d0d7de;
+      border-radius: 22px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      margin-bottom: 8px;
+    }
+
+    .tg-pick-photo-btn:active {
+      transform: scale(0.97);
     }
 
     .avatar-selector-label {
@@ -207,6 +227,226 @@
       width: 100%;
       margin-bottom: 10px;
       align-items: center;
+    }
+
+    .tg-editor-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: #0b0d0c;
+      z-index: 4000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      user-select: none;
+    }
+
+    .tg-editor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(16, 18, 17, 0.92);
+    }
+
+    .tg-editor-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .tg-editor-icon-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .tg-editor-stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #090b0a;
+    }
+
+    #tg-editor-canvas {
+      width: 100%;
+      height: 100%;
+      max-width: 414px;
+      max-height: 74vh;
+      touch-action: none;
+      display: block;
+    }
+
+    .tg-hd-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      background: rgba(34, 37, 36, 0.94);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .tg-hd-pill {
+      border: 1px solid #9ca3af;
+      border-radius: 5px;
+      padding: 1px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+
+    .tg-adjust-drawer {
+      background: #141716;
+      border-top: 1px solid #262b29;
+      padding: 10px 14px 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tg-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tg-slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #d1d5db;
+    }
+
+    .tg-slider-val {
+      color: #56b4ff;
+      font-weight: 600;
+    }
+
+    .tg-slider-input {
+      width: 100%;
+      accent-color: #ffffff;
+      cursor: pointer;
+      height: 18px;
+    }
+
+    .tg-blur-modes {
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .tg-blur-mode-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .tg-blur-mode-btn.active {
+      color: #56b4ff;
+      background: rgba(86, 180, 255, 0.12);
+    }
+
+    .tg-drawer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 4px;
+      border-top: 1px solid #232826;
+    }
+
+    .tg-drawer-btn {
+      background: none;
+      border: none;
+      color: #e5e7eb;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .tg-drawer-btn.done {
+      color: #56b4ff;
+    }
+
+    .tg-editor-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 20px 14px;
+      background-color: #181a19;
+      gap: 8px;
+    }
+
+    .tg-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex: 1;
+      gap: 4px;
+    }
+
+    .tg-tool-btn {
+      background: none;
+      border: none;
+      color: #e5e7eb;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tg-tool-btn.active {
+      background: rgba(86, 180, 255, 0.22);
+      color: #56b4ff;
+    }
+
+    .tg-confirm-check {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background-color: #2b9df4;
+      border: none;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .title {
@@ -610,6 +850,234 @@
       border-bottom-right-radius: 4px;
     }
 
+    /* Карточка подарка в чате (как на фото 5) */
+    .gift-msg-card {
+      background: linear-gradient(155deg, #245c36 0%, #163b22 100%);
+      border: 1px solid rgba(134, 239, 172, 0.35);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      min-width: 190px;
+      color: #ffffff;
+    }
+
+    .gift-msg-top-pill {
+      background: rgba(16, 42, 24, 0.72);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #ecfdf5;
+    }
+
+    .gift-msg-emoji {
+      font-size: 50px;
+      line-height: 1.1;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+      margin: 2px 0;
+    }
+
+    .gift-msg-from {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .gift-msg-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.3;
+    }
+
+    .gift-msg-note {
+      font-size: 12px;
+      font-style: italic;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: #ffffff;
+      max-width: 100%;
+    }
+
+    .gift-msg-view-btn {
+      margin-top: 2px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Экран выбора подарка (фото 2, 3, 4) */
+    .gifts-catalog-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gifts-top-banner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .gifts-top-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      border: 2px solid var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      overflow: hidden;
+    }
+
+    .gifts-top-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gifts-filter-switch {
+      display: inline-flex;
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 20px;
+      padding: 3px;
+      align-self: center;
+      gap: 4px;
+    }
+
+    .gifts-filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .gifts-filter-btn.active {
+      background-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .gift-tile {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .gift-tile:active {
+      transform: scale(0.97);
+    }
+
+    .gift-tile-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: #2b9df4;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+
+    .gift-tile-icon {
+      font-size: 40px;
+      line-height: 1.1;
+    }
+
+    .gift-tile-name {
+      font-size: 11px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .gift-price-pill {
+      background: rgba(43, 157, 244, 0.16);
+      color: #2b9df4;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gift-send-sheet {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gift-preview-stage {
+      background: linear-gradient(155deg, #245c36 0%, #163b22 100%);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      color: #ffffff;
+    }
+
+    .gift-submit-blue-btn {
+      width: 100%;
+      background-color: #2b9df4;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-weight: 700;
+    }
+
     .quote-block {
       border-left: 3px solid var(--accent-light);
       background-color: rgba(0, 0, 0, 0.22);
@@ -703,8 +1171,8 @@
     }
 
     .sticker-img {
-      width: 64px !important;
-      height: 64px !important;
+      width: 68px !important;
+      height: 68px !important;
       object-fit: contain;
       background: transparent !important;
       animation: stickerBounce 2s infinite ease-in-out;
@@ -881,37 +1349,49 @@
       bottom: 65px;
       left: 12px;
       right: 12px;
+      max-height: 210px;
+      overflow-y: auto;
       background-color: var(--card-bg);
       border: 0.5px solid var(--border-color);
       border-radius: 16px;
-      padding: 12px;
+      padding: 10px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: 8px;
       z-index: 500;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
     }
 
     .sticker-item {
       background: var(--bg-color);
       border: 0.5px solid var(--border-color);
       border-radius: 10px;
-      padding: 8px;
+      padding: 6px;
       text-align: center;
       cursor: pointer;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 3px;
       transition: transform 0.2s;
     }
     .sticker-item:hover {
-      transform: scale(1.1);
+      transform: scale(1.06);
       border-color: var(--accent-light);
     }
     .sticker-item img {
-      width: 48px;
-      height: 48px;
+      width: 42px;
+      height: 42px;
       object-fit: contain;
+    }
+    .sticker-label {
+      font-size: 10px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .settings-content {
@@ -945,6 +1425,294 @@
       padding: 8px 0;
       font-size: 15px;
       gap: 10px;
+    }
+
+    .crystal-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 0.15s;
+    }
+
+    .crystal-nav-row:active {
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .crystal-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .crystal-square-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2b9df4, #0ea5e9);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .admin-square-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #238636, #3fb950);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .crystal-nav-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .crystal-nav-count {
+      font-size: 15px;
+      font-weight: 600;
+      color: #2b9df4;
+    }
+
+    .crystal-screen-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .crystal-hero-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px 8px 2px 8px;
+    }
+
+    .crystal-hero-gem {
+      font-size: 68px;
+      line-height: 1.05;
+      filter: drop-shadow(0 8px 18px rgba(43, 157, 244, 0.35));
+      margin-bottom: 10px;
+    }
+
+    .crystal-hero-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .crystal-hero-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      max-width: 320px;
+    }
+
+    .crystal-balance-card {
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .crystal-balance-value {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .crystal-balance-label {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    .crystal-actions-pair {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .crystal-pill-btn {
+      flex: 1;
+      background-color: #2b9df4;
+      color: #ffffff;
+      border: none;
+      border-radius: 22px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .crystal-pill-btn:active {
+      opacity: 0.9;
+    }
+
+    .crystal-gift-link {
+      margin-top: 14px;
+      background: none;
+      border: none;
+      color: #2b9df4;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .crystal-earn-card {
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .crystal-earn-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .crystal-earn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: #22c55e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .crystal-earn-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .crystal-earn-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .crystal-new-badge {
+      background-color: #2b9df4;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .crystal-earn-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.35;
+    }
+
+    .crystal-tabs-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      gap: 6px;
+    }
+
+    .crystal-op-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 6px;
+      cursor: pointer;
+    }
+
+    .crystal-op-tab.active {
+      color: #2b9df4;
+      border-bottom-color: #2b9df4;
+    }
+
+    .crystal-tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .crystal-tx-item {
+      background-color: var(--card-bg);
+      border: 0.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .crystal-tx-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .crystal-tx-time {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .crystal-tx-delta.plus {
+      color: #22c55e;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .crystal-tx-delta.minus {
+      color: #f85149;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
     }
 
     .settings-input {
@@ -1010,6 +1778,12 @@
       font-weight: 600;
       cursor: pointer;
       margin-top: 10px;
+    }
+
+    .admin-quick-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
     }
 
     .msg-menu-overlay {
@@ -1119,6 +1893,90 @@
 
   <input type="file" id="avatar-file-input" accept="image/*" class="hidden">
 
+  <!-- РЕДАКТОР ФОТО В СТИЛЕ TELEGRAM -->
+  <div id="tg-photo-editor" class="tg-editor-overlay hidden">
+    <div class="tg-editor-top">
+      <button type="button" class="tg-editor-icon-btn" onclick="closeTgPhotoEditor()">✕</button>
+      <span class="tg-editor-title">Аватарка</span>
+      <button type="button" class="tg-editor-icon-btn" onclick="resetTgPhotoEditor()" title="Сбросить всё">↺</button>
+    </div>
+
+    <div class="tg-editor-stage">
+      <canvas id="tg-editor-canvas" width="360" height="520"></canvas>
+      <div id="tg-hd-toast" class="tg-hd-toast hidden">
+        <span class="tg-hd-pill" id="tg-hd-toast-badge">SD</span>
+        <span id="tg-hd-toast-text">Фотография будет в обычном разрешении.</span>
+      </div>
+    </div>
+
+    <div id="tg-adjust-drawer" class="tg-adjust-drawer hidden">
+      <div id="tg-sliders-section">
+        <div class="tg-slider-row">
+          <div class="tg-slider-header">
+            <span>Гладкая кожа</span>
+            <span class="tg-slider-val" id="val-smooth">0</span>
+          </div>
+          <input type="range" class="tg-slider-input" id="slider-smooth" min="-100" max="100" value="0" oninput="onTgSliderChange()">
+        </div>
+
+        <div class="tg-slider-row">
+          <div class="tg-slider-header">
+            <span>Улучшение</span>
+            <span class="tg-slider-val" id="val-enhance">0</span>
+          </div>
+          <input type="range" class="tg-slider-input" id="slider-enhance" min="-100" max="100" value="0" oninput="onTgSliderChange()">
+        </div>
+
+        <div class="tg-slider-row">
+          <div class="tg-slider-header">
+            <span>Экспозиция</span>
+            <span class="tg-slider-val" id="val-exposure">0</span>
+          </div>
+          <input type="range" class="tg-slider-input" id="slider-exposure" min="-100" max="100" value="0" oninput="onTgSliderChange()">
+        </div>
+      </div>
+
+      <div id="tg-blur-section" class="hidden">
+        <div class="tg-blur-modes">
+          <button type="button" class="tg-blur-mode-btn active" id="blur-mode-off" onclick="setTgBlurMode('off')">
+            <span>⊘</span>
+            <span>Откл.</span>
+          </button>
+          <button type="button" class="tg-blur-mode-btn" id="blur-mode-radial" onclick="setTgBlurMode('radial')">
+            <span>◎</span>
+            <span>Радиальное</span>
+          </button>
+          <button type="button" class="tg-blur-mode-btn" id="blur-mode-linear" onclick="setTgBlurMode('linear')">
+            <span>≡</span>
+            <span>Линейное</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="tg-drawer-actions">
+        <button type="button" class="tg-drawer-btn" onclick="cancelTgAdjustDrawer()">ОТМЕНА</button>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="tg-drawer-btn" id="tab-drawer-sliders" onclick="switchAdjustSubtab('sliders')">🎚</button>
+          <button type="button" class="tg-drawer-btn" id="tab-drawer-blur" onclick="switchAdjustSubtab('blur')">💧</button>
+        </div>
+        <button type="button" class="tg-drawer-btn done" onclick="confirmTgAdjustDrawer()">ГОТОВО</button>
+      </div>
+    </div>
+
+    <div class="tg-editor-bottom">
+      <div class="tg-tools-row">
+        <button type="button" class="tg-tool-btn" onclick="rotateTgPhoto()" title="Повернуть">↻</button>
+        <button type="button" class="tg-tool-btn" onclick="flipTgPhotoHorizontal()" title="Отразить по горизонтали">◫</button>
+        <button type="button" class="tg-tool-btn" onclick="centerTgMask()" title="Центрировать маску">🔗</button>
+        <button type="button" class="tg-tool-btn" id="tg-hd-btn" onclick="toggleTgHdMode()" title="Разрешение HD/SD">
+          <span class="tg-hd-pill" id="tg-hd-btn-label">SD</span>
+        </button>
+        <button type="button" class="tg-tool-btn" id="tg-adjust-btn" onclick="openTgAdjustDrawer()" title="Настройки и размытие">🎚</button>
+      </div>
+      <button type="button" class="tg-confirm-check" onclick="applyTgEditedAvatar()" title="Применить">✓</button>
+    </div>
+  </div>
+
   <div class="app-screen">
 
     <!-- 1. ЭКРАН ВХОДА И РЕГИСТРАЦИИ -->
@@ -1142,7 +2000,13 @@
 
         <div id="register-avatar-block" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
           <div class="avatar-preview" id="avatar-preview" onclick="selectNextAvatar()">🦖</div>
-          <span class="avatar-selector-label">Выберите эмодзи, ссылку или файл:</span>
+
+          <button type="button" class="tg-pick-photo-btn" onclick="triggerAvatarFilePick()">
+            <span>📷+</span>
+            <span>Выбрать фото</span>
+          </button>
+
+          <span class="avatar-selector-label">Или выберите эмодзи / вставьте ссылку:</span>
           <div class="emoji-grid" id="emoji-grid">
             <button type="button" class="emoji-option selected" onclick="selectAvatarEmoji('🦖')">🦖</button>
             <button type="button" class="emoji-option" onclick="selectAvatarEmoji('🦕')">🦕</button>
@@ -1153,7 +2017,6 @@
           </div>
           <div class="avatar-custom-row">
             <input type="text" id="reg-avatar-url" class="input-field" style="padding: 6px 4px; font-size: 13px;" placeholder="Ссылка на картинку (https://...)" oninput="applyAvatarUrlFromInput(this.value)">
-            <button type="button" class="btn-mini" onclick="triggerAvatarFilePick()">📁 Файл</button>
           </div>
         </div>
 
@@ -1233,12 +2096,7 @@
       <div class="channel-screen-container">
         <div class="channel-messages-list" id="saved-messages-list"></div>
         
-        <div id="saved-stickers-popup" class="stickers-popup hidden">
-          <div class="sticker-item" onclick="sendSticker('saved', 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif')"><img src="https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('saved', 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif')"><img src="https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('saved', 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif')"><img src="https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('saved', 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif')"><img src="https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif"></div>
-        </div>
+        <div id="saved-stickers-popup" class="stickers-popup hidden"></div>
 
         <div id="saved-reply-bar" class="reply-compose-bar hidden">
           <div class="reply-compose-info">
@@ -1275,12 +2133,7 @@
       <div class="channel-screen-container">
         <div class="channel-messages-list" id="private-messages-list"></div>
         
-        <div id="private-stickers-popup" class="stickers-popup hidden">
-          <div class="sticker-item" onclick="sendSticker('private', 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif')"><img src="https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('private', 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif')"><img src="https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('private', 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif')"><img src="https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('private', 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif')"><img src="https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif"></div>
-        </div>
+        <div id="private-stickers-popup" class="stickers-popup hidden"></div>
 
         <div id="private-reply-bar" class="reply-compose-bar hidden">
           <div class="reply-compose-info">
@@ -1293,10 +2146,69 @@
         <div class="chat-input-bar">
           <button class="tool-btn" onclick="toggleStickers('private')" title="Стикеры">👾</button>
           <button class="tool-btn" onclick="promptImage('private')" title="Картинка">📎</button>
+          <button class="tool-btn" id="open-gift-picker-btn" onclick="openGiftPickerForPeer()" title="Отправить подарок">🎁</button>
           <div class="input-wrapper">
             <input type="text" id="private-message-input" class="chat-input" placeholder="Сообщение..." autocomplete="off">
           </div>
           <button class="action-icon-btn" id="private-send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.2.1 ЭКРАН ВЫБОРА И ОТПРАВКИ ПОДАРКА (ФОТО 2, 3, 4) -->
+    <div id="gift-picker-screen" class="app-screen hidden">
+      <div class="room-header" style="justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button class="back-btn" id="back-from-gift-picker">&lt; Назад</button>
+          <span style="font-size: 15px; font-weight: 700;" id="gift-picker-header-title">Отправить подарок</span>
+        </div>
+        <span style="background: rgba(43, 157, 244, 0.16); color: #2b9df4; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 14px;">
+          💎 <span id="gift-picker-balance">0</span>
+        </span>
+      </div>
+
+      <div class="gifts-catalog-scroll">
+        <div id="gift-catalog-view" style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="gifts-top-banner">
+            <div class="gifts-top-avatar" id="gift-recipient-avatar">🦖</div>
+            <div style="font-size: 17px; font-weight: 700;" id="gift-recipient-name">Подарок для друга</div>
+            <div style="font-size: 12px; color: var(--text-sub); line-height: 1.35;">
+              Дарите подарки, которые отображаются в личном чате и профиле получателя.
+            </div>
+          </div>
+
+          <div class="gifts-filter-switch">
+            <button type="button" class="gifts-filter-btn active" id="gift-tab-all" onclick="switchGiftCategory('all')">Все</button>
+            <button type="button" class="gifts-filter-btn" id="gift-tab-collectible" onclick="switchGiftCategory('collectible')">Коллекционные</button>
+          </div>
+
+          <div class="gifts-grid" id="gifts-catalog-grid"></div>
+        </div>
+
+        <div id="gift-compose-view" class="gift-send-sheet hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 14px; font-weight: 700;">Отправить подарок</span>
+            <button type="button" class="back-btn" onclick="backToGiftCatalog()">К списку</button>
+          </div>
+
+          <div class="gift-preview-stage">
+            <div class="gift-msg-top-pill" id="gift-compose-top-pill">Вы отправите подарок стоимостью 15 💎</div>
+            <div class="gift-msg-emoji" id="gift-compose-emoji">💝</div>
+            <div class="gift-msg-from" id="gift-compose-title">Сердце с лентой</div>
+            <div class="gift-msg-sub" id="gift-compose-recipient-line">Для пользователя</div>
+          </div>
+
+          <input type="text" id="gift-compose-note-input" class="input-field" placeholder="Ваше сообщение" autocomplete="off">
+
+          <div class="settings-row" style="padding: 4px 0;">
+            <span style="font-size: 14px;">Скрыть моё имя</span>
+            <input type="checkbox" id="gift-compose-anon-checkbox" style="width: 18px; height: 18px; accent-color: #2b9df4; cursor: pointer;">
+          </div>
+
+          <button type="button" class="gift-submit-blue-btn" id="confirm-send-gift-btn">
+            <span id="gift-submit-btn-main">Отправить подарок за 💎 15</span>
+            <span style="font-size: 11px; opacity: 0.9;" id="gift-submit-btn-sub">У Вас 0 кристаллов</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1326,12 +2238,7 @@
       <div class="channel-screen-container">
         <div class="channel-messages-list" id="group-messages-list"></div>
 
-        <div id="group-stickers-popup" class="stickers-popup hidden">
-          <div class="sticker-item" onclick="sendSticker('group', 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif')"><img src="https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('group', 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif')"><img src="https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('group', 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif')"><img src="https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('group', 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif')"><img src="https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif"></div>
-        </div>
+        <div id="group-stickers-popup" class="stickers-popup hidden"></div>
 
         <div id="group-reply-bar" class="reply-compose-bar hidden">
           <div class="reply-compose-info">
@@ -1373,12 +2280,7 @@
       <div class="channel-screen-container">
         <div class="channel-messages-list" id="channel-messages-list"></div>
         
-        <div id="channel-stickers-popup" class="stickers-popup hidden">
-          <div class="sticker-item" onclick="sendSticker('channel', 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif')"><img src="https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('channel', 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif')"><img src="https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('channel', 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif')"><img src="https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif"></div>
-          <div class="sticker-item" onclick="sendSticker('channel', 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif')"><img src="https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif"></div>
-        </div>
+        <div id="channel-stickers-popup" class="stickers-popup hidden"></div>
 
         <div id="channel-reply-bar" class="reply-compose-bar hidden">
           <div class="reply-compose-info">
@@ -1416,6 +2318,111 @@
       </div>
     </div>
 
+    <!-- 3.2 ЭКРАН КРИСТАЛЛОВ DINO -->
+    <div id="crystals-screen" class="app-screen hidden">
+      <div class="room-header">
+        <button class="back-btn" id="back-from-crystals">&lt; Назад</button>
+        <span style="font-size: 16px; font-weight: 700;">Кристаллы Dino</span>
+      </div>
+
+      <div class="crystal-screen-scroll">
+        <div class="crystal-hero-block">
+          <div class="crystal-hero-gem">💎</div>
+          <div class="crystal-hero-title">Кристаллы Dino</div>
+          <div class="crystal-hero-sub">Кристаллы Dino нужны для подарков друзьям, бонусов и внутриигровых предметов в Dino Messenger.</div>
+        </div>
+
+        <div class="crystal-balance-card">
+          <div class="crystal-balance-value">
+            <span>💎</span>
+            <span id="crystal-screen-balance">0</span>
+          </div>
+          <div class="crystal-balance-label">Ваш баланс</div>
+
+          <div class="crystal-actions-pair">
+            <button type="button" class="crystal-pill-btn" onclick="topUpCrystals(10)">
+              <span>⊕</span>
+              <span>Пополнить</span>
+            </button>
+            <button type="button" class="crystal-pill-btn" onclick="showCrystalsStats()">
+              <span>📊</span>
+              <span>Статистика</span>
+            </button>
+          </div>
+
+          <button type="button" class="crystal-gift-link" onclick="giftCrystalToFriend()">
+            <span>🎁</span>
+            <span>Подарить кристаллы друзьям</span>
+          </button>
+        </div>
+
+        <div class="crystal-earn-card" onclick="earnDailyCrystal()">
+          <div class="crystal-earn-left">
+            <div class="crystal-earn-icon">⚡</div>
+            <div>
+              <div class="crystal-earn-title-row">
+                <span class="crystal-earn-title">Заработать кристаллы</span>
+                <span class="crystal-new-badge">NEW</span>
+              </div>
+              <div class="crystal-earn-desc">Забирайте ежедневный бонус или приглашайте друзей и получайте кристаллы.</div>
+            </div>
+          </div>
+          <span style="color: var(--text-sub); font-size: 18px;">›</span>
+        </div>
+
+        <div class="crystal-tabs-bar">
+          <button type="button" class="crystal-op-tab active" id="c-tab-all" onclick="switchCrystalFilter('all')">Все операции</button>
+          <button type="button" class="crystal-op-tab" id="c-tab-in" onclick="switchCrystalFilter('in')">Зачисления</button>
+          <button type="button" class="crystal-op-tab" id="c-tab-out" onclick="switchCrystalFilter('out')">Списания</button>
+        </div>
+
+        <div class="crystal-tx-list" id="crystal-transactions-list"></div>
+      </div>
+    </div>
+
+    <!-- 3.3 АДМИНКА ТОЛЬКО ДЛЯ @dinonews -->
+    <div id="admin-screen" class="app-screen hidden">
+      <div class="room-header">
+        <button class="back-btn" id="back-from-admin">&lt; Назад</button>
+        <span style="font-size: 16px; font-weight: 700; color: var(--accent-light);">🛡️ Админка @dinonews</span>
+      </div>
+
+      <div class="settings-content">
+        <div class="settings-section">
+          <h3>Выдать кристаллы себе (@dinonews)</h3>
+          <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 8px;">
+            Текущий баланс: <strong id="admin-current-crystals" style="color:#2b9df4;">0</strong> 💎
+          </div>
+          <div class="settings-row">
+            <span>Количество</span>
+            <input type="number" id="admin-crystal-amount-input" class="settings-input" value="50" min="1" max="1000000">
+          </div>
+          <div class="admin-quick-row">
+            <button type="button" class="btn-mini" style="flex:1;" onclick="adminGrantCrystals(10)">+10 💎</button>
+            <button type="button" class="btn-mini" style="flex:1;" onclick="adminGrantCrystals(50)">+50 💎</button>
+            <button type="button" class="btn-mini" style="flex:1;" onclick="adminGrantCrystals(100)">+100 💎</button>
+          </div>
+          <button type="button" class="btn-primary" id="admin-grant-custom-btn" style="margin-top: 10px; margin-bottom: 0; padding: 10px; font-size: 14px;">
+            Выдать себе кристаллы
+          </button>
+        </div>
+
+        <div class="settings-section">
+          <h3>Сбросить юзернейм пользователю</h3>
+          <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 8px; line-height: 1.4;">
+            Удаляет профиль пользователя по его @username в базе, освобождая юзернейм для сброса или перерегистрации.
+          </div>
+          <div class="settings-row">
+            <span>Юзернейм</span>
+            <input type="text" id="admin-reset-tag-input" class="settings-input" style="text-align: left; width: 190px;" placeholder="@username">
+          </div>
+          <button type="button" class="btn-danger" id="admin-reset-tag-btn" style="margin-top: 10px; padding: 11px; font-size: 14px;">
+            Сбросить юзернейм
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- 4. НАСТРОЙКИ -->
     <div id="settings-screen" class="app-screen hidden">
       <div class="chats-header"><span class="chats-title">Настройки</span></div>
@@ -1423,13 +2430,16 @@
         <div class="settings-section">
           <h3>Профиль и статус</h3>
           <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
-            <div class="avatar-preview" id="settings-avatar-preview" style="width: 56px; height: 56px; font-size: 28px; margin-bottom: 0;" onclick="selectNextAvatar()">🦖</div>
+            <div class="avatar-preview" id="settings-avatar-preview" style="width: 58px; height: 58px; font-size: 28px; margin-bottom: 0;" onclick="selectNextAvatar()">🦖</div>
             <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
-              <input type="text" id="settings-avatar-url-input" class="settings-input" style="width: 100%; text-align: left;" placeholder="Ссылка на аватарку (https://...)">
               <div style="display: flex; gap: 6px;">
-                <button type="button" class="btn-mini" style="flex: 1;" onclick="triggerAvatarFilePick()">📁 Загрузить файл</button>
+                <button type="button" class="tg-pick-photo-btn" style="margin-bottom: 0; padding: 6px 12px; font-size: 13px;" onclick="triggerAvatarFilePick()">
+                  <span>📷+</span>
+                  <span>Выбрать фото</span>
+                </button>
                 <button type="button" class="btn-mini" onclick="selectNextAvatar()">🔄 Эмодзи</button>
               </div>
+              <input type="text" id="settings-avatar-url-input" class="settings-input" style="width: 100%; text-align: left;" placeholder="Или ссылка (https://...)">
             </div>
           </div>
           <div class="settings-row">
@@ -1445,6 +2455,28 @@
             <input type="text" id="settings-bio-input" class="settings-input" placeholder="В сети / Играю">
           </div>
           <button id="save-profile-btn" class="btn-primary" style="margin-top: 10px; padding: 10px; font-size: 14px;">Сохранить профиль</button>
+        </div>
+
+        <!-- КРИСТАЛЛЫ DINO -->
+        <div class="settings-section" style="padding: 8px 12px;">
+          <div class="crystal-nav-row" id="open-crystals-btn" onclick="openCrystalsFrame()">
+            <div class="crystal-nav-left">
+              <span class="crystal-square-badge">💎</span>
+              <span class="crystal-nav-title">Кристаллы Dino</span>
+            </div>
+            <span class="crystal-nav-count" id="settings-crystal-count">0</span>
+          </div>
+        </div>
+
+        <!-- АДМИНКА ТОЛЬКО ДЛЯ @dinonews -->
+        <div class="settings-section hidden" id="admin-panel-section" style="padding: 8px 12px;">
+          <div class="crystal-nav-row" id="open-admin-btn" onclick="openAdminPanel()">
+            <div class="crystal-nav-left">
+              <span class="admin-square-badge">🛡️</span>
+              <span class="crystal-nav-title">Админка (@dinonews)</span>
+            </div>
+            <span style="color: var(--accent-light); font-size: 16px; font-weight: 700;">›</span>
+          </div>
         </div>
 
         <div class="settings-section">
@@ -1571,6 +2603,837 @@
   </div>
 
   <script type="module">
+    const STICKER_PACK = [
+      { label: 'Хайп', url: 'https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif' },
+      { label: 'Вау', url: 'https://media.giphy.com/media/l0HlHFRbmaZtBRhXG/giphy.gif' },
+      { label: 'Лол', url: 'https://media.giphy.com/media/xT5LMGfRsLUsmNDFG8/giphy.gif' },
+      { label: 'GG', url: 'https://media.giphy.com/media/3o7TKWpu2WEadyKjEQ/giphy.gif' },
+      { label: 'Танцы', url: 'https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif' },
+      { label: 'Любовь', url: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif' },
+      { label: 'Огонь', url: 'https://media.giphy.com/media/3o72FfM5HJydzafgAE/giphy.gif' },
+      { label: 'Привет', url: 'https://media.giphy.com/media/ASd0Ukj0y3qMM/giphy.gif' },
+      { label: 'Праздник', url: 'https://media.giphy.com/media/g9582DNuQppxC/giphy.gif' },
+      { label: 'Респект', url: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif' },
+      { label: 'Думаю', url: 'https://media.giphy.com/media/a5viI92PAF89q/giphy.gif' },
+      { label: 'Аплодисменты', url: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif' }
+    ];
+
+    const GIFT_ITEMS = [
+      { id: 'heart_gift', name: 'Сердце', emoji: '💝', price: 15, collectible: false },
+      { id: 'teddy_gift', name: 'Мишка', emoji: '🧸', price: 15, collectible: false },
+      { id: 'box_gift', name: 'Коробка', emoji: '🎁', price: 25, collectible: false },
+      { id: 'rose_gift', name: 'Роза', emoji: '🌹', price: 25, collectible: false },
+      { id: 'cake_gift', name: 'Торт', emoji: '🎂', price: 50, collectible: true },
+      { id: 'flowers_gift', name: 'Букет', emoji: '💐', price: 50, collectible: false },
+      { id: 'rocket_gift', name: 'Ракета', emoji: '🚀', price: 50, collectible: true },
+      { id: 'trophy_gift', name: 'Кубок', emoji: '🏆', price: 100, collectible: true },
+      { id: 'ring_gift', name: 'Кольцо', emoji: '💍', price: 100, collectible: true },
+      { id: 'gem_gift', name: 'Кристалл', emoji: '💎', price: 150, collectible: true },
+      { id: 'champagne_gift', name: 'Праздник', emoji: '🍾', price: 75, collectible: false },
+      { id: 'torch_gift', name: 'Факел', emoji: '🗽', price: 200, collectible: true }
+    ];
+
+    let activeGiftCategory = 'all';
+    let selectedGiftItem = null;
+
+    function syncGiftBalanceLabel() {
+      const el = document.getElementById('gift-picker-balance');
+      if (el) el.textContent = String(getCrystalBalance());
+      if (selectedGiftItem) {
+        const bal = getCrystalBalance();
+        const sub = document.getElementById('gift-submit-btn-sub');
+        if (sub) sub.textContent = `У Вас ${bal} кристаллов`;
+      }
+    }
+
+    window.openGiftPickerForPeer = function() {
+      if (!currentChatPeer) return;
+      selectedGiftItem = null;
+      activeGiftCategory = 'all';
+      document.getElementById('gift-tab-all').classList.add('active');
+      document.getElementById('gift-tab-collectible').classList.remove('active');
+      document.getElementById('gift-picker-header-title').textContent = `Подарок для ${currentChatPeer.name}`;
+      document.getElementById('gift-recipient-name').textContent = `Отправить подарок для ${currentChatPeer.name}`;
+      document.getElementById('gift-recipient-avatar').innerHTML = renderAvatarContent(currentChatPeer.avatar, '🦖');
+      document.getElementById('gift-catalog-view').classList.remove('hidden');
+      document.getElementById('gift-compose-view').classList.add('hidden');
+      syncGiftBalanceLabel();
+      renderGiftsGrid();
+      showScreen(document.getElementById('gift-picker-screen'));
+    };
+
+    document.getElementById('back-from-gift-picker').addEventListener('click', () => {
+      if (currentChatPeer) {
+        showScreen(document.getElementById('private-screen'));
+      } else {
+        showScreen(document.getElementById('chats-screen'));
+      }
+    });
+
+    window.switchGiftCategory = function(cat) {
+      activeGiftCategory = cat;
+      document.getElementById('gift-tab-all').classList.toggle('active', cat === 'all');
+      document.getElementById('gift-tab-collectible').classList.toggle('active', cat === 'collectible');
+      renderGiftsGrid();
+    };
+
+    function renderGiftsGrid() {
+      const grid = document.getElementById('gifts-catalog-grid');
+      if (!grid) return;
+      const list = GIFT_ITEMS.filter(g => activeGiftCategory === 'all' ? true : g.collectible);
+      grid.innerHTML = list.map(g => `
+        <div class="gift-tile" onclick="selectGiftForSend('${g.id}')">
+          ${g.collectible ? `<span class="gift-tile-badge">редкий</span>` : ''}
+          <div class="gift-tile-icon">${g.emoji}</div>
+          <div class="gift-tile-name">${escapeHtml(g.name)}</div>
+          <div class="gift-price-pill">💎 ${g.price}</div>
+        </div>
+      `).join('');
+    }
+
+    window.selectGiftForSend = function(giftId) {
+      const item = GIFT_ITEMS.find(g => g.id === giftId);
+      if (!item || !currentChatPeer) return;
+      selectedGiftItem = item;
+      const bal = getCrystalBalance();
+
+      document.getElementById('gift-compose-top-pill').textContent = `Вы отправите подарок стоимостью ${item.price} 💎`;
+      document.getElementById('gift-compose-emoji').textContent = item.emoji;
+      document.getElementById('gift-compose-title').textContent = item.name;
+      document.getElementById('gift-compose-recipient-line').textContent = `Для ${currentChatPeer.name} (${currentChatPeer.tag})`;
+      document.getElementById('gift-compose-note-input').value = '';
+      document.getElementById('gift-compose-anon-checkbox').checked = false;
+      document.getElementById('gift-submit-btn-main').textContent = `Отправить подарок за 💎 ${item.price}`;
+      document.getElementById('gift-submit-btn-sub').textContent = `У Вас ${bal} кристаллов`;
+
+      document.getElementById('gift-catalog-view').classList.add('hidden');
+      document.getElementById('gift-compose-view').classList.remove('hidden');
+    };
+
+    window.backToGiftCatalog = function() {
+      selectedGiftItem = null;
+      document.getElementById('gift-compose-view').classList.add('hidden');
+      document.getElementById('gift-catalog-view').classList.remove('hidden');
+      syncGiftBalanceLabel();
+    };
+
+    window.inspectGiftCard = function(giftName, giftEmoji, senderLabel, noteText) {
+      const noteLine = noteText ? `\nСообщение: «${noteText}»` : '';
+      alert(`🎁 Подарок: ${giftName} ${giftEmoji}\nОтправитель: ${senderLabel}${noteLine}`);
+    };
+
+    document.getElementById('confirm-send-gift-btn').addEventListener('click', async () => {
+      if (!selectedGiftItem || !currentChatPeer) return;
+      const bal = getCrystalBalance();
+      if (bal < selectedGiftItem.price) {
+        alert(`Недостаточно кристаллов! Нужно ${selectedGiftItem.price} 💎, у вас ${bal} 💎.`);
+        return;
+      }
+
+      const hideName = document.getElementById('gift-compose-anon-checkbox').checked;
+      const note = document.getElementById('gift-compose-note-input').value.trim();
+      const myName = hideName ? 'Аноним' : (localStorage.getItem('app_username') || 'Пользователь');
+      const myAvatar = hideName ? '🎭' : (localStorage.getItem('app_avatar') || '🦖');
+
+      const safeName = escapeHtml(selectedGiftItem.name).replace(/'/g, '&#39;');
+      const safeSender = escapeHtml(myName).replace(/'/g, '&#39;');
+      const safeNoteAttr = escapeHtml(note).replace(/'/g, '&#39;');
+
+      const cardHtml = `
+        <div class="gift-msg-card">
+          <div class="gift-msg-top-pill">${escapeHtml(myName)} отправил(а) подарок стоимостью ${selectedGiftItem.price} 💎</div>
+          <div class="gift-msg-emoji">${selectedGiftItem.emoji}</div>
+          <div class="gift-msg-from">Подарок от ${renderAvatarContent(myAvatar, '🦖')} ${escapeHtml(myName)}</div>
+          <div class="gift-msg-sub">Подарок «${escapeHtml(selectedGiftItem.name)}» отправлен в личный чат.</div>
+          ${note ? `<div class="gift-msg-note">${escapeHtml(note)}</div>` : ''}
+          <button type="button" class="gift-msg-view-btn" onclick="event.stopPropagation(); inspectGiftCard('${safeName}', '${selectedGiftItem.emoji}', '${safeSender}', '${safeNoteAttr}')">Посмотреть</button>
+        </div>
+      `;
+
+      const sent = await sendPrivateContent(cardHtml, null, null);
+      if (sent) {
+        setCrystalBalance(bal - selectedGiftItem.price);
+        pushCrystalTx('out', `Подарок «${selectedGiftItem.name}» для ${currentChatPeer.tag}`, selectedGiftItem.price);
+        selectedGiftItem = null;
+        showScreen(document.getElementById('private-screen'));
+      }
+    });
+
+    // Проверка прав суперадмина (только @dinonews)
+    function isSuperAdmin() {
+      const myNorm = normalizeTag(localStorage.getItem('app_usertag') || '');
+      return myNorm === 'dinonews';
+    }
+
+    function syncAdminVisibility() {
+      const section = document.getElementById('admin-panel-section');
+      if (!section) return;
+      section.classList.toggle('hidden', !isSuperAdmin());
+    }
+
+    window.openAdminPanel = function() {
+      if (!isSuperAdmin()) {
+        alert("Доступ к админке разрешён только для @dinonews.");
+        return;
+      }
+      syncCrystalCounters();
+      showScreen(document.getElementById('admin-screen'));
+    };
+
+    window.adminGrantCrystals = function(presetAmount = null) {
+      if (!isSuperAdmin()) return;
+      const inputEl = document.getElementById('admin-crystal-amount-input');
+      const rawVal = presetAmount !== null ? presetAmount : parseInt(inputEl?.value || '0', 10);
+      const amount = Math.max(1, parseInt(rawVal, 10) || 0);
+      const next = getCrystalBalance() + amount;
+      setCrystalBalance(next);
+      pushCrystalTx('in', 'Выдача кристаллов админкой (@dinonews)', amount);
+      alert(`Начислено +${amount} 💎! Новый баланс: ${next} 💎`);
+    };
+
+    document.getElementById('back-from-admin').addEventListener('click', () => {
+      syncCrystalCounters();
+      syncAdminVisibility();
+      showScreen(document.getElementById('settings-screen'));
+    });
+
+    document.getElementById('admin-grant-custom-btn').addEventListener('click', () => {
+      adminGrantCrystals(null);
+    });
+
+    document.getElementById('admin-reset-tag-btn').addEventListener('click', async () => {
+      if (!isSuperAdmin()) {
+        alert("Доступ запрещён.");
+        return;
+      }
+      const inputEl = document.getElementById('admin-reset-tag-input');
+      const targetNorm = normalizeTag(inputEl.value || '');
+      if (!targetNorm || targetNorm.length < 2) {
+        alert("Введите корректный @username пользователя.");
+        return;
+      }
+      if (targetNorm === 'dinonews') {
+        alert("Нельзя сбросить главный юзернейм @dinonews.");
+        return;
+      }
+
+      const targetTag = formatDisplayTag(targetNorm);
+      if (!confirm(`Сбросить и удалить профиль пользователя ${targetTag} в базе?`)) return;
+
+      try {
+        await window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, "users", targetTag));
+        delete usersProfileCache[targetNorm];
+        renderAllListsFromCache();
+        inputEl.value = '';
+        alert(`Юзернейм и профиль ${targetTag} успешно сброшены в базе.`);
+      } catch (e) {
+        alert("Ошибка при сбросе юзернейма: " + (e.message || e));
+      }
+    });
+
+    // Логика Кристаллов Dino (стартовый баланс 0 у всех)
+    let activeCrystalFilter = 'all';
+
+    function getCrystalStoragePrefix() {
+      const norm = normalizeTag(localStorage.getItem('app_usertag') || 'guest');
+      return `dino_crystals_${norm || 'guest'}`;
+    }
+
+    function getCrystalBalance() {
+      const key = `${getCrystalStoragePrefix()}_balance`;
+      const raw = localStorage.getItem(key);
+      if (raw === null) {
+        localStorage.setItem(key, '0');
+        return 0;
+      }
+      return Math.max(0, parseInt(raw, 10) || 0);
+    }
+
+    function setCrystalBalance(val) {
+      const safe = Math.max(0, parseInt(val, 10) || 0);
+      localStorage.setItem(`${getCrystalStoragePrefix()}_balance`, String(safe));
+      syncCrystalCounters();
+    }
+
+    function getCrystalHistory() {
+      const key = `${getCrystalStoragePrefix()}_history`;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      localStorage.setItem(key, JSON.stringify([]));
+      return [];
+    }
+
+    function pushCrystalTx(type, title, delta) {
+      const list = getCrystalHistory();
+      list.unshift({
+        id: 'tx_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        type,
+        title,
+        delta: Math.abs(delta),
+        time: Date.now()
+      });
+      localStorage.setItem(`${getCrystalStoragePrefix()}_history`, JSON.stringify(list.slice(0, 40)));
+      renderCrystalTransactions();
+    }
+
+    function syncCrystalCounters() {
+      const bal = getCrystalBalance();
+      const settingsBadge = document.getElementById('settings-crystal-count');
+      const screenBal = document.getElementById('crystal-screen-balance');
+      const adminBal = document.getElementById('admin-current-crystals');
+      if (settingsBadge) settingsBadge.textContent = String(bal);
+      if (screenBal) screenBal.textContent = String(bal);
+      if (adminBal) adminBal.textContent = String(bal);
+      syncGiftBalanceLabel();
+    }
+
+    function renderCrystalTransactions() {
+      const listEl = document.getElementById('crystal-transactions-list');
+      if (!listEl) return;
+      const items = getCrystalHistory().filter(item => {
+        if (activeCrystalFilter === 'in') return item.type === 'in';
+        if (activeCrystalFilter === 'out') return item.type === 'out';
+        return true;
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:12px; padding:16px;">Операций в этой категории пока нет</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(tx => {
+        const isPlus = tx.type === 'in';
+        return `
+          <div class="crystal-tx-item">
+            <div>
+              <div class="crystal-tx-title">${escapeHtml(tx.title)}</div>
+              <div class="crystal-tx-time">${formatTimeShort(tx.time)}</div>
+            </div>
+            <div class="crystal-tx-delta ${isPlus ? 'plus' : 'minus'}">${isPlus ? '+' : '-'}${tx.delta} 💎</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openCrystalsFrame = function() {
+      syncCrystalCounters();
+      renderCrystalTransactions();
+      showScreen(document.getElementById('crystals-screen'));
+    };
+
+    window.switchCrystalFilter = function(filter) {
+      activeCrystalFilter = filter;
+      document.getElementById('c-tab-all').classList.toggle('active', filter === 'all');
+      document.getElementById('c-tab-in').classList.toggle('active', filter === 'in');
+      document.getElementById('c-tab-out').classList.toggle('active', filter === 'out');
+      renderCrystalTransactions();
+    };
+
+    window.topUpCrystals = function(amount = 10) {
+      const next = getCrystalBalance() + amount;
+      setCrystalBalance(next);
+      pushCrystalTx('in', 'Пополнение баланса кристаллов', amount);
+    };
+
+    window.showCrystalsStats = function() {
+      const hist = getCrystalHistory();
+      const earned = hist.filter(x => x.type === 'in').reduce((s, x) => s + x.delta, 0);
+      const spent = hist.filter(x => x.type === 'out').reduce((s, x) => s + x.delta, 0);
+      alert(`Статистика кристаллов Dino:\nТекущий баланс: ${getCrystalBalance()} 💎\nВсего начислено: +${earned} 💎\nВсего списано: -${spent} 💎`);
+    };
+
+    window.giftCrystalToFriend = function() {
+      const bal = getCrystalBalance();
+      if (bal < 1) {
+        alert("Недостаточно кристаллов для подарка! Пополните баланс.");
+        return;
+      }
+      const recipient = prompt("Введите @username друга для подарка кристалла:", "@friend");
+      if (!recipient) return;
+      setCrystalBalance(bal - 1);
+      pushCrystalTx('out', `Подарок для ${formatDisplayTag(recipient)}`, 1);
+      alert(`Вы подарили 1 💎 пользователю ${formatDisplayTag(recipient)}!`);
+    };
+
+    window.earnDailyCrystal = function() {
+      const bonus = 3;
+      setCrystalBalance(getCrystalBalance() + bonus);
+      pushCrystalTx('in', 'Бонус за активность', bonus);
+    };
+
+    function populateStickerPopups() {
+      ['saved', 'private', 'group', 'channel'].forEach(type => {
+        const popup = document.getElementById(`${type}-stickers-popup`);
+        if (!popup) return;
+        popup.innerHTML = STICKER_PACK.map(st => `
+          <div class="sticker-item" onclick="sendSticker('${type}', '${st.url}')" title="${escapeHtml(st.label)}">
+            <img src="${st.url}" alt="${escapeHtml(st.label)}">
+            <span class="sticker-label">${escapeHtml(st.label)}</span>
+          </div>
+        `).join('');
+      });
+    }
+
+    let tgEditorImg = null;
+    let tgRotation = 0;
+    let tgFlipX = false;
+    let tgHdMode = false;
+    let tgMaskRadius = 126;
+    let tgMaskOffset = { x: 0, y: 0 };
+
+    let tgAdjustValues = { smooth: 0, enhance: 0, exposure: 0 };
+    let tgAdjustSnapshot = { smooth: 0, enhance: 0, exposure: 0 };
+    let tgBlurMode = 'off';
+    let tgBlurSnapshot = 'off';
+    let tgBlurCenter = { x: 180, y: 260 };
+    let tgLinearHalfHeight = 65;
+
+    let tgDragMode = null;
+    let tgDragStart = { x: 0, y: 0 };
+    let tgToastTimer = null;
+
+    function showTgToast(badgeText, messageText) {
+      const toast = document.getElementById('tg-hd-toast');
+      const badge = document.getElementById('tg-hd-toast-badge');
+      const text = document.getElementById('tg-hd-toast-text');
+      if (!toast || !badge || !text) return;
+      badge.textContent = badgeText;
+      text.textContent = messageText;
+      toast.classList.remove('hidden');
+      if (tgToastTimer) clearTimeout(tgToastTimer);
+      tgToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function syncHdButtonsUi() {
+      const label = tgHdMode ? 'HD' : 'SD';
+      const btnLabel = document.getElementById('tg-hd-btn-label');
+      const btn = document.getElementById('tg-hd-btn');
+      if (btnLabel) btnLabel.textContent = label;
+      if (btn) btn.classList.toggle('active', tgHdMode);
+    }
+
+    function syncSlidersUi() {
+      document.getElementById('slider-smooth').value = tgAdjustValues.smooth;
+      document.getElementById('slider-enhance').value = tgAdjustValues.enhance;
+      document.getElementById('slider-exposure').value = tgAdjustValues.exposure;
+      document.getElementById('val-smooth').textContent = String(tgAdjustValues.smooth);
+      document.getElementById('val-enhance').textContent = String(tgAdjustValues.enhance);
+      document.getElementById('val-exposure').textContent = String(tgAdjustValues.exposure);
+    }
+
+    function syncBlurButtonsUi() {
+      document.getElementById('blur-mode-off').classList.toggle('active', tgBlurMode === 'off');
+      document.getElementById('blur-mode-radial').classList.toggle('active', tgBlurMode === 'radial');
+      document.getElementById('blur-mode-linear').classList.toggle('active', tgBlurMode === 'linear');
+    }
+
+    function buildFilterString() {
+      const expFactor = 1 + (tgAdjustValues.exposure / 100) * 0.65;
+      const enhFactor = 1 + (tgAdjustValues.enhance / 100) * 0.45;
+      const smoothBlur = tgAdjustValues.smooth > 0 ? (tgAdjustValues.smooth / 100) * 1.4 : 0;
+      const parts = [
+        `brightness(${Math.max(0.25, expFactor).toFixed(2)})`,
+        `contrast(${Math.max(0.5, enhFactor).toFixed(2)})`,
+        `saturate(${Math.max(0.4, 1 + (tgAdjustValues.enhance / 100) * 0.25).toFixed(2)})`
+      ];
+      if (smoothBlur > 0.05) {
+        parts.push(`blur(${smoothBlur.toFixed(2)}px)`);
+      }
+      return parts.join(' ');
+    }
+
+    function drawTransformedPhoto(ctx, w, h, filterCss) {
+      if (!tgEditorImg) return;
+      ctx.save();
+      ctx.filter = filterCss || 'none';
+      ctx.translate(w / 2 + tgMaskOffset.x, h / 2 + tgMaskOffset.y);
+      ctx.rotate((tgRotation * Math.PI) / 180);
+      ctx.scale(tgFlipX ? -1 : 1, 1);
+
+      const scale = Math.max(w / tgEditorImg.width, h / tgEditorImg.height);
+      const drawW = tgEditorImg.width * scale;
+      const drawH = tgEditorImg.height * scale;
+      ctx.drawImage(tgEditorImg, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+    }
+
+    function renderTgEditorCanvas() {
+      const canvas = document.getElementById('tg-editor-canvas');
+      if (!canvas || !tgEditorImg) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const filterCss = buildFilterString();
+
+      ctx.clearRect(0, 0, w, h);
+      drawTransformedPhoto(ctx, w, h, filterCss);
+
+      const drawerOpen = !document.getElementById('tg-adjust-drawer').classList.contains('hidden');
+      const blurSectionActive = drawerOpen && !document.getElementById('tg-blur-section').classList.contains('hidden');
+
+      if (blurSectionActive && tgBlurMode !== 'off') {
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d');
+        octx.filter = `blur(10px) ${filterCss}`;
+        octx.drawImage(canvas, 0, 0);
+
+        if (tgBlurMode === 'radial') {
+          const r = 68;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(tgBlurCenter.x, tgBlurCenter.y, r, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.clearRect(0, 0, w, h);
+          drawTransformedPhoto(ctx, w, h, filterCss);
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-over';
+          ctx.drawImage(off, 0, 0);
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.setLineDash([6, 5]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(tgBlurCenter.x, tgBlurCenter.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (tgBlurMode === 'linear') {
+          const topY = tgBlurCenter.y - tgLinearHalfHeight;
+          const botY = tgBlurCenter.y + tgLinearHalfHeight;
+
+          ctx.save();
+          ctx.drawImage(off, 0, 0);
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, topY, w, botY - topY);
+          ctx.clip();
+          drawTransformedPhoto(ctx, w, h, filterCss);
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.setLineDash([7, 5]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, topY);
+          ctx.lineTo(w, topY);
+          ctx.moveTo(0, botY);
+          ctx.lineTo(w, botY);
+          ctx.stroke();
+          ctx.restore();
+        }
+        return;
+      }
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = tgMaskRadius;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy - r, 5.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy + r, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function openTgPhotoEditor(dataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        tgEditorImg = img;
+        tgRotation = 0;
+        tgFlipX = false;
+        tgHdMode = false;
+        tgMaskRadius = 126;
+        tgMaskOffset = { x: 0, y: 0 };
+        tgAdjustValues = { smooth: 0, enhance: 0, exposure: 0 };
+        tgAdjustSnapshot = { smooth: 0, enhance: 0, exposure: 0 };
+        tgBlurMode = 'off';
+        tgBlurSnapshot = 'off';
+        tgBlurCenter = { x: 180, y: 260 };
+        tgLinearHalfHeight = 65;
+
+        document.getElementById('tg-adjust-drawer').classList.add('hidden');
+        syncHdButtonsUi();
+        syncSlidersUi();
+        syncBlurButtonsUi();
+        renderTgEditorCanvas();
+        document.getElementById('tg-photo-editor').classList.remove('hidden');
+      };
+      img.src = dataUrl;
+    }
+
+    window.closeTgPhotoEditor = function() {
+      document.getElementById('tg-photo-editor').classList.add('hidden');
+    };
+
+    window.resetTgPhotoEditor = function() {
+      tgRotation = 0;
+      tgFlipX = false;
+      tgMaskRadius = 126;
+      tgMaskOffset = { x: 0, y: 0 };
+      tgAdjustValues = { smooth: 0, enhance: 0, exposure: 0 };
+      tgBlurMode = 'off';
+      tgBlurCenter = { x: 180, y: 260 };
+      tgLinearHalfHeight = 65;
+      syncSlidersUi();
+      syncBlurButtonsUi();
+      renderTgEditorCanvas();
+    };
+
+    window.rotateTgPhoto = function() {
+      tgRotation = (tgRotation + 90) % 360;
+      renderTgEditorCanvas();
+    };
+
+    window.flipTgPhotoHorizontal = function() {
+      tgFlipX = !tgFlipX;
+      renderTgEditorCanvas();
+    };
+
+    window.centerTgMask = function() {
+      tgMaskOffset = { x: 0, y: 0 };
+      renderTgEditorCanvas();
+    };
+
+    window.toggleTgHdMode = function() {
+      tgHdMode = !tgHdMode;
+      syncHdButtonsUi();
+      if (tgHdMode) {
+        showTgToast('HD', 'Фотография будет в высоком разрешении.');
+      } else {
+        showTgToast('SD', 'Фотография будет в обычном разрешении.');
+      }
+    };
+
+    window.openTgAdjustDrawer = function() {
+      tgAdjustSnapshot = { ...tgAdjustValues };
+      tgBlurSnapshot = tgBlurMode;
+      document.getElementById('tg-adjust-drawer').classList.remove('hidden');
+      switchAdjustSubtab('sliders');
+      renderTgEditorCanvas();
+    };
+
+    window.switchAdjustSubtab = function(tabName) {
+      const isSliders = tabName === 'sliders';
+      document.getElementById('tg-sliders-section').classList.toggle('hidden', !isSliders);
+      document.getElementById('tg-blur-section').classList.toggle('hidden', isSliders);
+      document.getElementById('tab-drawer-sliders').classList.toggle('active', isSliders);
+      document.getElementById('tab-drawer-blur').classList.toggle('active', !isSliders);
+      renderTgEditorCanvas();
+    };
+
+    window.onTgSliderChange = function() {
+      tgAdjustValues.smooth = Number(document.getElementById('slider-smooth').value || 0);
+      tgAdjustValues.enhance = Number(document.getElementById('slider-enhance').value || 0);
+      tgAdjustValues.exposure = Number(document.getElementById('slider-exposure').value || 0);
+      document.getElementById('val-smooth').textContent = String(tgAdjustValues.smooth);
+      document.getElementById('val-enhance').textContent = String(tgAdjustValues.enhance);
+      document.getElementById('val-exposure').textContent = String(tgAdjustValues.exposure);
+      renderTgEditorCanvas();
+    };
+
+    window.setTgBlurMode = function(mode) {
+      tgBlurMode = mode;
+      syncBlurButtonsUi();
+      renderTgEditorCanvas();
+    };
+
+    window.cancelTgAdjustDrawer = function() {
+      tgAdjustValues = { ...tgAdjustSnapshot };
+      tgBlurMode = tgBlurSnapshot;
+      syncSlidersUi();
+      syncBlurButtonsUi();
+      document.getElementById('tg-adjust-drawer').classList.add('hidden');
+      renderTgEditorCanvas();
+    };
+
+    window.confirmTgAdjustDrawer = function() {
+      document.getElementById('tg-adjust-drawer').classList.add('hidden');
+      renderTgEditorCanvas();
+    };
+
+    window.applyTgEditedAvatar = async function() {
+      const srcCanvas = document.getElementById('tg-editor-canvas');
+      if (!srcCanvas) return;
+
+      const savedRadius = tgMaskRadius;
+      const w = srcCanvas.width;
+      const h = srcCanvas.height;
+      const r = savedRadius;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      const cleanCanvas = document.createElement('canvas');
+      cleanCanvas.width = w;
+      cleanCanvas.height = h;
+      const cctx = cleanCanvas.getContext('2d');
+      drawTransformedPhoto(cctx, w, h, buildFilterString());
+
+      if (tgBlurMode !== 'off') {
+        const bOff = document.createElement('canvas');
+        bOff.width = w;
+        bOff.height = h;
+        const bctx = bOff.getContext('2d');
+        bctx.filter = `blur(10px) ${buildFilterString()}`;
+        bctx.drawImage(cleanCanvas, 0, 0);
+
+        if (tgBlurMode === 'radial') {
+          cctx.save();
+          cctx.beginPath();
+          cctx.arc(tgBlurCenter.x, tgBlurCenter.y, 68, 0, Math.PI * 2);
+          cctx.clip();
+          cctx.clearRect(0, 0, w, h);
+          drawTransformedPhoto(cctx, w, h, buildFilterString());
+          cctx.restore();
+          cctx.save();
+          ctx.globalCompositeOperation = 'destination-over';
+          cctx.drawImage(bOff, 0, 0);
+          cctx.restore();
+        } else if (tgBlurMode === 'linear') {
+          const topY = tgBlurCenter.y - tgLinearHalfHeight;
+          const botY = tgBlurCenter.y + tgLinearHalfHeight;
+          cctx.drawImage(bOff, 0, 0);
+          cctx.save();
+          cctx.beginPath();
+          cctx.rect(0, topY, w, botY - topY);
+          cctx.clip();
+          drawTransformedPhoto(cctx, w, h, buildFilterString());
+          cctx.restore();
+        }
+      }
+
+      const outSize = tgHdMode ? 320 : 180;
+      const quality = tgHdMode ? 0.94 : 0.8;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = outSize;
+      outCanvas.height = outSize;
+      const octx = outCanvas.getContext('2d');
+
+      octx.save();
+      octx.beginPath();
+      octx.arc(outSize / 2, outSize / 2, outSize / 2, 0, Math.PI * 2);
+      octx.clip();
+
+      const sx = cx - r;
+      const sy = cy - r;
+      const sw = r * 2;
+      const sh = r * 2;
+      octx.drawImage(cleanCanvas, sx, sy, sw, sh, 0, 0, outSize, outSize);
+      octx.restore();
+
+      const finalDataUrl = outCanvas.toDataURL('image/jpeg', quality);
+      selectedAvatarEmoji = finalDataUrl;
+      localStorage.setItem('app_avatar', finalDataUrl);
+      syncAvatarPreviews(finalDataUrl);
+      const urlInput = document.getElementById('settings-avatar-url-input');
+      if (urlInput) urlInput.value = '';
+      document.getElementById('tg-photo-editor').classList.add('hidden');
+
+      const savedTag = localStorage.getItem('app_usertag');
+      const savedName = localStorage.getItem('app_username');
+      if (savedTag && savedName) {
+        await syncUserProfileToDb(savedName, savedTag, finalDataUrl);
+      }
+    };
+
+    function getCanvasPoint(evt, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const touch = evt.touches && evt.touches[0] ? evt.touches[0] : (evt.changedTouches && evt.changedTouches[0] ? evt.changedTouches[0] : null);
+      const clientX = touch ? touch.clientX : evt.clientX;
+      const clientY = touch ? touch.clientY : evt.clientY;
+      return {
+        x: ((clientX - rect.left) * canvas.width) / rect.width,
+        y: ((clientY - rect.top) * canvas.height) / rect.height
+      };
+    }
+
+    function bindTgCanvasGestures() {
+      const canvas = document.getElementById('tg-editor-canvas');
+      if (!canvas) return;
+
+      const onStart = (e) => {
+        if (!tgEditorImg) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e, canvas);
+        const drawerOpen = !document.getElementById('tg-adjust-drawer').classList.contains('hidden');
+        const blurSectionActive = drawerOpen && !document.getElementById('tg-blur-section').classList.contains('hidden');
+
+        if (blurSectionActive && tgBlurMode === 'linear') {
+          const topY = tgBlurCenter.y - tgLinearHalfHeight;
+          const botY = tgBlurCenter.y + tgLinearHalfHeight;
+          if (Math.abs(pt.y - topY) < 22) tgDragMode = 'linear_top';
+          else if (Math.abs(pt.y - botY) < 22) tgDragMode = 'linear_bottom';
+          else tgDragMode = 'blur_center';
+        } else if (blurSectionActive && tgBlurMode === 'radial') {
+          tgDragMode = 'blur_center';
+        } else {
+          tgDragMode = 'mask';
+        }
+        tgDragStart = pt;
+      };
+
+      const onMove = (e) => {
+        if (!tgDragMode) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e, canvas);
+        const dx = pt.x - tgDragStart.x;
+        const dy = pt.y - tgDragStart.y;
+
+        if (tgDragMode === 'mask') {
+          tgMaskOffset.x += dx;
+          tgMaskOffset.y += dy;
+        } else if (tgDragMode === 'blur_center') {
+          tgBlurCenter.x = Math.max(40, Math.min(canvas.width - 40, tgBlurCenter.x + dx));
+          tgBlurCenter.y = Math.max(50, Math.min(canvas.height - 50, tgBlurCenter.y + dy));
+        } else if (tgDragMode === 'linear_top') {
+          tgLinearHalfHeight = Math.max(20, Math.min(180, tgLinearHalfHeight - dy));
+        } else if (tgDragMode === 'linear_bottom') {
+          tgLinearHalfHeight = Math.max(20, Math.min(180, tgLinearHalfHeight + dy));
+        }
+
+        tgDragStart = pt;
+        renderTgEditorCanvas();
+      };
+
+      const onEnd = () => {
+        tgDragMode = null;
+      };
+
+      canvas.addEventListener('mousedown', onStart);
+      canvas.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      canvas.addEventListener('touchstart', onStart, { passive: false });
+      canvas.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+    }
+
     let authMode = 'register';
     let selectedAvatarEmoji = '🦖';
     let currentChannelDesc = '@dinonews — Официальный канал 🚀';
@@ -1695,30 +3558,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxSize = 160;
-          let w = img.width;
-          let h = img.height;
-          if (w > h && w > maxSize) {
-            h = Math.round((h * maxSize) / w);
-            w = maxSize;
-          } else if (h >= w && h > maxSize) {
-            w = Math.round((w * maxSize) / h);
-            h = maxSize;
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          selectedAvatarEmoji = dataUrl;
-          syncAvatarPreviews(dataUrl);
-          const urlInput = document.getElementById('settings-avatar-url-input');
-          if (urlInput) urlInput.value = '';
-        };
-        img.src = ev.target.result;
+        openTgPhotoEditor(ev.target.result);
       };
       reader.readAsDataURL(file);
       e.target.value = '';
@@ -1786,7 +3626,7 @@
       document.getElementById('auth-submit-btn').textContent = isRegister ? 'Создать аккаунт' : 'Войти в аккаунт';
       document.getElementById('auth-hint-text').textContent = isRegister
         ? 'После создания аккаунта вы получите секретный код устройства — сохраните его для входа с других устройств.'
-        : 'Для входа с нового устройства или браузера укажите 6-значный код устройства из настроек профиля.';
+        : 'Для входа с нового устройства или браузера укажите 6-значный код устройства из настроек вашего профиля.';
     };
 
     function getPrivateChatId(tag1, tag2) {
@@ -1805,6 +3645,7 @@
 
     function stripHtmlToPreview(htmlStr) {
       if (!htmlStr) return '';
+      if (htmlStr.includes('class="gift-msg-card"')) return '🎁 Подарок';
       if (htmlStr.includes('class="sticker-img"')) return '👾 Стикер';
       if (htmlStr.includes('<img')) return '📎 Изображение';
       const tmp = document.createElement('div');
@@ -2090,9 +3931,12 @@
       document.getElementById('chats-screen').classList.add('hidden');
       document.getElementById('saved-screen').classList.add('hidden');
       document.getElementById('private-screen').classList.add('hidden');
+      document.getElementById('gift-picker-screen').classList.add('hidden');
       document.getElementById('group-screen').classList.add('hidden');
       document.getElementById('channel-screen').classList.add('hidden');
       document.getElementById('channel-edit-screen').classList.add('hidden');
+      document.getElementById('crystals-screen').classList.add('hidden');
+      document.getElementById('admin-screen').classList.add('hidden');
       document.getElementById('settings-screen').classList.add('hidden');
       screen.classList.remove('hidden');
     }
@@ -2481,6 +4325,8 @@
       document.getElementById('settings-bio-input').value = bio;
       document.getElementById('settings-avatar-url-input').value = isImageAvatar(selectedAvatarEmoji) ? selectedAvatarEmoji : '';
       syncAvatarPreviews(selectedAvatarEmoji);
+      syncCrystalCounters();
+      syncAdminVisibility();
       updateSoundButtonLabel();
       await renderSecuritySettings(formattedTag);
       getSavedContacts().forEach(c => subscribeToPrivatePreview(c));
@@ -2490,6 +4336,10 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      populateStickerPopups();
+      bindTgCanvasGestures();
+      syncCrystalCounters();
+      syncAdminVisibility();
       updateSoundButtonLabel();
       const savedUser = localStorage.getItem('app_username');
       const savedTag = localStorage.getItem('app_usertag');
@@ -2499,6 +4349,11 @@
         localStorage.setItem('app_usertag', cleanTag);
         await enterMainApp(savedUser, cleanTag, savedAvatar);
       }
+    });
+
+    document.getElementById('back-from-crystals').addEventListener('click', () => {
+      syncCrystalCounters();
+      showScreen(document.getElementById('settings-screen'));
     });
 
     document.getElementById('toggle-sound-btn').addEventListener('click', () => {
@@ -2806,6 +4661,8 @@
         }
 
         localStorage.setItem('app_username', newName);
+        syncCrystalCounters();
+        syncAdminVisibility();
         await refreshUsersCacheAndIncomingChats();
         renderAllListsFromCache();
         alert("Профиль, аватар и статус обновлены!");
@@ -2858,6 +4715,8 @@
           document.getElementById('settings-bio-input').value = myBio;
           document.getElementById('settings-avatar-url-input').value = isImageAvatar(myAv) ? myAv : '';
           syncAvatarPreviews(myAv);
+          syncCrystalCounters();
+          syncAdminVisibility();
           updateSoundButtonLabel();
           if (myTag) await renderSecuritySettings(myTag);
         }
