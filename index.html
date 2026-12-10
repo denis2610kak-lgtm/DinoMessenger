@@ -1621,23 +1621,10 @@
     }
 
     .message img:not(.sticker-img) {
-      display: block;
-      width: auto;
-      height: auto;
       max-width: 100%;
-      max-height: 420px;
-      object-fit: contain;
       border-radius: 10px;
       margin-top: 4px;
-    }
-
-    .message-image-unavailable {
-      padding: 10px 12px;
-      margin-top: 4px;
-      border-radius: 8px;
-      background: rgba(120, 120, 120, 0.14);
-      color: var(--text-sub);
-      font-size: 12px;
+      display: block;
     }
 
     .sticker-img {
@@ -2336,6 +2323,62 @@
       outline: none;
       resize: none;
     }
+
+    /* Telegram-like large animated emoji messages */
+    .message.message-emoji-only {
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 2px 6px 4px !important;
+      max-width: min(82%, 220px);
+      overflow: visible;
+    }
+    .message-emoji-only .message-emoji-content {
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px 0;
+      overflow: visible;
+    }
+    .tg-big-emoji {
+      display: inline-block;
+      font-size: clamp(88px, 25vw, 124px);
+      line-height: 1.08;
+      transform-origin: 50% 70%;
+      filter: drop-shadow(0 9px 13px rgba(0, 0, 0, 0.18));
+      animation: tgBigEmojiPop 620ms cubic-bezier(.18,.89,.32,1.35) both,
+                 tgBigEmojiFloat 2.4s ease-in-out 620ms infinite;
+      will-change: transform, filter;
+      user-select: none;
+    }
+    @keyframes tgBigEmojiPop {
+      0% { opacity: 0; transform: scale(.35) rotate(-13deg); filter: blur(5px); }
+      68% { opacity: 1; transform: scale(1.13) rotate(5deg); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    @keyframes tgBigEmojiFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.035); }
+    }
+    .message-emoji-only .msg-footer-meta {
+      margin-top: 0;
+      display: inline-flex;
+      float: right;
+      padding: 4px 10px;
+      border-radius: 18px;
+      background: rgba(130, 160, 130, .22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .message-emoji-only .reactions-row {
+      clear: both;
+      justify-content: flex-end;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tg-big-emoji { animation: none !important; }
+    }
+
   </style>
 
   <script type="module">
@@ -3031,17 +3074,6 @@
         </div>
 
         <div class="settings-section">
-          <h3>Уведомления на телефоне и ПК</h3>
-          <div class="settings-row">
-            <span>Системные уведомления о новых сообщениях</span>
-            <button type="button" class="btn-mini" id="toggle-browser-notifications-btn">🔔 Включить</button>
-          </div>
-          <div style="font-size: 12px; color: var(--text-sub); line-height: 1.45; margin-top: 6px;">
-            Работает, пока Dino Messenger открыт или вкладка работает в фоне. Разрешите уведомления в браузере.
-          </div>
-        </div>
-
-        <div class="settings-section">
           <h3>Звук уведомлений</h3>
           <div class="settings-row">
             <span>Звук при новом сообщении</span>
@@ -3258,76 +3290,6 @@
       return { raw, norm, display: '@' + norm };
     }
 
-    // Local browser session backup. Keeps only profile identity/display data;
-    // passwords and device access codes are never copied into this record.
-    const DINO_LOCAL_SESSION_KEY = 'dino_local_session_v1';
-
-    function saveLocalBrowserSession(name, tag, avatar) {
-      const cleanTag = formatDisplayTag(tag);
-      if (!name || !cleanTag || normalizeTag(cleanTag) === 'user') return false;
-
-      const snapshot = {
-        name: String(name),
-        tag: cleanTag,
-        avatar: String(avatar || '🦖'),
-        bio: localStorage.getItem('app_bio') || 'В сети',
-        savedAt: Date.now()
-      };
-
-      try {
-        // Keep the original keys for compatibility with existing app features.
-        localStorage.setItem('app_username', snapshot.name);
-        localStorage.setItem('app_usertag', snapshot.tag);
-        localStorage.setItem('app_avatar', snapshot.avatar);
-        localStorage.setItem(DINO_LOCAL_SESSION_KEY, JSON.stringify(snapshot));
-        return true;
-      } catch (error) {
-        console.warn('Не удалось сохранить локальную сессию:', error);
-        return false;
-      }
-    }
-
-    function readLocalBrowserSession() {
-      // Prefer the original keys so existing installations keep their current data.
-      const oldName = localStorage.getItem('app_username');
-      const oldTag = localStorage.getItem('app_usertag');
-      const oldAvatar = localStorage.getItem('app_avatar') || '🦖';
-
-      if (oldName && oldTag && normalizeTag(oldTag) !== 'user') {
-        return {
-          name: oldName,
-          tag: formatDisplayTag(oldTag),
-          avatar: oldAvatar
-        };
-      }
-
-      // Recover identity if one of the legacy keys was accidentally lost.
-      try {
-        const raw = localStorage.getItem(DINO_LOCAL_SESSION_KEY);
-        if (!raw) return null;
-        const saved = JSON.parse(raw);
-        if (!saved || !saved.name || !saved.tag || normalizeTag(saved.tag) === 'user') return null;
-
-        const session = {
-          name: String(saved.name),
-          tag: formatDisplayTag(saved.tag),
-          avatar: String(saved.avatar || '🦖')
-        };
-
-        // Restore the legacy keys expected by the rest of Dino Messenger.
-        localStorage.setItem('app_username', session.name);
-        localStorage.setItem('app_usertag', session.tag);
-        localStorage.setItem('app_avatar', session.avatar);
-        if (saved.bio && !localStorage.getItem('app_bio')) {
-          localStorage.setItem('app_bio', String(saved.bio));
-        }
-        return session;
-      } catch (error) {
-        console.warn('Не удалось восстановить локальную сессию:', error);
-        return null;
-      }
-    }
-
     function normalizeMessagePayload(baseObj) {
       const cleanReply = baseObj.replyTo
         ? {
@@ -3354,6 +3316,31 @@
         forwardedFrom: cleanForward,
         reactedBy: cleanReacted
       };
+    }
+
+
+    // Detect exactly one emoji grapheme (including flags and joined emoji).
+    function getSingleEmojiMessage(text) {
+      const value = String(text ?? '').trim();
+      if (!value || value.length > 32 || /[<>]/.test(value)) return null;
+      try {
+        const parts = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value)];
+        if (parts.length !== 1) return null;
+      } catch (e) {}
+      const pattern = /^(?:\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)*(?:\uFE0F|\uFE0E)?|(?:\p{Regional_Indicator}{2})|(?:[#*0-9]\uFE0F?\u20E3))$/u;
+      return pattern.test(value) ? value : null;
+    }
+
+    function renderMessageTextHtml(text) {
+      const emoji = getSingleEmojiMessage(text);
+      if (emoji) {
+        return `<div class="message-emoji-content"><span class="tg-big-emoji" role="img" aria-label="${escapeHtml(emoji)}">${escapeHtml(emoji)}</span></div>`;
+      }
+      return `<div>${text || ''}</div>`;
+    }
+
+    function getMessageBubbleClass(text) {
+      return getSingleEmojiMessage(text) ? 'message message-emoji-only' : 'message';
     }
 
     function syncMessageDomElement(listEl, msgId, buildFreshFn, patchExistingFn) {
@@ -4831,7 +4818,6 @@
     let activeMsgSenderLabel = '';
     let activeMsgType = '';
     let activeMsgCanEditDelete = false;
-    let activeMsgIsGift = false;
     let activeChannelPinnedId = null;
     let activeGroupPinnedId = null;
     let currentChatPeer = null;
@@ -4896,101 +4882,6 @@
       const setPrev = document.getElementById('settings-avatar-preview');
       if (regPrev) regPrev.innerHTML = html;
       if (setPrev) setPrev.innerHTML = html;
-    }
-
-    const DINO_BROWSER_NOTIFICATIONS_KEY = 'dino_browser_notifications_enabled';
-    let browserNotificationsAvailable = ('Notification' in window);
-
-    function areBrowserNotificationsEnabled() {
-      return browserNotificationsAvailable &&
-        Notification.permission === 'granted' &&
-        localStorage.getItem(DINO_BROWSER_NOTIFICATIONS_KEY) === '1';
-    }
-
-    function updateBrowserNotificationsButton() {
-      const btn = document.getElementById('toggle-browser-notifications-btn');
-      if (!btn) return;
-      if (!browserNotificationsAvailable) {
-        btn.textContent = 'Недоступно';
-        btn.disabled = true;
-        return;
-      }
-      if (Notification.permission === 'denied') {
-        btn.textContent = 'Заблокировано';
-      } else {
-        btn.textContent = areBrowserNotificationsEnabled() ? '🔔 Включены' : '🔕 Выключены';
-      }
-    }
-
-    async function enableBrowserNotifications() {
-      if (!browserNotificationsAvailable) {
-        alert('Этот браузер не поддерживает системные уведомления.');
-        return;
-      }
-
-      try {
-        let permission = Notification.permission;
-        if (permission === 'default') {
-          permission = await Notification.requestPermission();
-        }
-
-        if (permission === 'granted') {
-          localStorage.setItem(DINO_BROWSER_NOTIFICATIONS_KEY, '1');
-          updateBrowserNotificationsButton();
-          try {
-            new Notification('Dino Messenger', {
-              body: 'Уведомления включены! 🦖',
-              tag: 'dino-notifications-enabled'
-            });
-          } catch (e) {}
-        } else {
-          localStorage.setItem(DINO_BROWSER_NOTIFICATIONS_KEY, '0');
-          updateBrowserNotificationsButton();
-          alert('Разрешите уведомления для Dino Messenger в настройках браузера.');
-        }
-      } catch (error) {
-        console.warn('Не удалось включить уведомления:', error);
-        alert('Не удалось включить уведомления. Проверьте разрешения браузера и HTTPS.');
-      }
-    }
-
-    function showDinoBrowserNotification(title, body, notificationTag) {
-      if (!areBrowserNotificationsEnabled()) return;
-      // Do not interrupt the user when the relevant conversation is already open.
-      if (document.visibilityState === 'visible') return;
-
-      const safeBody = String(body || 'Новое сообщение').replace(/\\s+/g, ' ').slice(0, 180);
-      try {
-        const notification = new Notification(String(title || 'Dino Messenger'), {
-          body: safeBody,
-          tag: String(notificationTag || 'dino-message'),
-          icon: './favicon.ico',
-          renotify: false
-        });
-        notification.onclick = () => {
-          try {
-            window.focus();
-            notification.close();
-          } catch (e) {}
-        };
-      } catch (error) {
-        console.warn('Не удалось показать системное уведомление:', error);
-      }
-    }
-
-    function bindBrowserNotificationSettings() {
-      const btn = document.getElementById('toggle-browser-notifications-btn');
-      if (!btn || btn.dataset.bound === '1') return;
-      btn.dataset.bound = '1';
-      btn.addEventListener('click', async () => {
-        if (areBrowserNotificationsEnabled()) {
-          localStorage.setItem(DINO_BROWSER_NOTIFICATIONS_KEY, '0');
-          updateBrowserNotificationsButton();
-        } else {
-          await enableBrowserNotifications();
-        }
-      });
-      updateBrowserNotificationsButton();
     }
 
     function isSoundEnabled() {
@@ -5479,20 +5370,7 @@
         window.fbMethods.orderBy("time", "asc")
       );
 
-      let firstPrivatePreviewSnapshot = true;
       privateMessageUnsubs[chatId] = window.fbMethods.onSnapshot(q, (snap) => {
-        if (!firstPrivatePreviewSnapshot) {
-          snap.docChanges().forEach((change) => {
-            if (change.type !== 'added') return;
-            const incoming = change.doc.data() || {};
-            if (normalizeTag(incoming.sender) === me.norm) return;
-            const sender = incoming.senderName || usersProfileCache[peerNorm]?.name || formatDisplayTag(peerNorm);
-            const preview = stripHtmlToPreview(incoming.text || '') || 'Отправил(а) вложение';
-            showDinoBrowserNotification(sender, preview, `dino-private-${chatId}-${change.doc.id}`);
-          });
-        }
-        firstPrivatePreviewSnapshot = false;
-
         let lastText = '';
         let lastTime = 0;
         let unreadCount = 0;
@@ -5536,21 +5414,7 @@
         window.fbMethods.orderBy("time", "asc")
       );
 
-      let firstGroupPreviewSnapshot = true;
       groupMessageUnsubs[groupId] = window.fbMethods.onSnapshot(q, (snap) => {
-        if (!firstGroupPreviewSnapshot) {
-          snap.docChanges().forEach((change) => {
-            if (change.type !== 'added') return;
-            const incoming = change.doc.data() || {};
-            if (normalizeTag(incoming.sender) === me.norm) return;
-            const groupName = groupsCache[groupId]?.name || 'Группа';
-            const sender = incoming.senderName || formatDisplayTag(incoming.sender || '') || 'Участник';
-            const preview = stripHtmlToPreview(incoming.text || '') || 'Отправил(а) вложение';
-            showDinoBrowserNotification(`${sender} • ${groupName}`, preview, `dino-group-${groupId}-${change.doc.id}`);
-          });
-        }
-        firstGroupPreviewSnapshot = false;
-
         let lastText = '';
         let lastTime = 0;
         let unreadCount = 0;
@@ -5872,7 +5736,9 @@
       const norm = normalizeTag(formattedTag);
       const bio = localStorage.getItem('app_bio') || 'В сети';
       selectedAvatarEmoji = avatar || '🦖';
-      saveLocalBrowserSession(name, formattedTag, selectedAvatarEmoji);
+      localStorage.setItem('app_username', name);
+      localStorage.setItem('app_usertag', formattedTag);
+      localStorage.setItem('app_avatar', selectedAvatarEmoji);
       localStorage.setItem('app_bio', bio);
       if (deviceCode) {
         localStorage.setItem(`dino_dev_code_${norm}`, deviceCode);
@@ -5907,37 +5773,21 @@
       syncCrystalCounters();
       syncAdminVisibility();
       updateSoundButtonLabel();
-      bindBrowserNotificationSettings();
-
-      const savedSession = readLocalBrowserSession();
-      if (savedSession) {
-        try {
-          // Restore the same browser session using the existing localStorage identity.
-          // Firebase remains responsible for shared accounts/messages; localStorage is
-          // not cleared if the network is temporarily unavailable.
-          await enterMainApp(savedSession.name, savedSession.tag, savedSession.avatar);
-          return;
-        } catch (error) {
-          console.error('Ошибка восстановления Dino Messenger:', error);
-          showScreen(document.getElementById('auth-screen'));
-          window.switchAuthMode('login');
-          const tagInput = document.getElementById('user-tag');
-          if (tagInput) tagInput.value = savedSession.tag;
-          alert('Не удалось подключиться к данным Dino Messenger. Ваши данные localStorage сохранены. Проверьте интернет и обновите страницу.');
-          return;
+      const savedUser = localStorage.getItem('app_username');
+      const savedTag = localStorage.getItem('app_usertag');
+      const savedAvatar = localStorage.getItem('app_avatar') || '🦖';
+      if (savedUser && savedTag) {
+        const cleanTag = formatDisplayTag(savedTag);
+        if (cleanTag && normalizeTag(cleanTag) !== 'user') {
+          localStorage.setItem('app_usertag', cleanTag);
+          await enterMainApp(savedUser, cleanTag, savedAvatar);
         }
       }
-
-      window.switchAuthMode('login');
     });
 
     document.getElementById('back-from-crystals').addEventListener('click', () => {
       syncCrystalCounters();
       showScreen(document.getElementById('settings-screen'));
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') updateBrowserNotificationsButton();
     });
 
     document.getElementById('toggle-sound-btn').addEventListener('click', () => {
@@ -6296,7 +6146,6 @@
         localStorage.removeItem('app_usertag');
         localStorage.removeItem('app_avatar');
         localStorage.removeItem('app_bio');
-        localStorage.removeItem(DINO_LOCAL_SESSION_KEY);
         localStorage.removeItem('dino_channel_owner');
         currentChatPeer = null;
         currentGroup = null;
@@ -6465,10 +6314,10 @@
       const quoteForward = buildReplyAndForwardHtml(msg);
       const footerMeta = isOutgoing ? renderOutgoingMetaHtml('group', msg.time, readByMap) : `<div class="msg-footer-meta"><span>${formatTimeShort(msg.time)}</span></div>`;
       const bubbleHtml = `
-        <div class="message" data-menu-text="${escapeHtml(msg.text || '')}" data-menu-sender="${escapeHtml(msg.senderName || 'Участник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('group', '${escapeHtml(msgId)}', this)">
+        <div class="${getMessageBubbleClass(msg.text)}" onclick="openMsgMenu('group', '${msgId}', \`${escapeJs(msg.text || '')}\`, \`${escapeJs(msg.senderName || 'Участник')}\`, ${isOutgoing})">
           ${senderTag}
           ${quoteForward}
-          <div>${renderMessageBodyHtml(msg.text)}</div>
+          ${renderMessageTextHtml(msg.text)}
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('group', msgId, msg)}</div>
         </div>
@@ -6629,50 +6478,14 @@
       container.innerHTML = renderPrivateMsgInnerHtml(msgId, msg, isOutgoing, readByMap);
     }
 
-    // Capture image load failures after message HTML has been inserted into the page.
-    document.addEventListener('error', function(event) {
-      const img = event.target;
-      if (!img || img.tagName !== 'IMG' || !img.closest('.message')) return;
-      const note = document.createElement('div');
-      note.className = 'message-image-unavailable';
-      note.textContent = 'Фото недоступно';
-      img.replaceWith(note);
-    }, true);
-
-    function renderMessageBodyHtml(rawContent) {
-      const raw = String(rawContent || '');
-      if (!raw) return '';
-      const wrapper = document.createElement('div');
-      wrapper.innerHTML = raw;
-
-      wrapper.querySelectorAll('img').forEach((img) => {
-        const src = img.getAttribute('src') || img.getAttribute('data-src') ||
-          img.getAttribute('data-original') || img.getAttribute('data-lazy-src') || '';
-        if (src && !img.getAttribute('src')) img.setAttribute('src', src);
-        if (!src) {
-          img.remove();
-          return;
-        }
-        img.setAttribute('loading', 'eager');
-        img.setAttribute('decoding', 'async');
-        img.setAttribute('referrerpolicy', 'no-referrer');
-        img.style.maxWidth = '100%';
-        img.style.height = 'auto';
-        img.style.maxHeight = '420px';
-        img.style.objectFit = 'contain';
-      });
-
-      return wrapper.innerHTML;
-    }
-
     function renderPrivateMsgInnerHtml(msgId, msg, isOutgoing, readByMap) {
       const avatarHtml = `<div class="msg-avatar">${renderAvatarContent(msg.senderAvatar, '🦖')}</div>`;
       const quoteForward = buildReplyAndForwardHtml(msg);
       const footerMeta = isOutgoing ? renderOutgoingMetaHtml('private', msg.time, readByMap) : `<div class="msg-footer-meta"><span>${formatTimeShort(msg.time)}</span></div>`;
       const bubbleHtml = `
-        <div class="message" data-menu-text="${escapeHtml(msg.text || '')}" data-menu-sender="${escapeHtml(msg.senderName || 'Собеседник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('private', '${escapeHtml(msgId)}', this)">
+        <div class="${getMessageBubbleClass(msg.text)}" onclick="openMsgMenu('private', '${msgId}', \`${escapeJs(msg.text || '')}\`, \`${escapeJs(msg.senderName || 'Собеседник')}\`, ${isOutgoing})">
           ${quoteForward}
-          <div>${renderMessageBodyHtml(msg.text)}</div>
+          ${renderMessageTextHtml(msg.text)}
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('private', msgId, msg)}</div>
         </div>
@@ -6804,9 +6617,9 @@
       const quoteForward = buildReplyAndForwardHtml(msg);
       const footerMeta = renderOutgoingMetaHtml('saved', msg.time);
       return `
-        <div class="message" data-menu-text="${escapeHtml(msg.text || '')}" data-menu-sender="Избранное" data-menu-can-edit="true" onclick="openMsgMenu('saved', '${escapeHtml(msgId)}', this)">
+        <div class="${getMessageBubbleClass(msg.text)}" onclick="openMsgMenu('saved', '${msgId}', \`${escapeJs(msg.text || '')}\`, 'Избранное', true)">
           ${quoteForward}
-          <div>${renderMessageBodyHtml(msg.text)}</div>
+          ${renderMessageTextHtml(msg.text)}
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('saved', msgId, msg)}</div>
         </div>
@@ -7012,10 +6825,10 @@
       const footerMeta = `<div class="msg-footer-meta"><span>${formatTimeShort(msg.time)}</span></div>`;
       return `
         <div class="msg-avatar">🦖</div>
-        <div class="message" data-menu-text="${escapeHtml(msg.text || '')}" data-menu-sender="Dino News" data-menu-can-edit="${canManagePost ? 'true' : 'false'}" onclick="openMsgMenu('channel', '${escapeHtml(msgId)}', this)">
+        <div class="${getMessageBubbleClass(msg.text)}" onclick="openMsgMenu('channel', '${msgId}', \`${escapeJs(msg.text || '')}\`, 'Dino News', ${canManagePost})">
           <span class="message-sender-tag">Dino News</span>
           ${quoteForward}
-          <div>${renderMessageBodyHtml(msg.text)}</div>
+          ${renderMessageTextHtml(msg.text)}
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('channel', msgId, msg)}</div>
         </div>
@@ -7141,38 +6954,14 @@
       }
     };
 
-    function isGiftMessageContent(value) {
-      const raw = String(value || '');
-      if (raw.includes('gift-msg-card') || raw.includes('data-gift-payload')) return true;
-      const probe = document.createElement('div');
-      probe.innerHTML = raw;
-      return !!probe.querySelector('.gift-msg-card, [data-gift-payload]');
-    }
-
-    window.openMsgMenu = function(type, msgId, textOrElement, senderLabel, canEditDelete) {
+    window.openMsgMenu = function(type, msgId, text, senderLabel, canEditDelete) {
       activeMsgType = type;
       activeMsgId = msgId;
-      // Read message details from HTML-escaped data attributes. This avoids
-      // breaking the onclick attribute when a message contains quotes/backticks.
-      if (textOrElement && typeof textOrElement === 'object' && textOrElement.dataset) {
-        activeMsgText = textOrElement.dataset.menuText || '';
-        activeMsgSenderLabel = textOrElement.dataset.menuSender || 'Сообщение';
-        activeMsgCanEditDelete = textOrElement.dataset.menuCanEdit === 'true';
-      } else {
-        activeMsgText = textOrElement;
-        activeMsgSenderLabel = senderLabel || 'Сообщение';
-        activeMsgCanEditDelete = !!canEditDelete;
-      }
-
-      activeMsgIsGift = isGiftMessageContent(activeMsgText);
-      if (activeMsgIsGift) {
-        document.getElementById('msg-menu-modal').classList.add('hidden');
-        return;
-      }
+      activeMsgText = text;
+      activeMsgSenderLabel = senderLabel || 'Сообщение';
+      activeMsgCanEditDelete = !!canEditDelete;
 
       const canPin = (type === 'channel' && canWriteToChannel()) || (type === 'group' && !!currentGroup);
-      document.getElementById('reply-post-btn').classList.remove('hidden');
-      document.getElementById('forward-post-btn').classList.remove('hidden');
       document.getElementById('pin-post-btn').classList.toggle('hidden', !canPin);
       document.getElementById('edit-post-btn').classList.toggle('hidden', !activeMsgCanEditDelete);
       document.getElementById('delete-post-btn').classList.toggle('hidden', !activeMsgCanEditDelete);
@@ -7185,7 +6974,7 @@
 
     document.getElementById('reply-post-btn').addEventListener('click', () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      if (!activeMsgType || activeMsgIsGift || isGiftMessageContent(activeMsgText)) return;
+      if (!activeMsgType) return;
       setReplyDraft(activeMsgType, activeMsgSenderLabel, activeMsgText);
       const inputEl = document.getElementById(`${activeMsgType}-message-input`);
       if (inputEl) inputEl.focus();
@@ -7193,7 +6982,7 @@
 
     document.getElementById('pin-post-btn').addEventListener('click', async () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      if (activeMsgIsGift || isGiftMessageContent(activeMsgText) || !activeMsgId) return;
+      if (!activeMsgId) return;
       const pinData = {
         id: activeMsgId,
         snippet: stripHtmlToPreview(activeMsgText) || 'Закреплённое сообщение'
@@ -7219,7 +7008,6 @@
 
     document.getElementById('forward-post-btn').addEventListener('click', () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      if (activeMsgIsGift || isGiftMessageContent(activeMsgText)) return;
       const targetsEl = document.getElementById('forward-targets-list');
       targetsEl.innerHTML = '';
 
@@ -7298,7 +7086,6 @@
 
     document.getElementById('edit-post-btn').addEventListener('click', () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      if (activeMsgIsGift || isGiftMessageContent(activeMsgText) || !activeMsgCanEditDelete) return;
       const tmp = document.createElement('div');
       tmp.innerHTML = activeMsgText;
       document.getElementById('edit-post-textarea').value = tmp.textContent || tmp.innerText || activeMsgText;
@@ -7310,7 +7097,6 @@
     });
 
     document.getElementById('confirm-edit-post-btn').addEventListener('click', async () => {
-      if (activeMsgIsGift || isGiftMessageContent(activeMsgText) || !activeMsgCanEditDelete) return;
       const updated = document.getElementById('edit-post-textarea').value.trim();
       const me = getStrictMyTag();
       if (!updated || !activeMsgId || !me) return;
@@ -7333,7 +7119,6 @@
 
     document.getElementById('delete-post-btn').addEventListener('click', async () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      if (activeMsgIsGift || isGiftMessageContent(activeMsgText) || !activeMsgCanEditDelete) return;
       const me = getStrictMyTag();
       if (!activeMsgId || !me) return;
 
