@@ -3031,6 +3031,17 @@
         </div>
 
         <div class="settings-section">
+          <h3>Уведомления на телефоне и ПК</h3>
+          <div class="settings-row">
+            <span>Системные уведомления о новых сообщениях</span>
+            <button type="button" class="btn-mini" id="toggle-browser-notifications-btn">🔔 Включить</button>
+          </div>
+          <div style="font-size: 12px; color: var(--text-sub); line-height: 1.45; margin-top: 6px;">
+            Работает, пока Dino Messenger открыт или вкладка работает в фоне. Разрешите уведомления в браузере.
+          </div>
+        </div>
+
+        <div class="settings-section">
           <h3>Звук уведомлений</h3>
           <div class="settings-row">
             <span>Звук при новом сообщении</span>
@@ -4887,6 +4898,101 @@
       if (setPrev) setPrev.innerHTML = html;
     }
 
+    const DINO_BROWSER_NOTIFICATIONS_KEY = 'dino_browser_notifications_enabled';
+    let browserNotificationsAvailable = ('Notification' in window);
+
+    function areBrowserNotificationsEnabled() {
+      return browserNotificationsAvailable &&
+        Notification.permission === 'granted' &&
+        localStorage.getItem(DINO_BROWSER_NOTIFICATIONS_KEY) === '1';
+    }
+
+    function updateBrowserNotificationsButton() {
+      const btn = document.getElementById('toggle-browser-notifications-btn');
+      if (!btn) return;
+      if (!browserNotificationsAvailable) {
+        btn.textContent = 'Недоступно';
+        btn.disabled = true;
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        btn.textContent = 'Заблокировано';
+      } else {
+        btn.textContent = areBrowserNotificationsEnabled() ? '🔔 Включены' : '🔕 Выключены';
+      }
+    }
+
+    async function enableBrowserNotifications() {
+      if (!browserNotificationsAvailable) {
+        alert('Этот браузер не поддерживает системные уведомления.');
+        return;
+      }
+
+      try {
+        let permission = Notification.permission;
+        if (permission === 'default') {
+          permission = await Notification.requestPermission();
+        }
+
+        if (permission === 'granted') {
+          localStorage.setItem(DINO_BROWSER_NOTIFICATIONS_KEY, '1');
+          updateBrowserNotificationsButton();
+          try {
+            new Notification('Dino Messenger', {
+              body: 'Уведомления включены! 🦖',
+              tag: 'dino-notifications-enabled'
+            });
+          } catch (e) {}
+        } else {
+          localStorage.setItem(DINO_BROWSER_NOTIFICATIONS_KEY, '0');
+          updateBrowserNotificationsButton();
+          alert('Разрешите уведомления для Dino Messenger в настройках браузера.');
+        }
+      } catch (error) {
+        console.warn('Не удалось включить уведомления:', error);
+        alert('Не удалось включить уведомления. Проверьте разрешения браузера и HTTPS.');
+      }
+    }
+
+    function showDinoBrowserNotification(title, body, notificationTag) {
+      if (!areBrowserNotificationsEnabled()) return;
+      // Do not interrupt the user when the relevant conversation is already open.
+      if (document.visibilityState === 'visible') return;
+
+      const safeBody = String(body || 'Новое сообщение').replace(/\\s+/g, ' ').slice(0, 180);
+      try {
+        const notification = new Notification(String(title || 'Dino Messenger'), {
+          body: safeBody,
+          tag: String(notificationTag || 'dino-message'),
+          icon: './favicon.ico',
+          renotify: false
+        });
+        notification.onclick = () => {
+          try {
+            window.focus();
+            notification.close();
+          } catch (e) {}
+        };
+      } catch (error) {
+        console.warn('Не удалось показать системное уведомление:', error);
+      }
+    }
+
+    function bindBrowserNotificationSettings() {
+      const btn = document.getElementById('toggle-browser-notifications-btn');
+      if (!btn || btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        if (areBrowserNotificationsEnabled()) {
+          localStorage.setItem(DINO_BROWSER_NOTIFICATIONS_KEY, '0');
+          updateBrowserNotificationsButton();
+        } else {
+          await enableBrowserNotifications();
+        }
+      });
+      updateBrowserNotificationsButton();
+    }
+
     function isSoundEnabled() {
       return localStorage.getItem('dino_sound_enabled') !== '0';
     }
@@ -5373,7 +5479,20 @@
         window.fbMethods.orderBy("time", "asc")
       );
 
+      let firstPrivatePreviewSnapshot = true;
       privateMessageUnsubs[chatId] = window.fbMethods.onSnapshot(q, (snap) => {
+        if (!firstPrivatePreviewSnapshot) {
+          snap.docChanges().forEach((change) => {
+            if (change.type !== 'added') return;
+            const incoming = change.doc.data() || {};
+            if (normalizeTag(incoming.sender) === me.norm) return;
+            const sender = incoming.senderName || usersProfileCache[peerNorm]?.name || formatDisplayTag(peerNorm);
+            const preview = stripHtmlToPreview(incoming.text || '') || 'Отправил(а) вложение';
+            showDinoBrowserNotification(sender, preview, `dino-private-${chatId}-${change.doc.id}`);
+          });
+        }
+        firstPrivatePreviewSnapshot = false;
+
         let lastText = '';
         let lastTime = 0;
         let unreadCount = 0;
@@ -5417,7 +5536,21 @@
         window.fbMethods.orderBy("time", "asc")
       );
 
+      let firstGroupPreviewSnapshot = true;
       groupMessageUnsubs[groupId] = window.fbMethods.onSnapshot(q, (snap) => {
+        if (!firstGroupPreviewSnapshot) {
+          snap.docChanges().forEach((change) => {
+            if (change.type !== 'added') return;
+            const incoming = change.doc.data() || {};
+            if (normalizeTag(incoming.sender) === me.norm) return;
+            const groupName = groupsCache[groupId]?.name || 'Группа';
+            const sender = incoming.senderName || formatDisplayTag(incoming.sender || '') || 'Участник';
+            const preview = stripHtmlToPreview(incoming.text || '') || 'Отправил(а) вложение';
+            showDinoBrowserNotification(`${sender} • ${groupName}`, preview, `dino-group-${groupId}-${change.doc.id}`);
+          });
+        }
+        firstGroupPreviewSnapshot = false;
+
         let lastText = '';
         let lastTime = 0;
         let unreadCount = 0;
@@ -5774,6 +5907,7 @@
       syncCrystalCounters();
       syncAdminVisibility();
       updateSoundButtonLabel();
+      bindBrowserNotificationSettings();
 
       const savedSession = readLocalBrowserSession();
       if (savedSession) {
@@ -5800,6 +5934,10 @@
     document.getElementById('back-from-crystals').addEventListener('click', () => {
       syncCrystalCounters();
       showScreen(document.getElementById('settings-screen'));
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') updateBrowserNotificationsButton();
     });
 
     document.getElementById('toggle-sound-btn').addEventListener('click', () => {
