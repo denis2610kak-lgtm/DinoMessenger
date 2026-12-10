@@ -1621,10 +1621,23 @@
     }
 
     .message img:not(.sticker-img) {
+      display: block;
+      width: auto;
+      height: auto;
       max-width: 100%;
+      max-height: 420px;
+      object-fit: contain;
       border-radius: 10px;
       margin-top: 4px;
-      display: block;
+    }
+
+    .message-image-unavailable {
+      padding: 10px 12px;
+      margin-top: 4px;
+      border-radius: 8px;
+      background: rgba(120, 120, 120, 0.14);
+      color: var(--text-sub);
+      font-size: 12px;
     }
 
     .sticker-img {
@@ -4807,6 +4820,7 @@
     let activeMsgSenderLabel = '';
     let activeMsgType = '';
     let activeMsgCanEditDelete = false;
+    let activeMsgIsGift = false;
     let activeChannelPinnedId = null;
     let activeGroupPinnedId = null;
     let currentChatPeer = null;
@@ -6316,7 +6330,7 @@
         <div class="message" data-menu-text="${escapeHtml(msg.text || '')}" data-menu-sender="${escapeHtml(msg.senderName || 'Участник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('group', '${escapeHtml(msgId)}', this)">
           ${senderTag}
           ${quoteForward}
-          <div>${msg.text || ''}</div>
+          <div>${renderMessageBodyHtml(msg.text)}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('group', msgId, msg)}</div>
         </div>
@@ -6477,6 +6491,42 @@
       container.innerHTML = renderPrivateMsgInnerHtml(msgId, msg, isOutgoing, readByMap);
     }
 
+    // Capture image load failures after message HTML has been inserted into the page.
+    document.addEventListener('error', function(event) {
+      const img = event.target;
+      if (!img || img.tagName !== 'IMG' || !img.closest('.message')) return;
+      const note = document.createElement('div');
+      note.className = 'message-image-unavailable';
+      note.textContent = 'Фото недоступно';
+      img.replaceWith(note);
+    }, true);
+
+    function renderMessageBodyHtml(rawContent) {
+      const raw = String(rawContent || '');
+      if (!raw) return '';
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = raw;
+
+      wrapper.querySelectorAll('img').forEach((img) => {
+        const src = img.getAttribute('src') || img.getAttribute('data-src') ||
+          img.getAttribute('data-original') || img.getAttribute('data-lazy-src') || '';
+        if (src && !img.getAttribute('src')) img.setAttribute('src', src);
+        if (!src) {
+          img.remove();
+          return;
+        }
+        img.setAttribute('loading', 'eager');
+        img.setAttribute('decoding', 'async');
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+        img.style.maxHeight = '420px';
+        img.style.objectFit = 'contain';
+      });
+
+      return wrapper.innerHTML;
+    }
+
     function renderPrivateMsgInnerHtml(msgId, msg, isOutgoing, readByMap) {
       const avatarHtml = `<div class="msg-avatar">${renderAvatarContent(msg.senderAvatar, '🦖')}</div>`;
       const quoteForward = buildReplyAndForwardHtml(msg);
@@ -6484,7 +6534,7 @@
       const bubbleHtml = `
         <div class="message" data-menu-text="${escapeHtml(msg.text || '')}" data-menu-sender="${escapeHtml(msg.senderName || 'Собеседник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('private', '${escapeHtml(msgId)}', this)">
           ${quoteForward}
-          <div>${msg.text || ''}</div>
+          <div>${renderMessageBodyHtml(msg.text)}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('private', msgId, msg)}</div>
         </div>
@@ -6618,7 +6668,7 @@
       return `
         <div class="message" data-menu-text="${escapeHtml(msg.text || '')}" data-menu-sender="Избранное" data-menu-can-edit="true" onclick="openMsgMenu('saved', '${escapeHtml(msgId)}', this)">
           ${quoteForward}
-          <div>${msg.text || ''}</div>
+          <div>${renderMessageBodyHtml(msg.text)}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('saved', msgId, msg)}</div>
         </div>
@@ -6827,7 +6877,7 @@
         <div class="message" data-menu-text="${escapeHtml(msg.text || '')}" data-menu-sender="Dino News" data-menu-can-edit="${canManagePost ? 'true' : 'false'}" onclick="openMsgMenu('channel', '${escapeHtml(msgId)}', this)">
           <span class="message-sender-tag">Dino News</span>
           ${quoteForward}
-          <div>${msg.text || ''}</div>
+          <div>${renderMessageBodyHtml(msg.text)}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('channel', msgId, msg)}</div>
         </div>
@@ -6953,6 +7003,14 @@
       }
     };
 
+    function isGiftMessageContent(value) {
+      const raw = String(value || '');
+      if (raw.includes('gift-msg-card') || raw.includes('data-gift-payload')) return true;
+      const probe = document.createElement('div');
+      probe.innerHTML = raw;
+      return !!probe.querySelector('.gift-msg-card, [data-gift-payload]');
+    }
+
     window.openMsgMenu = function(type, msgId, textOrElement, senderLabel, canEditDelete) {
       activeMsgType = type;
       activeMsgId = msgId;
@@ -6968,7 +7026,15 @@
         activeMsgCanEditDelete = !!canEditDelete;
       }
 
+      activeMsgIsGift = isGiftMessageContent(activeMsgText);
+      if (activeMsgIsGift) {
+        document.getElementById('msg-menu-modal').classList.add('hidden');
+        return;
+      }
+
       const canPin = (type === 'channel' && canWriteToChannel()) || (type === 'group' && !!currentGroup);
+      document.getElementById('reply-post-btn').classList.remove('hidden');
+      document.getElementById('forward-post-btn').classList.remove('hidden');
       document.getElementById('pin-post-btn').classList.toggle('hidden', !canPin);
       document.getElementById('edit-post-btn').classList.toggle('hidden', !activeMsgCanEditDelete);
       document.getElementById('delete-post-btn').classList.toggle('hidden', !activeMsgCanEditDelete);
@@ -6981,7 +7047,7 @@
 
     document.getElementById('reply-post-btn').addEventListener('click', () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      if (!activeMsgType) return;
+      if (!activeMsgType || activeMsgIsGift || isGiftMessageContent(activeMsgText)) return;
       setReplyDraft(activeMsgType, activeMsgSenderLabel, activeMsgText);
       const inputEl = document.getElementById(`${activeMsgType}-message-input`);
       if (inputEl) inputEl.focus();
@@ -6989,7 +7055,7 @@
 
     document.getElementById('pin-post-btn').addEventListener('click', async () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
-      if (!activeMsgId) return;
+      if (activeMsgIsGift || isGiftMessageContent(activeMsgText) || !activeMsgId) return;
       const pinData = {
         id: activeMsgId,
         snippet: stripHtmlToPreview(activeMsgText) || 'Закреплённое сообщение'
@@ -7015,6 +7081,7 @@
 
     document.getElementById('forward-post-btn').addEventListener('click', () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
+      if (activeMsgIsGift || isGiftMessageContent(activeMsgText)) return;
       const targetsEl = document.getElementById('forward-targets-list');
       targetsEl.innerHTML = '';
 
@@ -7093,6 +7160,7 @@
 
     document.getElementById('edit-post-btn').addEventListener('click', () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
+      if (activeMsgIsGift || isGiftMessageContent(activeMsgText) || !activeMsgCanEditDelete) return;
       const tmp = document.createElement('div');
       tmp.innerHTML = activeMsgText;
       document.getElementById('edit-post-textarea').value = tmp.textContent || tmp.innerText || activeMsgText;
@@ -7104,6 +7172,7 @@
     });
 
     document.getElementById('confirm-edit-post-btn').addEventListener('click', async () => {
+      if (activeMsgIsGift || isGiftMessageContent(activeMsgText) || !activeMsgCanEditDelete) return;
       const updated = document.getElementById('edit-post-textarea').value.trim();
       const me = getStrictMyTag();
       if (!updated || !activeMsgId || !me) return;
@@ -7126,6 +7195,7 @@
 
     document.getElementById('delete-post-btn').addEventListener('click', async () => {
       document.getElementById('msg-menu-modal').classList.add('hidden');
+      if (activeMsgIsGift || isGiftMessageContent(activeMsgText) || !activeMsgCanEditDelete) return;
       const me = getStrictMyTag();
       if (!activeMsgId || !me) return;
 
