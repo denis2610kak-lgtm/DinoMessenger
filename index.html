@@ -2336,6 +2336,45 @@
       outline: none;
       resize: none;
     }
+
+    /* Dino Premium name mark */
+    .dino-premium-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      vertical-align: middle;
+    }
+    .dino-premium-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 21px;
+      flex: 0 0 auto;
+      vertical-align: middle;
+      filter: drop-shadow(0 0 5px rgba(55, 169, 255, .55));
+    }
+    .dino-premium-mark svg {
+      width: 23px;
+      height: 21px;
+      display: block;
+      overflow: visible;
+    }
+    .dino-premium-label {
+      color: #70c8ff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .35px;
+      margin-left: 1px;
+    }
+    .admin-premium-help {
+      color: var(--text-sub);
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 0 0 9px;
+    }
+
   </style>
 
   <script type="module">
@@ -2958,6 +2997,19 @@
           <button type="button" class="btn-primary" id="admin-grant-custom-btn" style="margin-top: 10px; margin-bottom: 0; padding: 10px; font-size: 14px;">
             Выдать себе кристаллы
           </button>
+        </div>
+
+        <div class="settings-section">
+          <h3>💙 Dino Premium</h3>
+          <p class="admin-premium-help">Выдайте или снимите Premium у пользователя. Рядом с его именем появится синяя эмблема-сердце.</p>
+          <div class="settings-row">
+            <span>Юзернейм</span>
+            <input type="text" id="admin-premium-tag-input" class="settings-input" style="text-align:left;width:190px;" placeholder="@username">
+          </div>
+          <div class="admin-quick-row">
+            <button type="button" class="btn-primary" id="admin-premium-grant-btn" style="flex:1;margin:0;padding:10px;font-size:13px;">💙 Выдать Premium</button>
+            <button type="button" class="btn-danger" id="admin-premium-revoke-btn" style="flex:1;margin:0;padding:10px;font-size:13px;">Снять</button>
+          </div>
         </div>
 
         <div class="settings-section">
@@ -3871,7 +3923,8 @@
             avatar: d.avatar || currentChatPeer.avatar,
             bio: d.bio || 'В сети',
             isOnline: !!d.isOnline,
-            lastSeen: d.lastSeen || d.lastSeenClient || null
+            lastSeen: d.lastSeen || d.lastSeenClient || null,
+            premium: d.premium === true
           };
           usersProfileCache[peerNorm] = profile;
         }
@@ -3879,7 +3932,7 @@
 
       const firstName = (profile.name || currentChatPeer.name || 'Пользователь').split(' ')[0];
       document.getElementById('profile-screen-avatar').innerHTML = renderAvatarContent(profile.avatar, '🦖');
-      document.getElementById('profile-screen-name').textContent = profile.name || currentChatPeer.name;
+      document.getElementById('profile-screen-name').innerHTML = premiumNameHtml(profile.name || currentChatPeer.name, profile.premium === true);
       document.getElementById('profile-screen-seen').innerHTML = renderPresenceHtml(profile);
       document.getElementById('profile-screen-bio').textContent = profile.bio || 'В сети';
       document.getElementById('profile-screen-tag').textContent = profile.tag || currentChatPeer.tag;
@@ -4184,6 +4237,68 @@
       pushCrystalTx('in', 'Выдача кристаллов админкой (@dinonews)', amount);
       alert(`Начислено +${amount} 💎! Новый баланс: ${next} 💎`);
     };
+
+
+    // Fixed SVG mark; the user-controlled name is always escaped separately.
+    function premiumNameHtml(name, isPremium) {
+      const safeName = escapeHtml(name || 'Пользователь');
+      if (!isPremium) return safeName;
+      return `<span class="dino-premium-name"><span>${safeName}</span><span class="dino-premium-mark" title="Dino Premium" aria-label="Dino Premium"><svg viewBox="0 0 64 48" role="img" aria-hidden="true"><path d="M29 22C20 4 9 5 2 2c5 9 7 18 18 23-8-2-13 0-17 5 11 0 19 5 27 12L32 32 34 42c8-7 16-12 27-12-4-5-9-7-17-5C55 20 57 11 62 2c-7 3-18 2-27 20l-3 7z" fill="#45B9FF" opacity=".92"/><path d="M32 43C27 37 17 31 19 23c2-7 10-7 13-1 3-6 11-6 13 1 2 8-8 14-13 20z" fill="#BCEBFF" stroke="#279DEB" stroke-width="2" stroke-linejoin="round"/></svg></span></span>`;
+    }
+
+    window.adminSetPremium = async function(enabled) {
+      if (!isSuperAdmin()) {
+        alert("Доступ запрещён.");
+        return;
+      }
+      const input = document.getElementById('admin-premium-tag-input');
+      const norm = normalizeTag(input?.value || '');
+      if (!norm || norm.length < 2) {
+        alert("Введите корректный @username.");
+        return;
+      }
+      if (!(await ensureFirebaseReady())) {
+        alert("Firebase пока не подключён. Попробуйте ещё раз.");
+        return;
+      }
+
+      const targetTag = formatDisplayTag(norm);
+      const targetRef = window.fbMethods.doc(window.db, "users", targetTag);
+      try {
+        const snap = await window.fbMethods.getDoc(targetRef);
+        if (!snap.exists()) {
+          alert(`Пользователь ${targetTag} не найден.`);
+          return;
+        }
+        await window.fbMethods.updateDoc(targetRef, {
+          premium: !!enabled,
+          premiumUpdatedAt: Date.now(),
+          premiumUpdatedBy: '@dinonews'
+        });
+
+        const cached = usersProfileCache[norm] || {};
+        usersProfileCache[norm] = { ...cached, premium: !!enabled, tag: targetTag };
+        renderAllListsFromCache();
+
+        if (currentChatPeer && normalizeTag(currentChatPeer.tag) === norm) {
+          const nameEl = document.getElementById('private-peer-name');
+          if (nameEl) nameEl.innerHTML = premiumNameHtml(cached.name || currentChatPeer.name, !!enabled);
+          const profileNameEl = document.getElementById('profile-screen-name');
+          if (profileNameEl && !document.getElementById('user-profile-screen').classList.contains('hidden')) {
+            profileNameEl.innerHTML = premiumNameHtml(cached.name || currentChatPeer.name, !!enabled);
+          }
+        }
+        alert(enabled
+          ? `💙 Dino Premium выдан пользователю ${targetTag}!`
+          : `Premium снят у пользователя ${targetTag}.`);
+      } catch (error) {
+        console.error("Premium update failed:", error);
+        alert("Не удалось изменить Premium. Проверьте правила доступа Firestore и подключение.");
+      }
+    };
+
+    document.getElementById('admin-premium-grant-btn').addEventListener('click', () => adminSetPremium(true));
+    document.getElementById('admin-premium-revoke-btn').addEventListener('click', () => adminSetPremium(false));
 
     document.getElementById('back-from-admin').addEventListener('click', () => {
       syncCrystalCounters();
@@ -5292,6 +5407,8 @@
       const peerNorm = normalizeTag(currentChatPeer.tag);
       const prev = chatPreviews[peerNorm];
       const profile = usersProfileCache[peerNorm] || {};
+      const nameEl = document.getElementById('private-peer-name');
+      if (nameEl) nameEl.innerHTML = premiumNameHtml(profile.name || currentChatPeer.name, profile.premium === true);
       const el = document.getElementById('private-peer-status');
       if (!el) return;
       if (prev && prev.typingActive) {
@@ -5603,7 +5720,8 @@
               avatar: u.avatar || '🦖',
               bio: u.bio || 'В сети',
               isOnline: !!u.isOnline,
-              lastSeen: u.lastSeen || u.lastSeenClient || null
+              lastSeen: u.lastSeen || u.lastSeenClient || null,
+              premium: u.premium === true
             };
           }
         });
@@ -5626,7 +5744,8 @@
                   avatar: u.avatar || '🦖',
                   bio: u.bio || 'В сети',
                   isOnline: !!u.isOnline,
-                  lastSeen: u.lastSeen || u.lastSeenClient || null
+                  lastSeen: u.lastSeen || u.lastSeenClient || null,
+                  premium: u.premium === true
                 };
               }
             });
@@ -5825,7 +5944,7 @@
           <div class="chat-avatar">${renderAvatarContent(user.avatar, '🦖')}</div>
           <div class="chat-info">
             <div class="chat-name-row">
-              <span class="chat-name">${escapeHtml(user.name || 'Пользователь')}</span>
+              <span class="chat-name">${premiumNameHtml(user.name || 'Пользователь', user.premium === true)}</span>
               <div class="chat-meta-right">
                 <span class="chat-time ${unread > 0 ? 'has-unread' : (presenceText === 'в сети' ? 'status-online-text' : '')}">${timeStr}</span>
                 ${badgeHtml}
@@ -6554,7 +6673,7 @@
       if (me) publishReadReceipt('private', getPrivateChatId(me.norm, peerNorm), latestTime);
 
       const cachedProfile = usersProfileCache[peerNorm] || {};
-      document.getElementById('private-peer-name').textContent = cachedProfile.name || peer.name;
+      document.getElementById('private-peer-name').innerHTML = premiumNameHtml(cachedProfile.name || peer.name, cachedProfile.premium === true);
       document.getElementById('private-peer-avatar').innerHTML = renderAvatarContent(cachedProfile.avatar || peer.avatar, '🦖');
       updatePrivateHeaderStatus();
       showScreen(document.getElementById('private-screen'));
