@@ -2375,6 +2375,120 @@
       margin: 0 0 9px;
     }
 
+  
+    /* Планшеты: не ограничиваем приложение шириной телефона и не прячем нижние вкладки */
+    @media (min-width: 600px) {
+      html, body {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        align-items: stretch;
+      }
+
+      .app-screen {
+        width: 100%;
+        max-width: 900px;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      #chats-screen,
+      #settings-screen {
+        min-height: 0;
+      }
+
+      #chats-screen .tab-bar,
+      #settings-screen .tab-bar {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+        z-index: 20;
+        flex: 0 0 auto;
+        min-height: 64px;
+        padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      }
+
+      #chats-screen .tab-item,
+      #settings-screen .tab-item {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        min-width: 110px;
+        min-height: 44px;
+        justify-content: center;
+        font-size: 13px;
+      }
+
+      #chats-screen .header-actions,
+      #chats-screen .create-group-btn,
+      #chats-screen .lock-btn {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+
+      #chats-screen .create-group-btn,
+      #chats-screen .lock-btn {
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+
+      .create-group-dialog {
+        width: min(92vw, 440px);
+        max-width: 440px;
+        max-height: min(82dvh, 680px);
+        overflow-y: auto;
+      }
+    }
+
+    .create-group-dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .create-group-close-btn {
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .create-group-dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .create-group-dialog-actions .menu-btn {
+      min-width: 110px;
+      min-height: 44px;
+    }
+
+    @media (max-width: 599px) {
+      .create-group-dialog {
+        width: 100%;
+        max-width: 360px;
+      }
+    }
+
   </style>
 
   <script type="module">
@@ -3224,13 +3338,16 @@
 
   <!-- МОДАЛЬНОЕ ОКНО СОЗДАНИЯ ГРУППЫ -->
   <div id="create-group-modal" class="msg-menu-overlay hidden">
-    <div class="msg-menu-content">
-      <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); text-align: center;">Новая группа</h3>
+    <div class="msg-menu-content create-group-dialog" role="dialog" aria-modal="true" aria-labelledby="create-group-title">
+      <div class="create-group-dialog-header">
+        <h3 id="create-group-title" style="font-size: 16px; font-weight: 700; color: var(--text-main); text-align: center; margin: 0;">Новая группа</h3>
+        <button type="button" class="create-group-close-btn" id="close-create-group-btn" aria-label="Закрыть создание группы" title="Закрыть">✕</button>
+      </div>
       <input type="text" id="new-group-name-input" class="input-field" placeholder="Название группы..." autocomplete="off">
       <input type="text" id="new-group-emoji-input" class="input-field" placeholder="Иконка (например, 👥 или 🎮)" maxlength="4" autocomplete="off">
-      <div style="display: flex; gap: 8px; margin-top: 6px;">
-        <button class="menu-btn" id="confirm-create-group-btn" style="flex: 1; background: var(--accent-color); color: white;">Создать</button>
-        <button class="menu-btn" id="cancel-create-group-btn" style="flex: 1;">Отмена</button>
+      <div class="create-group-dialog-actions">
+        <button type="button" class="menu-btn" id="confirm-create-group-btn" style="flex: 1; background: var(--accent-color); color: white;">Создать</button>
+        <button type="button" class="menu-btn" id="cancel-create-group-btn" style="flex: 1;">Закрыть</button>
       </div>
     </div>
   </div>
@@ -6490,8 +6607,20 @@
       document.getElementById('create-group-modal').classList.remove('hidden');
     });
 
-    document.getElementById('cancel-create-group-btn').addEventListener('click', () => {
-      document.getElementById('create-group-modal').classList.add('hidden');
+    const createGroupModal = document.getElementById('create-group-modal');
+    const closeCreateGroupModal = () => createGroupModal.classList.add('hidden');
+
+    document.getElementById('cancel-create-group-btn').addEventListener('click', closeCreateGroupModal);
+    document.getElementById('close-create-group-btn').addEventListener('click', closeCreateGroupModal);
+
+    createGroupModal.addEventListener('click', (event) => {
+      if (event.target === createGroupModal) closeCreateGroupModal();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !createGroupModal.classList.contains('hidden')) {
+        closeCreateGroupModal();
+      }
     });
 
     document.getElementById('confirm-create-group-btn').addEventListener('click', async () => {
