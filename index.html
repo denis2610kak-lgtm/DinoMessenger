@@ -2670,9 +2670,12 @@
     <!-- 2.2.0 ЭКРАН ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ -->
     <div id="user-profile-screen" class="app-screen hidden">
       <div class="room-header" style="justify-content: space-between;">
-        <button class="back-btn" id="back-from-user-profile">←</button>
+        <button class="back-btn" id="back-from-user-profile" type="button" aria-label="Закрыть профиль">← Назад</button>
         <span style="font-size: 15px; font-weight: 700;">Профиль</span>
-        <button class="private-header-right-icon" onclick="openGiftPickerForPeer()" title="Отправить подарок">🎁</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="private-header-right-icon" type="button" onclick="openSettingsFromProfile()" title="Настройки" aria-label="Настройки">⚙️</button>
+          <button class="private-header-right-icon" type="button" onclick="openGiftPickerForPeer()" title="Отправить подарок">🎁</button>
+        </div>
       </div>
 
       <div class="user-profile-scroll">
@@ -3030,7 +3033,10 @@
 
     <!-- 4. НАСТРОЙКИ -->
     <div id="settings-screen" class="app-screen hidden">
-      <div class="chats-header"><span class="chats-title">Настройки</span></div>
+      <div class="chats-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="chats-title">Настройки</span>
+        <button type="button" class="back-btn" id="settings-back-to-chats" style="font-size:14px;">← Чаты</button>
+      </div>
       <div class="settings-content">
         <div class="settings-section">
           <h3>Профиль и статус</h3>
@@ -3304,7 +3310,14 @@
     }
 
     function getStrictMyTag() {
-      const raw = (localStorage.getItem('app_usertag') || '').trim();
+      let raw = (localStorage.getItem('app_usertag') || '').trim();
+      if (!raw) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('dino_local_session_v1') || 'null');
+          raw = String(saved?.tag || '').trim();
+          if (raw) localStorage.setItem('app_usertag', raw);
+        } catch (e) {}
+      }
       const norm = normalizeTag(raw);
       if (!norm || norm === 'user') return null;
       return { raw, norm, display: '@' + norm };
@@ -3805,6 +3818,15 @@
       } else {
         showScreen(document.getElementById('chats-screen'));
       }
+    };
+
+    window.openSettingsFromProfile = function() {
+      if (profileGiftsUnsub) { profileGiftsUnsub(); profileGiftsUnsub = null; }
+      syncCrystalCounters();
+      syncAdminVisibility();
+      showScreen(document.getElementById('settings-screen'));
+      const me = getStrictMyTag();
+      if (me) renderSecuritySettings(me.display);
     };
 
     window.toggleProfileMute = function() {
@@ -6434,13 +6456,21 @@
       }
     });
 
+    document.getElementById('settings-back-to-chats').addEventListener('click', () => {
+      document.querySelectorAll('.tab-item').forEach(x => x.classList.toggle('active', x.getAttribute('data-tab') === 'chats'));
+      showScreen(document.getElementById('chats-screen'));
+      renderAllListsFromCache();
+    });
+
     document.querySelectorAll('.tab-item').forEach(tab => {
       tab.addEventListener('click', () => {
         const target = tab.getAttribute('data-tab');
         if (target === 'chats') {
+          document.querySelectorAll('.tab-item').forEach(x => x.classList.toggle('active', x.getAttribute('data-tab') === 'chats'));
           showScreen(document.getElementById('chats-screen'));
           renderAllListsFromCache();
         } else if (target === 'settings') {
+          document.querySelectorAll('.tab-item').forEach(x => x.classList.toggle('active', x.getAttribute('data-tab') === 'settings'));
           syncCrystalCounters();
           syncAdminVisibility();
           showScreen(document.getElementById('settings-screen'));
