@@ -6789,7 +6789,7 @@
         <div class="message" data-menu-text="${escapeHtml(getCleanMessageSourceText(msg.text || ''))}" data-menu-sender="${escapeHtml(msg.senderName || 'Участник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('group', '${escapeHtml(msgId)}', this)">
           ${senderTag}
           ${quoteForward}
-          <div>${renderMessageBodyHtml(msg.text)}</div>
+          <div>${msg.voiceData ? `<div class="dino-voice-bubble">🎙️ Голосовое сообщение<audio controls preload="metadata" src="${msg.voiceData}"></audio></div>` : (msg.sticker ? `<div class="dino-sticker-message" aria-label="Стикер">${msg.sticker}</div>` : renderMessageBodyHtml(msg.text))}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('group', msgId, msg)}</div>
         </div>
@@ -7016,7 +7016,7 @@
       const bubbleHtml = `
         <div class="message" data-menu-text="${escapeHtml(getCleanMessageSourceText(msg.text || ''))}" data-menu-sender="${escapeHtml(msg.senderName || 'Собеседник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('private', '${escapeHtml(msgId)}', this)">
           ${quoteForward}
-          <div>${renderMessageBodyHtml(msg.text)}</div>
+          <div>${msg.voiceData ? `<div class="dino-voice-bubble">🎙️ Голосовое сообщение<audio controls preload="metadata" src="${msg.voiceData}"></audio></div>` : (msg.sticker ? `<div class="dino-sticker-message" aria-label="Стикер">${msg.sticker}</div>` : renderMessageBodyHtml(msg.text))}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('private', msgId, msg)}</div>
         </div>
@@ -7773,14 +7773,16 @@
       if(search) search.insertAdjacentElement('afterend',strip);
       $('dino-add-story').addEventListener('click', createStory);
     }
+    // The duplicate "Поиск / Группа" quick-action strip from the old layout is removed.
+    d.querySelectorAll('.dino-feature-row').forEach(el=>el.remove());
     ['private','group'].forEach(type=>{
       const bar=$(type==='private'?'private-screen':'group-screen')?.querySelector('.chat-input-bar');
-      if(!bar || bar.querySelector('.dino-feature-row')) return;
-      const row=d.createElement('div'); row.className='dino-feature-row';
-      row.innerHTML=`<button class="dino-feature-btn" data-do="search">🔎 Поиск</button><button class="dino-feature-btn" data-do="group">👥 Группа</button>`;
-      row.querySelector('[data-do="search"]').addEventListener('click', searchCurrentRoom);
-      row.querySelector('[data-do="group"]').addEventListener('click', ()=> type==='group' ? editGroup() : showQR());
-      bar.parentElement.insertBefore(row,bar);
+      if(!bar || bar.querySelector('.dino-media-tools')) return;
+      const tools=d.createElement('div'); tools.className='dino-media-tools';
+      tools.innerHTML='<button type="button" class="dino-feature-btn" data-stickers title="Анимированные стикеры">🦖</button><button type="button" class="dino-feature-btn" data-voice title="Голосовое сообщение">🎙️</button>';
+      bar.insertBefore(tools,bar.firstChild);
+      tools.querySelector('[data-stickers]').addEventListener('click',()=>openDinoStickerPicker(type));
+      tools.querySelector('[data-voice]').addEventListener('click',()=>toggleDinoVoiceRecording(type,tools.querySelector('[data-voice]')));
     });
     const groupHeader=$('group-screen')?.querySelector('.room-header');
     if(groupHeader && !$('dino-group-manage')) {
@@ -7971,6 +7973,138 @@
   const params=new URLSearchParams(location.search);
   const invitedUser=params.get('user');
   if(invitedUser){setTimeout(()=>{const s=$('search-users-input');if(s){s.value=invitedUser; s.dispatchEvent(new Event('input',{bubbles:true}));}},1500);}
+})();
+</script>
+
+
+<script>
+(function(){
+  'use strict';
+  const d=document;
+  const stickerSets={
+    'Динозавры':['🦖','🦕','🥚','🌋','🦴','🐊'],
+    'Коты':['🐱','😺','😹','😻','😼','🙀'],
+    'Мемы':['😂','🤣','💀','🤡','🗿','😭'],
+    'Эмоции':['❤️','🔥','👍','😍','😎','🥳']
+  };
+  let activeRecorder=null, activeChunks=[], activeVoiceButton=null, activeVoiceType=null;
+  const style=d.createElement('style');
+  style.textContent=`
+    .dino-media-tools{display:flex;gap:5px;align-items:center;flex-shrink:0}
+    .dino-sticker-tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+    .dino-sticker-tabs button,.dino-sticker-grid button{border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);border-radius:12px;padding:8px;cursor:pointer}
+    .dino-sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .dino-sticker-grid button{font-size:30px;min-height:62px;animation:dinoStickerFloat 2s ease-in-out infinite}
+    .dino-sticker-grid button:nth-child(2n){animation-delay:.25s}
+    .dino-sticker-message{font-size:56px;line-height:1.25;text-align:center;min-width:76px;animation:dinoStickerPop .55s cubic-bezier(.2,1.7,.4,1)}
+    .dino-voice-bubble{min-width:190px;max-width:min(65vw,320px);font-size:13px}
+    .dino-voice-bubble audio{display:block;width:100%;height:38px;margin-top:7px}
+    @keyframes dinoStickerFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+    @keyframes dinoStickerPop{0%{transform:scale(.3);opacity:.2}70%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+    .dino-recording{background:#d9344f!important;color:#fff!important;animation:dinoRecordPulse 1s infinite}
+    @keyframes dinoRecordPulse{50%{box-shadow:0 0 0 7px #d9344f33}}
+  `;
+  d.head.appendChild(style);
+
+  function stickerPicker(type){
+    let modal=d.getElementById('dino-sticker-picker');
+    if(!modal){
+      modal=d.createElement('div'); modal.id='dino-sticker-picker'; modal.className='dino-modal hidden';
+      modal.innerHTML='<div class="dino-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2>🧩 Анимированные стикеры</h2><button class="dino-feature-btn" data-close>✕</button></div><div class="dino-sticker-tabs"></div><div class="dino-sticker-grid"></div></div>';
+      modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))modal.classList.add('hidden')});
+      d.body.appendChild(modal);
+    }
+    const tabs=modal.querySelector('.dino-sticker-tabs'), grid=modal.querySelector('.dino-sticker-grid');
+    tabs.innerHTML=''; grid.innerHTML='';
+    function showSet(name){
+      grid.innerHTML='';
+      stickerSets[name].forEach(emoji=>{
+        const b=d.createElement('button'); b.type='button'; b.textContent=emoji;
+        b.addEventListener('click',()=>sendSticker(type,emoji));
+        grid.appendChild(b);
+      });
+    }
+    Object.keys(stickerSets).forEach((name,i)=>{
+      const b=d.createElement('button'); b.type='button'; b.textContent=name;
+      b.addEventListener('click',()=>showSet(name)); tabs.appendChild(b);
+      if(i===0)showSet(name);
+    });
+    modal.classList.remove('hidden');
+  }
+  window.openDinoStickerPicker=stickerPicker;
+
+  function roomPath(type){
+    if(type==='group'){
+      const id=localStorage.getItem('dino_current_group_id') || '';
+      return id ? `groups/${id}/messages` : (window.dinoCurrentRoom?.path||'');
+    }
+    return window.dinoCurrentRoom?.path || '';
+  }
+  async function addMessage(type, payload){
+    const path=roomPath(type);
+    const fb=window.fbMethods, db=window.db;
+    if(!path||!fb||!db)throw new Error('Чат ещё не готов');
+    const tag=localStorage.getItem('app_usertag')||'';
+    const name=localStorage.getItem('app_username')||tag;
+    const avatar=localStorage.getItem('app_avatar')||'🦖';
+    const base={sender:tag,senderName:name,senderAvatar:avatar,time:Date.now(),...payload};
+    await fb.addDoc(fb.collection(db,path),typeof window.normalizeMessagePayload==='function'?window.normalizeMessagePayload(base):base);
+  }
+  async function sendSticker(type,emoji){
+    try{await addMessage(type,{text:'',sticker:emoji});}
+    catch(e){alert('Не удалось отправить стикер. Проверь подключение к чату.');}
+    const m=d.getElementById('dino-sticker-picker'); if(m)m.classList.add('hidden');
+  }
+
+  async function toggleVoice(type,button){
+    if(activeRecorder && activeVoiceButton===button){
+      activeRecorder.stop(); return;
+    }
+    if(activeRecorder){alert('Сначала заверши текущую запись.');return;}
+    if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
+      alert('Запись голоса не поддерживается этим браузером. Открой мессенджер через HTTPS и разреши микрофон.');return;
+    }
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const recorder=new MediaRecorder(stream);
+      activeRecorder=recorder;activeChunks=[];activeVoiceButton=button;activeVoiceType=type;
+      button.textContent='⏹️';button.classList.add('dino-recording');button.title='Остановить и отправить';
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size)activeChunks.push(e.data)};
+      recorder.onstop=async()=>{
+        const blob=new Blob(activeChunks,{type:recorder.mimeType||'audio/webm'});
+        stream.getTracks().forEach(t=>t.stop());
+        activeRecorder=null;button.textContent='🎙️';button.classList.remove('dino-recording');button.title='Голосовое сообщение';
+        if(blob.size>420000){alert('Запись получилась слишком большой. Запиши короткое голосовое сообщение (до примерно 20–30 секунд).');return;}
+        const reader=new FileReader();
+        reader.onload=async()=>{
+          try{await addMessage(type,{text:'',voiceData:reader.result,voiceMime:blob.type});}
+          catch(e){alert('Не удалось отправить голосовое сообщение. Возможно, превышен лимит Firestore.');}
+        };
+        reader.readAsDataURL(blob);
+      };
+      recorder.start();
+    }catch(e){alert('Нет доступа к микрофону. Разреши его в настройках браузера.');}
+  }
+  window.toggleDinoVoiceRecording=toggleVoice;
+
+  function install(){
+    ['private','group'].forEach(type=>{
+      const screen=d.getElementById(type==='private'?'private-screen':'group-screen');
+      const bar=screen?.querySelector('.chat-input-bar');
+      if(!bar)return;
+      bar.querySelector('.dino-feature-row')?.remove();
+      if(!bar.querySelector('.dino-media-tools')){
+        const tools=d.createElement('div');tools.className='dino-media-tools';
+        tools.innerHTML='<button type="button" class="dino-feature-btn" title="Анимированные стикеры">🦖</button><button type="button" class="dino-feature-btn" title="Голосовое сообщение">🎙️</button>';
+        tools.children[0].addEventListener('click',()=>stickerPicker(type));
+        tools.children[1].addEventListener('click',()=>toggleVoice(type,tools.children[1]));
+        bar.insertBefore(tools,bar.firstChild);
+      }
+    });
+  }
+  if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',install);else install();
+  const observer=new MutationObserver(install);
+  observer.observe(d.body,{childList:true,subtree:true});
 })();
 </script>
 
