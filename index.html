@@ -3413,8 +3413,46 @@
       { id: 'trophy_gift', name: 'Кубок', emoji: '🏆', price: 100, collectible: true },
       { id: 'ring_gift', name: 'Кольцо', emoji: '💍', price: 100, collectible: true },
       { id: 'gem_gift', name: 'Кристалл', emoji: '💎', price: 150, collectible: true },
-      { id: 'champagne_gift', name: 'Праздник', emoji: '🍾', price: 75, collectible: false },
-      { id: 'torch_gift', name: 'Факел', emoji: '🗽', price: 200, collectible: true }
+      { id: 'champagne_gift', name: 'Праздник', emoji: '🥳', price: 75, collectible: false },
+      { id: 'torch_gift', name: 'Факел', emoji: '🔥', price: 200, collectible: true },
+
+      // Новогодняя коллекция
+      { id: 'newyear_tree', name: 'Ёлочка', emoji: '🎄', price: 35, collectible: false },
+      { id: 'newyear_santa', name: 'Дед Мороз', emoji: '🎅', price: 60, collectible: true },
+      { id: 'newyear_snowman', name: 'Снеговик', emoji: '⛄', price: 30, collectible: false },
+      { id: 'newyear_snowflake', name: 'Снежинка', emoji: '❄️', price: 20, collectible: false },
+      { id: 'newyear_bell', name: 'Колокольчик', emoji: '🔔', price: 40, collectible: false },
+      { id: 'newyear_present', name: 'Новогодний сюрприз', emoji: '🧧', price: 80, collectible: true },
+      { id: 'newyear_star', name: 'Звезда на ёлку', emoji: '🌟', price: 55, collectible: false },
+      { id: 'newyear_candy', name: 'Леденец', emoji: '🍭', price: 25, collectible: false },
+      { id: 'newyear_mitten', name: 'Варежка', emoji: '🧤', price: 45, collectible: false },
+      { id: 'newyear_sleigh', name: 'Сани', emoji: '🛷', price: 120, collectible: true },
+      { id: 'newyear_reindeer', name: 'Олень', emoji: '🦌', price: 90, collectible: true },
+      { id: 'newyear_fireworks', name: 'Фейерверк', emoji: '🎆', price: 70, collectible: false },
+      { id: 'newyear_sparkler', name: 'Бенгальский огонь', emoji: '🎇', price: 50, collectible: false },
+      { id: 'newyear_clock', name: 'Новогодние часы', emoji: '🕛', price: 100, collectible: true },
+
+      // Дополнительные подарки
+      { id: 'coffee_gift', name: 'Кофе', emoji: '☕', price: 20, collectible: false },
+      { id: 'pizza_gift', name: 'Пицца', emoji: '🍕', price: 35, collectible: false },
+      { id: 'donut_gift', name: 'Пончик', emoji: '🍩', price: 30, collectible: false },
+      { id: 'cookie_gift', name: 'Печенье', emoji: '🍪', price: 25, collectible: false },
+      { id: 'crown_gift', name: 'Корона', emoji: '👑', price: 180, collectible: true },
+      { id: 'diamond_gift', name: 'Алмаз', emoji: '💠', price: 220, collectible: true },
+      { id: 'planet_gift', name: 'Планета', emoji: '🪐', price: 130, collectible: true },
+      { id: 'unicorn_gift', name: 'Единорог', emoji: '🦄', price: 160, collectible: true },
+      { id: 'cat_gift', name: 'Котик', emoji: '🐱', price: 45, collectible: false },
+      { id: 'dog_gift', name: 'Щенок', emoji: '🐶', price: 45, collectible: false },
+      { id: 'fox_gift', name: 'Лисёнок', emoji: '🦊', price: 55, collectible: false },
+      { id: 'penguin_gift', name: 'Пингвин', emoji: '🐧', price: 50, collectible: false },
+      { id: 'butterfly_gift', name: 'Бабочка', emoji: '🦋', price: 65, collectible: false },
+      { id: 'music_gift', name: 'Музыка', emoji: '🎵', price: 40, collectible: false },
+      { id: 'gamepad_gift', name: 'Геймпад', emoji: '🎮', price: 85, collectible: true },
+      { id: 'medal_gift', name: 'Медаль', emoji: '🥇', price: 110, collectible: true },
+      { id: 'sunglasses_gift', name: 'Крутой стиль', emoji: '😎', price: 75, collectible: false },
+      { id: 'magic_gift', name: 'Магия', emoji: '🪄', price: 140, collectible: true },
+      { id: 'balloon_gift', name: 'Шарик', emoji: '🎈', price: 25, collectible: false },
+      { id: 'confetti_gift', name: 'Конфетти', emoji: '🎊', price: 40, collectible: false }
     ];
 
     async function ensureFirebaseReady() {
@@ -6743,13 +6781,6 @@
     }
 
     function renderGroupMsgInnerHtml(msgId, msg, isOutgoing, readByMap) {
-      if (msg.expiresAt && Number(msg.expiresAt) <= Date.now()) {
-        window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, `groups/${currentGroup.id}/messages`, msgId)).catch(() => {});
-        return '';
-      }
-      if (msg.expiresAt) window.setTimeout(() => {
-        if (currentGroup && window.fbMethods) window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, `groups/${currentGroup.id}/messages`, msgId)).catch(() => {});
-      }, Math.max(0, Number(msg.expiresAt) - Date.now()));
       const avatarHtml = `<div class="msg-avatar">${renderAvatarContent(msg.senderAvatar, '🦖')}</div>`;
       const senderTag = !isOutgoing ? `<span class="message-sender-tag">${escapeHtml(msg.senderName || 'Участник')}</span>` : '';
       const quoteForward = buildReplyAndForwardHtml(msg);
@@ -6807,7 +6838,6 @@
             senderName: myName,
             senderAvatar: myAvatar,
             replyTo: draft,
-            expiresAt: window.dinoMessageTtl ? Date.now() + window.dinoMessageTtl : 0,
             time: Date.now()
           })
         );
@@ -6980,15 +7010,6 @@
     }
 
     function renderPrivateMsgInnerHtml(msgId, msg, isOutgoing, readByMap) {
-      if (msg.expiresAt && Number(msg.expiresAt) <= Date.now()) {
-        const me = getStrictMyTag();
-        if (me && currentChatPeer) window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, `chats/${getPrivateChatId(me.norm, currentChatPeer.tag)}/messages`, msgId)).catch(() => {});
-        return '';
-      }
-      if (msg.expiresAt) window.setTimeout(() => {
-        const me = getStrictMyTag();
-        if (me && currentChatPeer && window.fbMethods) window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, `chats/${getPrivateChatId(me.norm, currentChatPeer.tag)}/messages`, msgId)).catch(() => {});
-      }, Math.max(0, Number(msg.expiresAt) - Date.now()));
       const avatarHtml = `<div class="msg-avatar">${renderAvatarContent(msg.senderAvatar, '🦖')}</div>`;
       const quoteForward = buildReplyAndForwardHtml(msg);
       const footerMeta = isOutgoing ? renderOutgoingMetaHtml('private', msg.time, readByMap) : `<div class="msg-footer-meta"><span>${formatTimeShort(msg.time)}</span></div>`;
@@ -7040,7 +7061,6 @@
             senderAvatar: myAvatar,
             replyTo: draft,
             forwardedFrom: forwardOverride || null,
-            expiresAt: window.dinoMessageTtl ? Date.now() + window.dinoMessageTtl : 0,
             time: Date.now()
           })
         );
@@ -7155,7 +7175,6 @@
             sender: me.display,
             replyTo: draft,
             forwardedFrom: forwardOverride || null,
-            expiresAt: window.dinoMessageTtl ? Date.now() + window.dinoMessageTtl : 0,
             time: Date.now()
           })
         );
@@ -7402,7 +7421,6 @@
             sender: '@dinonews',
             replyTo: draft,
             forwardedFrom: forwardOverride || null,
-            expiresAt: window.dinoMessageTtl ? Date.now() + window.dinoMessageTtl : 0,
             time: Date.now()
           })
         );
@@ -7722,7 +7740,6 @@
   `;
   d.head.appendChild(style);
 
-  let ttl = 0;
   let storyItems = [];
   let storyUnsub = null;
   let qrScriptPromise = null;
@@ -7760,8 +7777,7 @@
       const bar=$(type==='private'?'private-screen':'group-screen')?.querySelector('.chat-input-bar');
       if(!bar || bar.querySelector('.dino-feature-row')) return;
       const row=d.createElement('div'); row.className='dino-feature-row';
-      row.innerHTML=`<button class="dino-feature-btn" data-do="ttl">⏳ Таймер</button><button class="dino-feature-btn" data-do="search">🔎 Поиск</button><button class="dino-feature-btn" data-do="group">👥 Группа</button>`;
-      row.querySelector('[data-do="ttl"]').addEventListener('click', chooseTtl);
+      row.innerHTML=`<button class="dino-feature-btn" data-do="search">🔎 Поиск</button><button class="dino-feature-btn" data-do="group">👥 Группа</button>`;
       row.querySelector('[data-do="search"]').addEventListener('click', searchCurrentRoom);
       row.querySelector('[data-do="group"]').addEventListener('click', ()=> type==='group' ? editGroup() : showQR());
       bar.parentElement.insertBefore(row,bar);
@@ -7787,15 +7803,6 @@
     }
   }
 
-  function chooseTtl(){
-    const el=modal('dino-ttl-modal','⏳ Исчезающие сообщения',`
-      <p>Таймер применяется к новым сообщениям в текущем чате. Сообщения будут удаляться по истечении времени.</p>
-      <select id="dino-ttl-select"><option value="0">Выключено</option><option value="60000">1 минута</option><option value="300000">5 минут</option><option value="3600000">1 час</option><option value="86400000">24 часа</option><option value="604800000">7 дней</option></select>
-      <button class="dino-primary" id="dino-ttl-save">Сохранить</button>`);
-    $('dino-ttl-select').value=String(ttl);
-    $('dino-ttl-save').onclick=()=>{ttl=Number($('dino-ttl-select').value)||0;window.dinoMessageTtl=ttl;localStorage.setItem('dino_message_ttl',String(ttl));el.classList.add('hidden');alert(ttl?'Таймер включён для новых сообщений.':'Таймер выключен.');};
-  }
-
   async function searchCurrentRoom(){
     if(!fbReady()) return alert('Подключение к базе ещё не готово.');
     const room=window.dinoCurrentRoom;
@@ -7812,7 +7819,6 @@
         const hits=[];
         snap.forEach(docSnap=>{
           const m=docSnap.data()||{};
-          if(m.expiresAt && Number(m.expiresAt)<=Date.now())return;
           const plain=d.createElement('div');plain.innerHTML=String(m.text||'');
           const body=(plain.textContent||'')+' '+(m.senderName||'')+' '+(m.sender||'');
           const hasImage=plain.querySelector('img,video');
@@ -7945,8 +7951,6 @@
     $('dino-style-gold').onclick=()=>apply('gold');$('dino-style-glow').onclick=()=>apply('glow');$('dino-style-default').onclick=()=>apply('default');
   }
 
-  // Keep the selected timer across reloads.
-  ttl=Number(localStorage.getItem('dino_message_ttl')||0);window.dinoMessageTtl=ttl;
   // Track the active room through the existing public navigation functions.
   const oldPrivate=window.openPrivateChat;
   if(oldPrivate)window.openPrivateChat=function(peer){window.dinoCurrentRoom={type:'private',peer,path:'chats/'+(window.getPrivateChatId?window.getPrivateChatId(normalize(meTag()),peer.tag):'')+'/messages'};return oldPrivate.apply(this,arguments);};
