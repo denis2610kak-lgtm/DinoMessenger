@@ -2494,6 +2494,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA5A47MRX29oI0X8lSwA8YsNyFjualyo4Y",
@@ -2506,6 +2507,13 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const storage = getStorage(app);
+    window.dinoUploadVoiceBlob = async function(blob) {
+      const safeName = `voice_${Date.now()}_${Math.random().toString(36).slice(2)}.webm`;
+      const fileRef = storageRef(storage, `voiceMessages/${safeName}`);
+      await uploadBytes(fileRef, blob, { contentType: blob.type || 'audio/webm' });
+      return await getDownloadURL(fileRef);
+    };
 
     window.db = db;
     window.fbMethods = { doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp };
@@ -6789,7 +6797,7 @@
         <div class="message" data-menu-text="${escapeHtml(getCleanMessageSourceText(msg.text || ''))}" data-menu-sender="${escapeHtml(msg.senderName || 'Участник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('group', '${escapeHtml(msgId)}', this)">
           ${senderTag}
           ${quoteForward}
-          <div>${msg.voiceData ? `<div class="dino-voice-bubble">🎙️ Голосовое сообщение<audio controls preload="metadata" src="${msg.voiceData}"></audio></div>` : (msg.sticker ? `<div class="dino-sticker-message" aria-label="Стикер">${msg.sticker}</div>` : renderMessageBodyHtml(msg.text))}</div>
+          <div>${(msg.voiceUrl || msg.voiceData) ? `<div class="dino-voice-bubble">🎙️ Голосовое сообщение<audio controls preload="metadata" src="${msg.voiceUrl || msg.voiceData}"></audio></div>` : (msg.sticker ? `<div class="dino-sticker-message" aria-label="Стикер">${msg.sticker}</div>` : renderMessageBodyHtml(msg.text))}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('group', msgId, msg)}</div>
         </div>
@@ -7016,7 +7024,7 @@
       const bubbleHtml = `
         <div class="message" data-menu-text="${escapeHtml(getCleanMessageSourceText(msg.text || ''))}" data-menu-sender="${escapeHtml(msg.senderName || 'Собеседник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('private', '${escapeHtml(msgId)}', this)">
           ${quoteForward}
-          <div>${msg.voiceData ? `<div class="dino-voice-bubble">🎙️ Голосовое сообщение<audio controls preload="metadata" src="${msg.voiceData}"></audio></div>` : (msg.sticker ? `<div class="dino-sticker-message" aria-label="Стикер">${msg.sticker}</div>` : renderMessageBodyHtml(msg.text))}</div>
+          <div>${(msg.voiceUrl || msg.voiceData) ? `<div class="dino-voice-bubble">🎙️ Голосовое сообщение<audio controls preload="metadata" src="${msg.voiceUrl || msg.voiceData}"></audio></div>` : (msg.sticker ? `<div class="dino-sticker-message" aria-label="Стикер">${msg.sticker}</div>` : renderMessageBodyHtml(msg.text))}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('private', msgId, msg)}</div>
         </div>
@@ -7708,6 +7716,24 @@
         .replace(/\r/g, '\\r')
         .replace(/\n/g, '\\n');
     }
+
+    // Voice messages are stored as files in Firebase Storage; Firestore receives only a URL.
+    window.dinoSendVoiceMessage = async function(type, voiceUrl, voiceMime) {
+      const me = getStrictMyTag();
+      if (!me) throw new Error('Сначала войдите в аккаунт');
+      const myName = localStorage.getItem('app_username') || me.display;
+      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
+      const payload = { text: '', voiceUrl, voiceMime: voiceMime || 'audio/webm', sender: me.display,
+        senderName: myName, senderAvatar: myAvatar, time: Date.now() };
+      if (type === 'group') {
+        if (!currentGroup) throw new Error('Группа не открыта');
+        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `groups/${currentGroup.id}/messages`), normalizeMessagePayload(payload));
+      } else {
+        if (!currentChatPeer) throw new Error('Личный чат не открыт');
+        const chatId = getPrivateChatId(me.norm, currentChatPeer.tag);
+        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `chats/${chatId}/messages`), normalizeMessagePayload(payload));
+      }
+    };
   </script>
 
 <script>
@@ -8074,13 +8100,15 @@
         const blob=new Blob(activeChunks,{type:recorder.mimeType||'audio/webm'});
         stream.getTracks().forEach(t=>t.stop());
         activeRecorder=null;button.textContent='🎙️';button.classList.remove('dino-recording');button.title='Голосовое сообщение';
-        if(blob.size>420000){alert('Запись получилась слишком большой. Запиши короткое голосовое сообщение (до примерно 20–30 секунд).');return;}
-        const reader=new FileReader();
-        reader.onload=async()=>{
-          try{await addMessage(type,{text:'',voiceData:reader.result,voiceMime:blob.type});}
-          catch(e){alert('Не удалось отправить голосовое сообщение. Возможно, превышен лимит Firestore.');}
-        };
-        reader.readAsDataURL(blob);
+        if(blob.size>15*1024*1024){alert('Запись слишком большая. Максимальный размер — 15 МБ.');return;}
+        try{
+          if(typeof window.dinoUploadVoiceBlob!=='function' || typeof window.dinoSendVoiceMessage!=='function') throw new Error('Firebase Storage не подключён');
+          const url=await window.dinoUploadVoiceBlob(blob);
+          await window.dinoSendVoiceMessage(type,url,blob.type);
+        }catch(e){
+          console.error('Voice upload failed:',e);
+          alert('Не удалось отправить голосовое. Проверь, что Firebase Storage создан и правила Storage разрешают загрузку.');
+        }
       };
       recorder.start();
     }catch(e){alert('Нет доступа к микрофону. Разреши его в настройках браузера.');}
