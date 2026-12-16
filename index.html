@@ -2494,7 +2494,6 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA5A47MRX29oI0X8lSwA8YsNyFjualyo4Y",
@@ -2507,14 +2506,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const storage = getStorage(app);
-    window.dinoUploadVoiceBlob = async function(blob) {
-      const safeName = `voice_${Date.now()}_${Math.random().toString(36).slice(2)}.webm`;
-      const fileRef = storageRef(storage, `voiceMessages/${safeName}`);
-      await uploadBytes(fileRef, blob, { contentType: blob.type || 'audio/webm' });
-      return await getDownloadURL(fileRef);
-    };
-
     window.db = db;
     window.fbMethods = { doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp };
   </script>
@@ -7717,23 +7708,8 @@
         .replace(/\n/g, '\\n');
     }
 
-    // Voice messages are stored as files in Firebase Storage; Firestore receives only a URL.
-    window.dinoSendVoiceMessage = async function(type, voiceUrl, voiceMime) {
-      const me = getStrictMyTag();
-      if (!me) throw new Error('Сначала войдите в аккаунт');
-      const myName = localStorage.getItem('app_username') || me.display;
-      const myAvatar = localStorage.getItem('app_avatar') || '🦖';
-      const payload = { text: '', voiceUrl, voiceMime: voiceMime || 'audio/webm', sender: me.display,
-        senderName: myName, senderAvatar: myAvatar, time: Date.now() };
-      if (type === 'group') {
-        if (!currentGroup) throw new Error('Группа не открыта');
-        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `groups/${currentGroup.id}/messages`), normalizeMessagePayload(payload));
-      } else {
-        if (!currentChatPeer) throw new Error('Личный чат не открыт');
-        const chatId = getPrivateChatId(me.norm, currentChatPeer.tag);
-        await window.fbMethods.addDoc(window.fbMethods.collection(window.db, `chats/${chatId}/messages`), normalizeMessagePayload(payload));
-      }
-    };
+    // Voice notes are handled locally by the IndexedDB module below.
+
   </script>
 
 <script>
@@ -8100,14 +8076,14 @@
         const blob=new Blob(activeChunks,{type:recorder.mimeType||'audio/webm'});
         stream.getTracks().forEach(t=>t.stop());
         activeRecorder=null;button.textContent='🎙️';button.classList.remove('dino-recording');button.title='Голосовое сообщение';
-        if(blob.size>15*1024*1024){alert('Запись слишком большая. Максимальный размер — 15 МБ.');return;}
+        if(blob.size>12*1024*1024){alert('Запись слишком большая. Максимальный размер — 12 МБ.');return;}
         try{
-          if(typeof window.dinoUploadVoiceBlob!=='function' || typeof window.dinoSendVoiceMessage!=='function') throw new Error('Firebase Storage не подключён');
-          const url=await window.dinoUploadVoiceBlob(blob);
-          await window.dinoSendVoiceMessage(type,url,blob.type);
+          const saved = await window.dinoLocalVoiceSave(blob, type);
+          window.dinoLocalVoiceRender(type);
+          alert('Голосовая запись сохранена на этом устройстве. Firebase Storage не используется.');
         }catch(e){
-          console.error('Voice upload failed:',e);
-          alert('Не удалось отправить голосовое. Проверь, что Firebase Storage создан и правила Storage разрешают загрузку.');
+          console.error('Local voice save failed:',e);
+          alert('Не удалось сохранить запись. Проверь свободное место в памяти устройства.');
         }
       };
       recorder.start();
@@ -8133,6 +8109,95 @@
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',install);else install();
   const observer=new MutationObserver(install);
   observer.observe(d.body,{childList:true,subtree:true});
+})();
+</script>
+
+
+<script>
+(function(){
+  'use strict';
+  const DB_NAME='dino_local_voice_notes';
+  const STORE='notes';
+  let dbPromise=null;
+  function openDB(){
+    if(dbPromise)return dbPromise;
+    dbPromise=new Promise((resolve,reject)=>{
+      const req=indexedDB.open(DB_NAME,1);
+      req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE)){const s=db.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});s.createIndex('type','type',{unique:false});}};
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error||new Error('IndexedDB недоступна'));
+    });
+    return dbPromise;
+  }
+  async function save(blob,type){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readwrite');
+      const req=tx.objectStore(STORE).add({blob,type,createdAt:Date.now(),mime:blob.type||'audio/webm'});
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function all(type){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readonly');
+      const req=tx.objectStore(STORE).getAll();
+      req.onsuccess=()=>resolve((req.result||[]).filter(x=>x.type===type).sort((a,b)=>a.createdAt-b.createdAt));
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function remove(id){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(Number(id));
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+    });
+  }
+  function fmt(t){return new Date(t).toLocaleString();}
+  function getList(type){
+    const id=type==='group'?'group-messages-list':'private-messages-list';
+    return document.getElementById(id);
+  }
+  async function render(type){
+    const list=getList(type);if(!list)return;
+    let panel=document.getElementById('dino-local-voice-'+type);
+    if(!panel){panel=document.createElement('section');panel.id='dino-local-voice-'+type;panel.className='dino-local-voice-panel';list.parentNode.insertBefore(panel,list);}
+    const notes=await all(type);
+    panel.innerHTML='<div class="dino-local-voice-head"><strong>🎙️ Мои голосовые записи</strong><small>Только на этом устройстве</small></div>';
+    if(!notes.length){panel.insertAdjacentHTML('beforeend','<div class="dino-local-voice-empty">Здесь появятся твои сохранённые записи.</div>');return;}
+    notes.forEach(note=>{
+      const row=document.createElement('div');row.className='dino-local-voice-item';
+      const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=URL.createObjectURL(note.blob);
+      const info=document.createElement('div');info.className='dino-local-voice-info';info.textContent=fmt(note.createdAt);
+      const actions=document.createElement('div');actions.className='dino-local-voice-actions';
+      const share=document.createElement('button');share.type='button';share.textContent='Поделиться';share.addEventListener('click',async()=>{
+        const file=new File([note.blob],`dino-voice-${note.id}.webm`,{type:note.mime});
+        try{if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title:'Голосовая запись Dino Messenger'});else{const a=document.createElement('a');a.href=URL.createObjectURL(note.blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}}
+        catch(e){if(e.name!=='AbortError')alert('Не удалось поделиться записью.');}
+      });
+      const del=document.createElement('button');del.type='button';del.textContent='Удалить';del.addEventListener('click',async()=>{if(confirm('Удалить эту запись с устройства?')){await remove(note.id);render(type);}});
+      actions.append(share,del);row.append(info,audio,actions);panel.appendChild(row);
+    });
+  }
+  window.dinoLocalVoiceSave=save;
+  window.dinoLocalVoiceRender=render;
+  const css=document.createElement('style');
+  css.textContent=`
+    .dino-local-voice-panel{margin:8px 10px 12px;padding:12px;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg,#17221d);color:var(--text-main)}
+    .dino-local-voice-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .dino-local-voice-head small{opacity:.7;font-size:11px}
+    .dino-local-voice-empty{font-size:13px;opacity:.65;padding:8px 2px}
+    .dino-local-voice-item{padding:9px 0;border-top:1px solid var(--border-color);display:grid;gap:6px}
+    .dino-local-voice-info{font-size:11px;opacity:.7}
+    .dino-local-voice-item audio{width:100%;height:38px}
+    .dino-local-voice-actions{display:flex;gap:8px}
+    .dino-local-voice-actions button{border:1px solid var(--border-color);border-radius:9px;padding:7px 10px;background:transparent;color:inherit}
+  `;
+  document.head.appendChild(css);
+  document.addEventListener('DOMContentLoaded',()=>{render('private');render('group');});
+  const obs=new MutationObserver(()=>{render('private');render('group');});
+  obs.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
