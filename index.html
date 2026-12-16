@@ -7979,225 +7979,172 @@
 </script>
 
 
-<script>
-(function(){
-  'use strict';
-  const d=document;
-  const stickerSets={
-    'Динозавры':['🦖','🦕','🥚','🌋','🦴','🐊'],
-    'Коты':['🐱','😺','😹','😻','😼','🙀'],
-    'Мемы':['😂','🤣','💀','🤡','🗿','😭'],
-    'Эмоции':['❤️','🔥','👍','😍','😎','🥳']
-  };
-  let activeRecorder=null, activeChunks=[], activeVoiceButton=null, activeVoiceType=null;
-  const style=d.createElement('style');
-  style.textContent=`
-    .dino-media-tools{display:flex;gap:5px;align-items:center;flex-shrink:0}
-    .dino-sticker-tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
-    .dino-sticker-tabs button,.dino-sticker-grid button{border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);border-radius:12px;padding:8px;cursor:pointer}
-    .dino-sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-    .dino-sticker-grid button{font-size:30px;min-height:62px;animation:dinoStickerFloat 2s ease-in-out infinite}
-    .dino-sticker-grid button:nth-child(2n){animation-delay:.25s}
-    .dino-sticker-message{font-size:56px;line-height:1.25;text-align:center;min-width:76px;animation:dinoStickerPop .55s cubic-bezier(.2,1.7,.4,1)}
-    .dino-voice-bubble{min-width:190px;max-width:min(65vw,320px);font-size:13px}
-    .dino-voice-bubble audio{display:block;width:100%;height:38px;margin-top:7px}
-    @keyframes dinoStickerFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-    @keyframes dinoStickerPop{0%{transform:scale(.3);opacity:.2}70%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
-    .dino-recording{background:#d9344f!important;color:#fff!important;animation:dinoRecordPulse 1s infinite}
-    @keyframes dinoRecordPulse{50%{box-shadow:0 0 0 7px #d9344f33}}
-  `;
-  d.head.appendChild(style);
 
-  function stickerPicker(type){
-    let modal=d.getElementById('dino-sticker-picker');
-    if(!modal){
-      modal=d.createElement('div'); modal.id='dino-sticker-picker'; modal.className='dino-modal hidden';
-      modal.innerHTML='<div class="dino-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2>🧩 Анимированные стикеры</h2><button class="dino-feature-btn" data-close>✕</button></div><div class="dino-sticker-tabs"></div><div class="dino-sticker-grid"></div></div>';
-      modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))modal.classList.add('hidden')});
-      d.body.appendChild(modal);
-    }
-    const tabs=modal.querySelector('.dino-sticker-tabs'), grid=modal.querySelector('.dino-sticker-grid');
-    tabs.innerHTML=''; grid.innerHTML='';
-    function showSet(name){
-      grid.innerHTML='';
-      stickerSets[name].forEach(emoji=>{
-        const b=d.createElement('button'); b.type='button'; b.textContent=emoji;
-        b.addEventListener('click',()=>sendSticker(type,emoji));
-        grid.appendChild(b);
-      });
-    }
-    Object.keys(stickerSets).forEach((name,i)=>{
-      const b=d.createElement('button'); b.type='button'; b.textContent=name;
-      b.addEventListener('click',()=>showSet(name)); tabs.appendChild(b);
-      if(i===0)showSet(name);
-    });
-    modal.classList.remove('hidden');
-  }
-  window.openDinoStickerPicker=stickerPicker;
 
-  function roomPath(type){
-    if(type==='group'){
-      const id=localStorage.getItem('dino_current_group_id') || '';
-      return id ? `groups/${id}/messages` : (window.dinoCurrentRoom?.path||'');
-    }
-    return window.dinoCurrentRoom?.path || '';
-  }
-  async function addMessage(type, payload){
-    const path=roomPath(type);
-    const fb=window.fbMethods, db=window.db;
-    if(!path||!fb||!db)throw new Error('Чат ещё не готов');
-    const tag=localStorage.getItem('app_usertag')||'';
-    const name=localStorage.getItem('app_username')||tag;
-    const avatar=localStorage.getItem('app_avatar')||'🦖';
-    const base={sender:tag,senderName:name,senderAvatar:avatar,time:Date.now(),...payload};
-    await fb.addDoc(fb.collection(db,path),typeof window.normalizeMessagePayload==='function'?window.normalizeMessagePayload(base):base);
-  }
-  async function sendSticker(type,emoji){
-    try{await addMessage(type,{text:'',sticker:emoji});}
-    catch(e){alert('Не удалось отправить стикер. Проверь подключение к чату.');}
-    const m=d.getElementById('dino-sticker-picker'); if(m)m.classList.add('hidden');
-  }
-
-  async function toggleVoice(type,button){
-    if(activeRecorder && activeVoiceButton===button){
-      activeRecorder.stop(); return;
-    }
-    if(activeRecorder){alert('Сначала заверши текущую запись.');return;}
-    if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
-      alert('Запись голоса не поддерживается этим браузером. Открой мессенджер через HTTPS и разреши микрофон.');return;
-    }
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      const recorder=new MediaRecorder(stream);
-      activeRecorder=recorder;activeChunks=[];activeVoiceButton=button;activeVoiceType=type;
-      button.textContent='⏹️';button.classList.add('dino-recording');button.title='Остановить и отправить';
-      recorder.ondataavailable=e=>{if(e.data&&e.data.size)activeChunks.push(e.data)};
-      recorder.onstop=async()=>{
-        const blob=new Blob(activeChunks,{type:recorder.mimeType||'audio/webm'});
-        stream.getTracks().forEach(t=>t.stop());
-        activeRecorder=null;button.textContent='🎙️';button.classList.remove('dino-recording');button.title='Голосовое сообщение';
-        if(blob.size>12*1024*1024){alert('Запись слишком большая. Максимальный размер — 12 МБ.');return;}
-        try{
-          const saved = await window.dinoLocalVoiceSave(blob, type);
-          window.dinoLocalVoiceRender(type);
-          alert('Голосовая запись сохранена на этом устройстве. Firebase Storage не используется.');
-        }catch(e){
-          console.error('Local voice save failed:',e);
-          alert('Не удалось сохранить запись. Проверь свободное место в памяти устройства.');
-        }
-      };
-      recorder.start();
-    }catch(e){alert('Нет доступа к микрофону. Разреши его в настройках браузера.');}
-  }
-  window.toggleDinoVoiceRecording=toggleVoice;
-
-  function install(){
-    ['private','group'].forEach(type=>{
-      const screen=d.getElementById(type==='private'?'private-screen':'group-screen');
-      const bar=screen?.querySelector('.chat-input-bar');
-      if(!bar)return;
-      bar.querySelector('.dino-feature-row')?.remove();
-      if(!bar.querySelector('.dino-media-tools')){
-        const tools=d.createElement('div');tools.className='dino-media-tools';
-        tools.innerHTML='<button type="button" class="dino-feature-btn" title="Анимированные стикеры">🦖</button><button type="button" class="dino-feature-btn" title="Голосовое сообщение">🎙️</button>';
-        tools.children[0].addEventListener('click',()=>stickerPicker(type));
-        tools.children[1].addEventListener('click',()=>toggleVoice(type,tools.children[1]));
-        bar.insertBefore(tools,bar.firstChild);
-      }
-    });
-  }
-  if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',install);else install();
-  const observer=new MutationObserver(install);
-  observer.observe(d.body,{childList:true,subtree:true});
-})();
-</script>
 
 
 <script>
 (function(){
-  'use strict';
-  const DB_NAME='dino_local_voice_notes';
-  const STORE='notes';
-  let dbPromise=null;
-  function openDB(){
-    if(dbPromise)return dbPromise;
-    dbPromise=new Promise((resolve,reject)=>{
-      const req=indexedDB.open(DB_NAME,1);
-      req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE)){const s=db.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});s.createIndex('type','type',{unique:false});}};
-      req.onsuccess=()=>resolve(req.result);
-      req.onerror=()=>reject(req.error||new Error('IndexedDB недоступна'));
+'use strict';
+const d=document, $=id=>d.getElementById(id);
+const sets={
+ 'Динозавры':['🦖','🦕','🥚','🌋','🦴','🐊'],
+ 'Коты':['🐱','😺','😹','😻','😼','🙀'],
+ 'Мемы':['😂','🤣','💀','🤡','🗿','😭'],
+ 'Эмоции':['❤️','🔥','👍','😍','😎','🥳']
+};
+const css=d.createElement('style');
+css.textContent=`
+.dino-new-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.dino-new-tools button,.dino-new-card button,.dino-folder-tabs button{border:1px solid var(--border-color);border-radius:11px;padding:8px 10px;background:var(--card-bg,#17221d);color:var(--text-main);cursor:pointer}
+.dino-sticker-tabs{display:flex;gap:6px;overflow:auto;margin:10px 0}
+.dino-sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dino-sticker-grid button{font-size:30px;min-height:62px;border:1px solid var(--border-color);border-radius:12px;background:var(--card-bg);animation:dinoStickerFloat 2s ease-in-out infinite}
+.dino-sticker-grid button:nth-child(2n){animation-delay:.3s}
+.dino-sticker-message{font-size:56px;line-height:1.2;text-align:center;animation:dinoStickerPop .5s ease-out}
+.dino-new-card{margin:8px 10px;padding:11px;border:1px solid var(--border-color);border-radius:13px;background:var(--card-bg,#17221d);color:var(--text-main)}
+.dino-new-card input,.dino-new-card select{max-width:100%;padding:9px;border-radius:9px;border:1px solid var(--border-color);background:transparent;color:inherit;margin:4px}
+.dino-poll-option{display:block;width:100%;text-align:left;margin:6px 0;padding:9px;border-radius:9px;border:1px solid var(--border-color);background:transparent;color:inherit}
+.dino-poll-bar{height:5px;border-radius:5px;background:#8885;margin-top:5px;overflow:hidden}
+.dino-poll-bar i{display:block;height:100%;background:#35b779}
+.dino-pin-banner{margin:6px 10px;padding:9px 12px;border-left:3px solid #e3b84b;border-radius:8px;background:var(--card-bg,#17221d);color:var(--text-main);font-size:13px}
+.dino-folder-tabs{display:flex;gap:6px;overflow:auto;padding:8px 10px}
+.dino-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#35c879;margin-right:5px}
+@keyframes dinoStickerFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes dinoStickerPop{0%{transform:scale(.3);opacity:.2}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+`;
+d.head.appendChild(css);
+
+function modal(id,title,body){
+ let el=$(id);
+ if(!el){el=d.createElement('div');el.id=id;el.className='dino-modal hidden';
+ el.innerHTML='<div class="dino-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="dino-modal-title"></h2><button class="dino-feature-btn" data-close>✕</button></div><div class="dino-modal-body"></div></div>';
+ el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-close]'))el.classList.add('hidden')});d.body.appendChild(el);}
+ el.querySelector('.dino-modal-title').textContent=title;el.querySelector('.dino-modal-body').innerHTML=body;el.classList.remove('hidden');return el;
+}
+function room(type){return window.dinoCurrentRoom||null;}
+function roomKey(){const r=room();return r?(r.type==='group'?'g:'+r.group?.id:'p:'+r.peer?.tag):'global';}
+function pathFor(type){const r=room();if(!r)return '';if(r.path)return r.path;return '';}
+function stickerPicker(type){
+ const m=modal('dino-sticker-picker','🧩 Анимированные стикеры','<div class="dino-sticker-tabs"></div><div class="dino-sticker-grid"></div>');
+ const tabs=m.querySelector('.dino-sticker-tabs'),grid=m.querySelector('.dino-sticker-grid');
+ function show(name){grid.innerHTML='';sets[name].forEach(emoji=>{const b=d.createElement('button');b.textContent=emoji;b.onclick=async()=>{try{await send(type,emoji)}catch(e){alert('Не удалось отправить стикер. Проверь подключение.')}m.classList.add('hidden')};grid.appendChild(b)})}
+ Object.keys(sets).forEach((name,i)=>{const b=d.createElement('button');b.textContent=name;b.onclick=()=>show(name);tabs.appendChild(b);if(!i)show(name)});
+}
+async function send(type,emoji){
+ const p=pathFor(type),fb=window.fbMethods,db=window.db;if(!p||!fb||!db)throw Error('Chat not ready');
+ const tag=localStorage.getItem('app_usertag')||'',name=localStorage.getItem('app_username')||tag;
+ const base={sender:tag,senderName:name,senderAvatar:localStorage.getItem('app_avatar')||'🦖',time:Date.now(),text:'',sticker:emoji};
+ await fb.addDoc(fb.collection(db,p),typeof window.normalizeMessagePayload==='function'?window.normalizeMessagePayload(base):base);
+}
+function getMessageList(){return $('private-messages-list')&&!$('private-screen')?.classList.contains('hidden')?$('private-messages-list'):$('group-messages-list');}
+function applyWallpaper(){
+ const key='dino_wallpaper_'+roomKey(),value=localStorage.getItem(key)||'';
+ const screen=room()?.type==='group'?$ ('group-screen'):$('private-screen');
+ const list=screen?.querySelector('#group-messages-list,#private-messages-list');
+ if(list){list.style.background=value==='newyear'?'radial-gradient(circle at top,#244b3a,#101b28)':value==='sunset'?'linear-gradient(145deg,#713b63,#e49a67)':value==='ocean'?'linear-gradient(145deg,#063b58,#38a4a8)':value==='lavender'?'linear-gradient(145deg,#594b83,#c29ad9)':value==='plain'?'':'linear-gradient(145deg,#193c32,#182c49)';list.style.backgroundAttachment='local';}
+}
+function wallpaperPicker(){
+ const m=modal('dino-wallpaper-modal','🎨 Обои чата','<p>Выбери фон для этого чата. Он сохранится на этом устройстве.</p><div class="dino-new-tools"><button data-w="plain">Обычный</button><button data-w="ocean">🌊 Океан</button><button data-w="sunset">🌅 Закат</button><button data-w="lavender">💜 Градиент</button><button data-w="newyear">🎄 Новый год</button></div>');
+ m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{localStorage.setItem('dino_wallpaper_'+roomKey(),b.dataset.w);applyWallpaper();m.classList.add('hidden')});
+}
+function pinCurrent(){
+ const list=getMessageList();if(!list)return alert('Открой чат.');
+ const text=prompt('Введи текст важного сообщения для закрепления:');if(!text?.trim())return;
+ localStorage.setItem('dino_pin_'+roomKey(),text.trim());renderPin();
+}
+function renderPin(){
+ const screen=room()?.type==='group'?$ ('group-screen'):$('private-screen');if(!screen)return;
+ let b=screen.querySelector('.dino-pin-banner');const t=localStorage.getItem('dino_pin_'+roomKey());
+ if(!t){b?.remove();return;}if(!b){b=d.createElement('div');b.className='dino-pin-banner';const list=screen.querySelector('#private-messages-list,#group-messages-list');list?.parentElement?.insertBefore(b,list);}
+ if(b)b.textContent='📌 Закреплено: '+t;
+}
+async function createPoll(){
+ const r=room(),fb=window.fbMethods,db=window.db;if(!r||!r.path||!fb||!db)return alert('Сначала открой чат или группу.');
+ if(r.type!=='group')return alert('Опросы доступны в группах.');
+ const question=prompt('Вопрос опроса:');if(!question?.trim())return;
+ const raw=prompt('Варианты через запятую (например: Да, Нет, Не знаю):');if(!raw)return;
+ const options=raw.split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);if(options.length<2)return alert('Нужно минимум два варианта.');
+ try{
+  const pollsPath=r.path.replace(/\/messages\/?$/,'/polls');
+  await fb.addDoc(fb.collection(db,pollsPath),{question:question.trim(),options,votes:{},createdAt:Date.now(),creator:localStorage.getItem('app_usertag')||''});
+  alert('Опрос создан в группе.');
+  loadPolls();
+ }catch(e){alert('Не удалось создать опрос. Проверь правила Firestore.');}
+}
+let pollUnsub=null;
+function loadPolls(){
+ const r=room(),fb=window.fbMethods,db=window.db;if(pollUnsub){pollUnsub();pollUnsub=null;}
+ if(!r||r.type!=='group'||!r.path||!fb||!db)return;
+ const target=$('group-messages-list');if(!target)return;
+ let panel=$('dino-polls-panel');if(!panel){panel=d.createElement('section');panel.id='dino-polls-panel';panel.className='dino-new-card';target.parentElement.insertBefore(panel,target);}
+ try{
+  const p=r.path.replace(/\/messages\/?$/,'/polls');
+  pollUnsub=fb.onSnapshot(fb.query(fb.collection(db,p),fb.orderBy('createdAt','desc')),snap=>{
+   panel.innerHTML='<b>📊 Опросы группы</b>';
+   if(snap.empty){panel.insertAdjacentHTML('beforeend','<p>Пока нет опросов.</p>');return;}
+   snap.forEach(ds=>{
+    const x=ds.data()||{},votes=x.votes||{},count=Object.keys(votes).length,tag=localStorage.getItem('app_usertag')||'';
+    const card=d.createElement('div');card.className='dino-new-card';const h=d.createElement('b');h.textContent=x.question||'Опрос';card.appendChild(h);
+    (x.options||[]).forEach((op,i)=>{
+      const n=Object.values(votes).filter(v=>v===i).length,btn=d.createElement('button');btn.className='dino-poll-option';btn.innerHTML='';
+      const label=d.createElement('span');label.textContent=op+' — '+n+' голосов';btn.appendChild(label);
+      const bar=d.createElement('div');bar.className='dino-poll-bar';const fill=d.createElement('i');fill.style.width=(count?100*n/count:0)+'%';bar.appendChild(fill);btn.appendChild(bar);
+      btn.disabled=!!votes[tag];btn.onclick=async()=>{try{await fb.updateDoc(fb.doc(db,p,ds.id),{['votes.'+tag]:i});}catch(e){alert('Не удалось записать голос. Проверь правила базы данных.')}};card.appendChild(btn);
     });
-    return dbPromise;
-  }
-  async function save(blob,type){
-    const db=await openDB();
-    return new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');
-      const req=tx.objectStore(STORE).add({blob,type,createdAt:Date.now(),mime:blob.type||'audio/webm'});
-      req.onsuccess=()=>resolve(req.result);
-      req.onerror=()=>reject(req.error);
-    });
-  }
-  async function all(type){
-    const db=await openDB();
-    return new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readonly');
-      const req=tx.objectStore(STORE).getAll();
-      req.onsuccess=()=>resolve((req.result||[]).filter(x=>x.type===type).sort((a,b)=>a.createdAt-b.createdAt));
-      req.onerror=()=>reject(req.error);
-    });
-  }
-  async function remove(id){
-    const db=await openDB();
-    return new Promise((resolve,reject)=>{
-      const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(Number(id));
-      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-    });
-  }
-  function fmt(t){return new Date(t).toLocaleString();}
-  function getList(type){
-    const id=type==='group'?'group-messages-list':'private-messages-list';
-    return document.getElementById(id);
-  }
-  async function render(type){
-    const list=getList(type);if(!list)return;
-    let panel=document.getElementById('dino-local-voice-'+type);
-    if(!panel){panel=document.createElement('section');panel.id='dino-local-voice-'+type;panel.className='dino-local-voice-panel';list.parentNode.insertBefore(panel,list);}
-    const notes=await all(type);
-    panel.innerHTML='<div class="dino-local-voice-head"><strong>🎙️ Мои голосовые записи</strong><small>Только на этом устройстве</small></div>';
-    if(!notes.length){panel.insertAdjacentHTML('beforeend','<div class="dino-local-voice-empty">Здесь появятся твои сохранённые записи.</div>');return;}
-    notes.forEach(note=>{
-      const row=document.createElement('div');row.className='dino-local-voice-item';
-      const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=URL.createObjectURL(note.blob);
-      const info=document.createElement('div');info.className='dino-local-voice-info';info.textContent=fmt(note.createdAt);
-      const actions=document.createElement('div');actions.className='dino-local-voice-actions';
-      const share=document.createElement('button');share.type='button';share.textContent='Поделиться';share.addEventListener('click',async()=>{
-        const file=new File([note.blob],`dino-voice-${note.id}.webm`,{type:note.mime});
-        try{if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({files:[file],title:'Голосовая запись Dino Messenger'});else{const a=document.createElement('a');a.href=URL.createObjectURL(note.blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}}
-        catch(e){if(e.name!=='AbortError')alert('Не удалось поделиться записью.');}
-      });
-      const del=document.createElement('button');del.type='button';del.textContent='Удалить';del.addEventListener('click',async()=>{if(confirm('Удалить эту запись с устройства?')){await remove(note.id);render(type);}});
-      actions.append(share,del);row.append(info,audio,actions);panel.appendChild(row);
-    });
-  }
-  window.dinoLocalVoiceSave=save;
-  window.dinoLocalVoiceRender=render;
-  const css=document.createElement('style');
-  css.textContent=`
-    .dino-local-voice-panel{margin:8px 10px 12px;padding:12px;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg,#17221d);color:var(--text-main)}
-    .dino-local-voice-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    .dino-local-voice-head small{opacity:.7;font-size:11px}
-    .dino-local-voice-empty{font-size:13px;opacity:.65;padding:8px 2px}
-    .dino-local-voice-item{padding:9px 0;border-top:1px solid var(--border-color);display:grid;gap:6px}
-    .dino-local-voice-info{font-size:11px;opacity:.7}
-    .dino-local-voice-item audio{width:100%;height:38px}
-    .dino-local-voice-actions{display:flex;gap:8px}
-    .dino-local-voice-actions button{border:1px solid var(--border-color);border-radius:9px;padding:7px 10px;background:transparent;color:inherit}
-  `;
-  document.head.appendChild(css);
-  document.addEventListener('DOMContentLoaded',()=>{render('private');render('group');});
-  const obs=new MutationObserver(()=>{render('private');render('group');});
-  obs.observe(document.body,{childList:true,subtree:true});
+    const small=d.createElement('small');small.textContent=count+' голосов';card.appendChild(small);panel.appendChild(card);
+   });
+  });
+ }catch(e){console.warn('Polls unavailable',e);}
+}
+function statusPanel(){
+ const current=localStorage.getItem('dino_profile_status')||'Онлайн';
+ const m=modal('dino-status-modal','🟢 Статус профиля',`<p>Текущий статус: <b>${current}</b></p><div class="dino-new-tools"><button data-s="Онлайн">🟢 Онлайн</button><button data-s="Не беспокоить">🔕 Не беспокоить</button><button data-s="Занят">⛔ Занят</button><button data-s="Играю">🎮 Играю</button></div>`);
+ m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{localStorage.setItem('dino_profile_status',b.dataset.s);m.classList.add('hidden');alert('Статус сохранён на этом устройстве: '+b.dataset.s)});
+}
+function addToolbar(type){
+ const screen=$(type==='group'?'group-screen':'private-screen'),bar=screen?.querySelector('.chat-input-bar');if(!bar||bar.querySelector('.dino-new-tools'))return;
+ const tools=d.createElement('div');tools.className='dino-new-tools';
+ tools.innerHTML='<button data-sticker title="Анимированные стикеры">🦖</button><button data-wall title="Обои чата">🎨</button><button data-pin title="Закрепить сообщение">📌</button>'+(type==='group'?'<button data-poll title="Создать опрос">📊</button>':'');
+ tools.querySelector('[data-sticker]').onclick=()=>stickerPicker(type);
+ tools.querySelector('[data-wall]').onclick=wallpaperPicker;
+ tools.querySelector('[data-pin]').onclick=pinCurrent;
+ tools.querySelector('[data-poll]')?.addEventListener('click',createPoll);
+ bar.insertBefore(tools,bar.firstChild);
+}
+function addStatusSetting(){
+ const settings=$('settings-screen');if(!settings||$('dino-status-setting'))return;
+ const c=d.createElement('div');c.id='dino-status-setting';c.className='dino-new-card';
+ c.innerHTML='<b>🟢 Статус профиля</b><p style="font-size:12px;opacity:.75">Показывает другим, чем ты занят.</p><button id="dino-status-open">Изменить статус</button>';
+ (settings.querySelector('.settings-content')||settings).appendChild(c);$('dino-status-open').onclick=statusPanel;
+}
+function addFolders(){
+ const chats=$('chats-screen');if(!chats||$('dino-folder-tabs'))return;
+ const tabs=d.createElement('div');tabs.id='dino-folder-tabs';tabs.className='dino-folder-tabs';
+ tabs.innerHTML='<button data-f="all">Все</button><button data-f="friends">👤 Друзья</button><button data-f="groups">👥 Группы</button><button data-f="saved">⭐ Избранное</button>';
+ const search=$('search-users-input')?.parentElement;if(search)search.insertAdjacentElement('afterend',tabs);else chats.prepend(tabs);
+ tabs.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+  const mode=b.dataset.f;localStorage.setItem('dino_chat_folder',mode);
+  const groups=$('dynamic-groups-list'),friends=$('dynamic-users-list');
+  if(groups)groups.style.display=(mode==='friends'||mode==='saved')?'none':'';
+  if(friends)friends.style.display=(mode==='groups'||mode==='saved')?'none':'';
+  const savedItem=chats.querySelector('.chats-list > .chat-item');
+  if(savedItem)savedItem.style.display=(mode==='saved'||mode==='all')?'':'none';
+  tabs.querySelectorAll('button').forEach(x=>x.style.outline=x===b?'2px solid #35b779':'');
+  tabs.dataset.active=mode;
+ });
+ const saved=localStorage.getItem('dino_chat_folder')||'all';tabs.querySelector(`[data-f="${saved}"]`)?.click();
+}
+function install(){
+ addToolbar('private');addToolbar('group');addStatusSetting();addFolders();
+}
+d.addEventListener('DOMContentLoaded',()=>{install();setTimeout(install,900);setTimeout(install,2200);});
+const observer=new MutationObserver(()=>{install();});
+if(d.body)observer.observe(d.body,{childList:true,subtree:true});
+const oldPrivate=window.openPrivateChat;
+if(oldPrivate)window.openPrivateChat=function(){const out=oldPrivate.apply(this,arguments);setTimeout(()=>{applyWallpaper();renderPin();},100);return out;};
+const oldGroup=window.openGroupChat;
+if(oldGroup)window.openGroupChat=function(){const out=oldGroup.apply(this,arguments);setTimeout(()=>{applyWallpaper();renderPin();loadPolls();},150);return out;};
 })();
 </script>
 
