@@ -5385,6 +5385,8 @@
       return [clean1, clean2].sort().join('_vs_');
     }
 
+    window.getPrivateChatId = getPrivateChatId;
+
     function formatTimeShort(ts) {
       if (!ts) return '';
       const d = new Date(ts);
@@ -5621,7 +5623,7 @@
       const myNorm = me ? me.norm : '';
       const reactions = msgData.reactions || {};
       const reactedBy = msgData.reactedBy || {};
-      const emojis = ['🔥', '❤️', '👍'];
+      const emojis = ['🔥', '❤️', '👍', '😂', '😎'];
 
       return emojis.map(emoji => {
         const usersList = Array.isArray(reactedBy[emoji]) ? reactedBy[emoji] : [];
@@ -6639,6 +6641,9 @@
           name: nameVal,
           avatar: emojiVal,
           creator: me ? me.display : '',
+          admins: me ? [me.display] : [],
+          roles: me ? { [normalizeTag(me.display)]: 'owner' } : {},
+          description: '',
           pinnedMessage: null,
           createdAt: Date.now()
         });
@@ -6738,6 +6743,13 @@
     }
 
     function renderGroupMsgInnerHtml(msgId, msg, isOutgoing, readByMap) {
+      if (msg.expiresAt && Number(msg.expiresAt) <= Date.now()) {
+        window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, `groups/${currentGroup.id}/messages`, msgId)).catch(() => {});
+        return '';
+      }
+      if (msg.expiresAt) window.setTimeout(() => {
+        if (currentGroup && window.fbMethods) window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, `groups/${currentGroup.id}/messages`, msgId)).catch(() => {});
+      }, Math.max(0, Number(msg.expiresAt) - Date.now()));
       const avatarHtml = `<div class="msg-avatar">${renderAvatarContent(msg.senderAvatar, '🦖')}</div>`;
       const senderTag = !isOutgoing ? `<span class="message-sender-tag">${escapeHtml(msg.senderName || 'Участник')}</span>` : '';
       const quoteForward = buildReplyAndForwardHtml(msg);
@@ -6795,6 +6807,7 @@
             senderName: myName,
             senderAvatar: myAvatar,
             replyTo: draft,
+            expiresAt: window.dinoMessageTtl ? Date.now() + window.dinoMessageTtl : 0,
             time: Date.now()
           })
         );
@@ -6967,6 +6980,15 @@
     }
 
     function renderPrivateMsgInnerHtml(msgId, msg, isOutgoing, readByMap) {
+      if (msg.expiresAt && Number(msg.expiresAt) <= Date.now()) {
+        const me = getStrictMyTag();
+        if (me && currentChatPeer) window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, `chats/${getPrivateChatId(me.norm, currentChatPeer.tag)}/messages`, msgId)).catch(() => {});
+        return '';
+      }
+      if (msg.expiresAt) window.setTimeout(() => {
+        const me = getStrictMyTag();
+        if (me && currentChatPeer && window.fbMethods) window.fbMethods.deleteDoc(window.fbMethods.doc(window.db, `chats/${getPrivateChatId(me.norm, currentChatPeer.tag)}/messages`, msgId)).catch(() => {});
+      }, Math.max(0, Number(msg.expiresAt) - Date.now()));
       const avatarHtml = `<div class="msg-avatar">${renderAvatarContent(msg.senderAvatar, '🦖')}</div>`;
       const quoteForward = buildReplyAndForwardHtml(msg);
       const footerMeta = isOutgoing ? renderOutgoingMetaHtml('private', msg.time, readByMap) : `<div class="msg-footer-meta"><span>${formatTimeShort(msg.time)}</span></div>`;
@@ -7018,6 +7040,7 @@
             senderAvatar: myAvatar,
             replyTo: draft,
             forwardedFrom: forwardOverride || null,
+            expiresAt: window.dinoMessageTtl ? Date.now() + window.dinoMessageTtl : 0,
             time: Date.now()
           })
         );
@@ -7132,6 +7155,7 @@
             sender: me.display,
             replyTo: draft,
             forwardedFrom: forwardOverride || null,
+            expiresAt: window.dinoMessageTtl ? Date.now() + window.dinoMessageTtl : 0,
             time: Date.now()
           })
         );
@@ -7378,6 +7402,7 @@
             sender: '@dinonews',
             replyTo: draft,
             forwardedFrom: forwardOverride || null,
+            expiresAt: window.dinoMessageTtl ? Date.now() + window.dinoMessageTtl : 0,
             time: Date.now()
           })
         );
@@ -7666,5 +7691,284 @@
         .replace(/\n/g, '\\n');
     }
   </script>
+
+<script>
+(() => {
+  const d = document;
+  const $ = id => d.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const style = d.createElement('style');
+  style.textContent = `
+    .dino-feature-btn{border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);border-radius:11px;padding:7px 9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+    .dino-feature-row{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--card-bg);border-top:1px solid var(--border-color);overflow-x:auto}
+    .dino-modal{position:fixed;inset:0;background:#000a;z-index:8000;display:flex;align-items:center;justify-content:center;padding:16px}
+    .dino-modal.hidden{display:none!important}.dino-sheet{width:min(440px,100%);max-height:88dvh;overflow:auto;background:var(--bg-color);color:var(--text-main);border:1px solid var(--border-color);border-radius:20px;padding:17px;box-shadow:0 18px 60px #0008}
+    .dino-sheet h2{font-size:19px;margin-bottom:12px;color:var(--accent-light)}.dino-sheet p{font-size:13px;color:var(--text-sub);line-height:1.45;margin:7px 0}
+    .dino-sheet input,.dino-sheet textarea,.dino-sheet select{width:100%;margin:6px 0;padding:11px;border:1px solid var(--border-color);border-radius:10px;background:var(--card-bg);color:var(--text-main);font:inherit}
+    .dino-sheet button{margin:4px 3px 4px 0}.dino-primary{background:var(--accent-color)!important;color:white!important;border:0!important;border-radius:11px;padding:10px 14px;font-weight:700}
+    .dino-story-strip{display:flex;gap:12px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--border-color);background:var(--header-bg)}
+    .dino-story{min-width:66px;text-align:center;font-size:11px;color:var(--text-sub);cursor:pointer}
+    .dino-story-ring{width:58px;height:58px;margin:0 auto 4px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6)}
+    .dino-story-ring>div{height:100%;border:2px solid var(--bg-color);border-radius:50%;background:var(--card-bg);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden}
+    .dino-story-ring img{width:100%;height:100%;object-fit:cover}
+    .dino-story-view-media{max-width:100%;max-height:58dvh;object-fit:contain;border-radius:14px}
+    .dino-premium-name{background:linear-gradient(90deg,#f7d774,#ff8bd4,#8bc7ff);background-clip:text;-webkit-background-clip:text;color:transparent;font-weight:900;text-shadow:0 0 12px #f7d77455}
+    .dino-reaction-pop{display:inline-block;animation:dinoReactionPop .42s cubic-bezier(.2,1.7,.4,1)}
+    @keyframes dinoReactionPop{0%{transform:scale(.3) rotate(-18deg);opacity:.2}70%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1);opacity:1}}
+    .dino-expiry-note{font-size:10px;opacity:.8;margin-top:3px}
+    .dino-result{padding:10px;border:1px solid var(--border-color);border-radius:11px;margin:7px 0;background:var(--card-bg);font-size:13px;cursor:pointer}
+    .dino-result small{display:block;color:var(--text-sub);margin-top:4px}
+    #dino-qr-canvas{display:block;margin:12px auto;background:white;padding:10px;border-radius:12px}
+  `;
+  d.head.appendChild(style);
+
+  let ttl = 0;
+  let storyItems = [];
+  let storyUnsub = null;
+  let qrScriptPromise = null;
+
+  function modal(id, title, body) {
+    let el = $(id);
+    if (!el) {
+      el = d.createElement('div'); el.id=id; el.className='dino-modal hidden';
+      el.innerHTML = `<div class="dino-sheet"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 class="dino-modal-title"></h2><button class="dino-feature-btn dino-close">✕</button></div><div class="dino-modal-body"></div></div>`;
+      el.addEventListener('click', e => { if(e.target===el || e.target.closest('.dino-close')) el.classList.add('hidden'); });
+      d.body.appendChild(el);
+    }
+    el.querySelector('.dino-modal-title').textContent=title;
+    el.querySelector('.dino-modal-body').innerHTML=body;
+    el.classList.remove('hidden');
+    return el;
+  }
+  function meTag(){ return localStorage.getItem('app_usertag') || ''; }
+  function myName(){ return localStorage.getItem('app_username') || meTag(); }
+  function currentRoom(){
+    if (window.dinoCurrentRoom) return window.dinoCurrentRoom;
+    return null;
+  }
+  function fbReady(){ return !!(window.db && window.fbMethods); }
+  async function addFeatureControls(){
+    const chats = $('chats-screen');
+    if (chats && !$('dino-story-strip')) {
+      const strip=d.createElement('div'); strip.id='dino-story-strip'; strip.className='dino-story-strip';
+      strip.innerHTML='<div class="dino-story" id="dino-add-story"><div class="dino-story-ring"><div>＋</div></div>Моя история</div><div id="dino-stories-list" style="display:flex;gap:12px"></div>';
+      const search=$('search-users-input')?.parentElement;
+      if(search) search.insertAdjacentElement('afterend',strip);
+      $('dino-add-story').addEventListener('click', createStory);
+    }
+    ['private','group'].forEach(type=>{
+      const bar=$(type==='private'?'private-screen':'group-screen')?.querySelector('.chat-input-bar');
+      if(!bar || bar.querySelector('.dino-feature-row')) return;
+      const row=d.createElement('div'); row.className='dino-feature-row';
+      row.innerHTML=`<button class="dino-feature-btn" data-do="ttl">⏳ Таймер</button><button class="dino-feature-btn" data-do="search">🔎 Поиск</button><button class="dino-feature-btn" data-do="group">👥 Группа</button>`;
+      row.querySelector('[data-do="ttl"]').addEventListener('click', chooseTtl);
+      row.querySelector('[data-do="search"]').addEventListener('click', searchCurrentRoom);
+      row.querySelector('[data-do="group"]').addEventListener('click', ()=> type==='group' ? editGroup() : showQR());
+      bar.parentElement.insertBefore(row,bar);
+    });
+    const groupHeader=$('group-screen')?.querySelector('.room-header');
+    if(groupHeader && !$('dino-group-manage')) {
+      const b=d.createElement('button'); b.id='dino-group-manage'; b.className='dino-feature-btn'; b.textContent='⚙️';
+      b.addEventListener('click',editGroup); groupHeader.appendChild(b);
+    }
+    const privateHeader=$('private-screen')?.querySelector('.room-header');
+    if(privateHeader && !$('dino-qr-shortcut')) {
+      const b=d.createElement('button'); b.id='dino-qr-shortcut'; b.className='dino-feature-btn'; b.textContent='▦';
+      b.title='Мой QR-код'; b.addEventListener('click',showQR); privateHeader.appendChild(b);
+    }
+    const settings=$('settings-screen');
+    if(settings && !$('dino-premium2-card')) {
+      const content=settings.querySelector('.settings-content') || settings;
+      const card=d.createElement('div'); card.id='dino-premium2-card';
+      card.style.cssText='margin:12px;padding:14px;border:1px solid #d6ad4d;border-radius:16px;background:linear-gradient(135deg,#342716,#172b20);color:#fff';
+      card.innerHTML='<div style="font-size:19px;font-weight:900;color:#f6d77a">💎 Dino Premium 2.0</div><p style="font-size:12px;color:#e8d9b7;margin:6px 0">Значки, оформление имени и эффекты профиля.</p><button class="dino-primary" id="dino-premium-open">Открыть оформление</button>';
+      content.prepend(card);
+      $('dino-premium-open').addEventListener('click',premiumPanel);
+    }
+  }
+
+  function chooseTtl(){
+    const el=modal('dino-ttl-modal','⏳ Исчезающие сообщения',`
+      <p>Таймер применяется к новым сообщениям в текущем чате. Сообщения будут удаляться по истечении времени.</p>
+      <select id="dino-ttl-select"><option value="0">Выключено</option><option value="60000">1 минута</option><option value="300000">5 минут</option><option value="3600000">1 час</option><option value="86400000">24 часа</option><option value="604800000">7 дней</option></select>
+      <button class="dino-primary" id="dino-ttl-save">Сохранить</button>`);
+    $('dino-ttl-select').value=String(ttl);
+    $('dino-ttl-save').onclick=()=>{ttl=Number($('dino-ttl-select').value)||0;window.dinoMessageTtl=ttl;localStorage.setItem('dino_message_ttl',String(ttl));el.classList.add('hidden');alert(ttl?'Таймер включён для новых сообщений.':'Таймер выключен.');};
+  }
+
+  async function searchCurrentRoom(){
+    if(!fbReady()) return alert('Подключение к базе ещё не готово.');
+    const room=window.dinoCurrentRoom;
+    if(!room) return alert('Сначала открой личный чат или группу.');
+    const el=modal('dino-search-modal','🔎 Поиск по сообщениям',`
+      <input id="dino-search-q" placeholder="Текст, имя или слово «фото»">
+      <button class="dino-primary" id="dino-search-go">Найти</button><div id="dino-search-results"></div>`);
+    $('dino-search-go').onclick=async()=>{
+      const q=$('dino-search-q').value.trim().toLowerCase(); if(!q)return;
+      const out=$('dino-search-results');out.textContent='Ищу…';
+      try{
+        const col=window.fbMethods.collection(window.db,room.path);
+        const snap=await window.fbMethods.getDocs(col);
+        const hits=[];
+        snap.forEach(docSnap=>{
+          const m=docSnap.data()||{};
+          if(m.expiresAt && Number(m.expiresAt)<=Date.now())return;
+          const plain=d.createElement('div');plain.innerHTML=String(m.text||'');
+          const body=(plain.textContent||'')+' '+(m.senderName||'')+' '+(m.sender||'');
+          const hasImage=plain.querySelector('img,video');
+          if(body.toLowerCase().includes(q)||(q==='фото'&&hasImage)||(q==='видео'&&plain.querySelector('video'))){
+            hits.push({id:docSnap.id,text:body.trim()||'📷 Медиа',time:m.time||0});
+          }
+        });
+        out.innerHTML=hits.length?hits.slice(-60).reverse().map(x=>`<div class="dino-result"><b>${esc(x.text.slice(0,180))}</b><small>${new Date(x.time).toLocaleString()}</small></div>`).join(''):'Ничего не найдено.';
+      }catch(e){out.textContent='Не удалось выполнить поиск. Проверь доступ к сообщениям.';}
+    };
+  }
+
+  async function createStory(){
+    if(!fbReady()) return alert('Подключение к базе ещё не готово.');
+    const input=d.createElement('input');input.type='file';input.accept='image/*,video/*';
+    input.onchange=async()=>{
+      const file=input.files?.[0];if(!file)return;
+      if(file.size>650*1024)return alert('Для истории выбери файл до 650 КБ. Для больших видео понадобится файловое хранилище.');
+      const reader=new FileReader();
+      reader.onload=async()=>{
+        try{
+          const me=meTag();
+          await window.fbMethods.addDoc(window.fbMethods.collection(window.db,'stories'),{
+            owner:me,name:myName(),avatar:localStorage.getItem('app_avatar')||'🦖',
+            media:String(reader.result),mediaType:file.type.startsWith('video/')?'video':'image',
+            createdAt:Date.now(),expiresAt:Date.now()+24*60*60*1000
+          });
+          alert('История опубликована на 24 часа.');
+          loadStories();
+        }catch(e){alert('Не удалось опубликовать историю. Проверь правила базы данных.');}
+      };
+      reader.readAsDataURL(file);
+    };input.click();
+  }
+  async function loadStories(){
+    if(!fbReady())return;
+    try{
+      if(storyUnsub)storyUnsub();
+      const q=window.fbMethods.query(window.fbMethods.collection(window.db,'stories'),window.fbMethods.orderBy('createdAt','desc'));
+      storyUnsub=window.fbMethods.onSnapshot(q,snap=>{
+        const list=$('dino-stories-list');if(!list)return;
+        storyItems=[];
+        snap.forEach(ds=>{const x=ds.data()||{};if(Number(x.expiresAt||0)>Date.now())storyItems.push({id:ds.id,...x});else window.fbMethods.deleteDoc(window.fbMethods.doc(window.db,'stories',ds.id)).catch(()=>{});});
+        list.innerHTML=storyItems.map((s,i)=>`<div class="dino-story" data-story="${i}"><div class="dino-story-ring"><div>${s.mediaType==='video'?'▶':`<img src="${s.media}">`}</div></div>${esc(s.name||s.owner||'История')}</div>`).join('');
+        list.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>viewStory(Number(b.dataset.story)));
+      });
+    }catch(e){console.warn('Stories unavailable',e);}
+  }
+  function viewStory(i){
+    const s=storyItems[i];if(!s)return;
+    const media=s.mediaType==='video'?`<video class="dino-story-view-media" src="${s.media}" controls autoplay playsinline></video>`:`<img class="dino-story-view-media" src="${s.media}">`;
+    const el=modal('dino-story-view','История · '+esc(s.name||s.owner),`${media}<p>История исчезнет автоматически через 24 часа после публикации.</p>`);
+  }
+
+  async function editGroup(){
+    const g=window.dinoCurrentRoom?.type==='group'?window.dinoCurrentRoom.group:null;
+    if(!g)return alert('Открой группу, чтобы изменить её настройки.');
+    const isOwner=normalize(g.creator)===normalize(meTag());
+    const canManage=isOwner || (Array.isArray(g.admins)&&g.admins.some(x=>normalize(x)===normalize(meTag())));
+    const el=modal('dino-group-modal','👥 Управление группой',`
+      <p>Название, описание, аватар и роли участников. Администраторы могут менять оформление группы.</p>
+      <input id="dino-group-name" value="${esc(g.name||'')}" placeholder="Название группы">
+      <input id="dino-group-avatar" value="${esc(g.avatar||'👥')}" placeholder="Эмодзи аватара">
+      <textarea id="dino-group-desc" rows="3" placeholder="Описание группы">${esc(g.description||'')}</textarea>
+      <p>Создатель: ${esc(g.creator||'—')}</p><p>Администраторы: ${esc((g.admins||[]).join(', ')||'—')}</p>
+      ${isOwner?'<input id="dino-group-admin" placeholder="@username нового администратора"><button id="dino-add-admin" class="dino-feature-btn">Добавить администратора</button>':''}
+      <button id="dino-group-save" class="dino-primary" ${canManage?'':'disabled'}>Сохранить</button>`);
+    $('dino-group-save').onclick=async()=>{
+      if(!canManage)return;
+      try{
+        const patch={name:$('dino-group-name').value.trim()||g.name,avatar:$('dino-group-avatar').value.trim()||'👥',description:$('dino-group-desc').value.trim()};
+        await window.fbMethods.updateDoc(window.fbMethods.doc(window.db,'groups',g.id),patch);
+        Object.assign(g,patch);el.classList.add('hidden');
+        const title=$('group-header-name');if(title)title.textContent=g.name;
+        const av=$('group-header-avatar');if(av)av.textContent=g.avatar;
+        alert('Настройки группы сохранены.');
+      }catch(e){alert('Не удалось сохранить. Проверь права доступа.');}
+    };
+    if($('dino-add-admin'))$('dino-add-admin').onclick=async()=>{
+      const tag=$('dino-group-admin').value.trim();if(!tag)return;
+      try{await window.fbMethods.updateDoc(window.fbMethods.doc(window.db,'groups',g.id),{admins:window.fbMethods.arrayUnion(tag),[`roles.${normalize(tag)}`]:'admin'});alert('Администратор добавлен.');}
+      catch(e){alert('Не удалось добавить администратора.');}
+    };
+  }
+  function normalize(s){return String(s||'').replace(/^@/,'').toLowerCase();}
+
+  function loadQrLib(){
+    if(window.QRCode)return Promise.resolve();
+    if(qrScriptPromise)return qrScriptPromise;
+    qrScriptPromise=new Promise((resolve,reject)=>{
+      const s=d.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+      s.onload=resolve;s.onerror=reject;d.head.appendChild(s);
+    });return qrScriptPromise;
+  }
+  async function showQR(){
+    const tag=meTag();if(!tag)return;
+    const value=location.href.split('#')[0].split('?')[0]+'?user='+encodeURIComponent(tag);
+    const el=modal('dino-qr-modal','📱 QR-код профиля',`<p>Покажи этот код другу. Он сможет открыть профиль и найти тебя по юзернейму.</p><div id="dino-qr-canvas"></div><b style="display:block;text-align:center">${esc(tag)}</b><button class="dino-feature-btn" id="dino-qr-copy">Копировать ссылку</button><button class="dino-feature-btn" id="dino-qr-scan">Сканировать QR</button>`);
+    try{await loadQrLib();$('dino-qr-canvas').innerHTML='';new QRCode($('dino-qr-canvas'),{text:value,width:190,height:190,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+    catch(e){$('dino-qr-canvas').textContent=value;}
+    $('dino-qr-copy').onclick=async()=>{try{await navigator.clipboard.writeText(value);alert('Ссылка скопирована.');}catch(e){prompt('Скопируй ссылку',value);}};
+    $('dino-qr-scan').onclick=scanQr;
+  }
+  async function scanQr(){
+    if(!('BarcodeDetector'in window))return alert('Сканирование QR не поддерживается этим браузером. Можно открыть ссылку или ввести юзернейм вручную.');
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      const v=d.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=stream;
+      const el=modal('dino-qr-scan-modal','Сканирование QR',`<video id="dino-qr-video" autoplay playsinline style="width:100%;border-radius:12px"></video><p>Наведи камеру на QR-код профиля.</p>`);
+      $('dino-qr-video').srcObject=stream;
+      const detector=new BarcodeDetector({formats:['qr_code']});
+      const poll=async()=>{if(el.classList.contains('hidden')){stream.getTracks().forEach(t=>t.stop());return;}try{const codes=await detector.detect($('dino-qr-video'));if(codes[0]){stream.getTracks().forEach(t=>t.stop());const u=new URL(codes[0].rawValue);const tag=u.searchParams.get('user');if(tag){el.classList.add('hidden');alert('Найден профиль '+tag+'. Найди его через поиск пользователей.');}}}catch(e){}requestAnimationFrame(poll);};poll();
+    }catch(e){alert('Нет доступа к камере.');}
+  }
+
+  async function premiumPanel(){
+    const tag=meTag();let premium=false;
+    try{const snap=await window.fbMethods.getDoc(window.fbMethods.doc(window.db,'users',tag));premium=!!(snap.exists()&&(snap.data()||{}).premium);}catch(e){}
+    const el=modal('dino-premium2-modal','💎 Dino Premium 2.0',`
+      <p>${premium?'Premium активен на аккаунте.':'Premium пока не активен. Выдать его может администратор.'}</p>
+      <div style="padding:12px;border-radius:14px;background:linear-gradient(120deg,#302516,#203b2a);text-align:center"><div style="font-size:25px" class="dino-premium-name">${esc(myName())} ✦</div><p>Золотой ник · ✨ значок · анимация реакций</p></div>
+      <button class="dino-feature-btn" id="dino-style-gold">Золотое имя</button><button class="dino-feature-btn" id="dino-style-glow">Неоновое имя</button><button class="dino-feature-btn" id="dino-style-default">Обычное имя</button>
+      <p>Покупки и оплата не подключены. Это визуальные настройки демо-версии.</p>`);
+    const apply=async style=>{
+      if(!premium)return alert('Для оформления нужен Premium. Попроси администратора выдать его.');
+      localStorage.setItem('dino_premium_style',style);
+      try{await window.fbMethods.updateDoc(window.fbMethods.doc(window.db,'users',tag),{premiumStyle:style});}catch(e){}
+      alert('Оформление сохранено.');
+    };
+    $('dino-style-gold').onclick=()=>apply('gold');$('dino-style-glow').onclick=()=>apply('glow');$('dino-style-default').onclick=()=>apply('default');
+  }
+
+  // Keep the selected timer across reloads.
+  ttl=Number(localStorage.getItem('dino_message_ttl')||0);window.dinoMessageTtl=ttl;
+  // Track the active room through the existing public navigation functions.
+  const oldPrivate=window.openPrivateChat;
+  if(oldPrivate)window.openPrivateChat=function(peer){window.dinoCurrentRoom={type:'private',peer,path:'chats/'+(window.getPrivateChatId?window.getPrivateChatId(normalize(meTag()),peer.tag):'')+'/messages'};return oldPrivate.apply(this,arguments);};
+  const oldGroup=window.openGroupChat;
+  if(oldGroup)window.openGroupChat=function(group){window.dinoCurrentRoom={type:'group',group,path:`groups/${group.id}/messages`};return oldGroup.apply(this,arguments);};
+
+  d.addEventListener('DOMContentLoaded',()=>{
+    addFeatureControls();
+    // Screens are already in the document; re-check after app initialization.
+    setTimeout(addFeatureControls,800);
+    setTimeout(addFeatureControls,2200);
+    setTimeout(loadStories,1400);
+    const originalRender=window.renderReactionsHtml;
+    // Small visual pop animation for the expanded reaction set.
+    d.addEventListener('click',e=>{const b=e.target.closest('.reaction-badge');if(b){b.classList.remove('dino-reaction-pop');void b.offsetWidth;b.classList.add('dino-reaction-pop');}});
+  });
+  // Support invite links containing a profile tag.
+  const params=new URLSearchParams(location.search);
+  const invitedUser=params.get('user');
+  if(invitedUser){setTimeout(()=>{const s=$('search-users-input');if(s){s.value=invitedUser; s.dispatchEvent(new Event('input',{bubbles:true}));}},1500);}
+})();
+</script>
+
 </body>
 </html>
