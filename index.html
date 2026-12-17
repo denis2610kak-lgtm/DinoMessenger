@@ -7731,7 +7731,6 @@
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const style = d.createElement('style');
   style.textContent = `
-    .dino-feature-btn{border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);border-radius:11px;padding:7px 9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
     .dino-feature-row{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--card-bg);border-top:1px solid var(--border-color);overflow-x:auto}
     .dino-modal{position:fixed;inset:0;background:#000a;z-index:8000;display:flex;align-items:center;justify-content:center;padding:16px}
     .dino-modal.hidden{display:none!important}.dino-sheet{width:min(440px,100%);max-height:88dvh;overflow:auto;background:var(--bg-color);color:var(--text-main);border:1px solid var(--border-color);border-radius:20px;padding:17px;box-shadow:0 18px 60px #0008}
@@ -7789,15 +7788,7 @@
     }
     // The duplicate "Поиск / Группа" quick-action strip from the old layout is removed.
     d.querySelectorAll('.dino-feature-row').forEach(el=>el.remove());
-    ['private','group'].forEach(type=>{
-      const bar=$(type==='private'?'private-screen':'group-screen')?.querySelector('.chat-input-bar');
-      if(!bar || bar.querySelector('.dino-media-tools')) return;
-      const tools=d.createElement('div'); tools.className='dino-media-tools';
-      tools.innerHTML='<button type="button" class="dino-feature-btn" data-stickers title="Анимированные стикеры">🦖</button><button type="button" class="dino-feature-btn" data-voice title="Голосовое сообщение">🎙️</button>';
-      bar.insertBefore(tools,bar.firstChild);
-      tools.querySelector('[data-stickers]').addEventListener('click',()=>openDinoStickerPicker(type));
-      tools.querySelector('[data-voice]').addEventListener('click',()=>toggleDinoVoiceRecording(type,tools.querySelector('[data-voice]')));
-    });
+
     const groupHeader=$('group-screen')?.querySelector('.room-header');
     if(groupHeader && !$('dino-group-manage')) {
       const b=d.createElement('button'); b.id='dino-group-manage'; b.className='dino-feature-btn'; b.textContent='⚙️';
@@ -8007,7 +7998,6 @@ const sets={
 };
 const css=d.createElement('style');
 css.textContent=`
-.dino-new-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
 .dino-new-tools button,.dino-new-card button,.dino-folder-tabs button{border:1px solid var(--border-color);border-radius:11px;padding:8px 10px;background:var(--card-bg,#17221d);color:var(--text-main);cursor:pointer}
 .dino-sticker-tabs{display:flex;gap:6px;overflow:auto;margin:10px 0}
 .dino-sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -8037,93 +8027,6 @@ function modal(id,title,body){
 function room(type){return window.dinoCurrentRoom||null;}
 function roomKey(){const r=room();return r?(r.type==='group'?'g:'+r.group?.id:'p:'+r.peer?.tag):'global';}
 function pathFor(type){const r=room();if(!r)return '';if(r.path)return r.path;return '';}
-function stickerPicker(type){
- const m=modal('dino-sticker-picker','🧩 Анимированные стикеры','<div class="dino-sticker-tabs"></div><div class="dino-sticker-grid"></div>');
- const tabs=m.querySelector('.dino-sticker-tabs'),grid=m.querySelector('.dino-sticker-grid');
- function show(name){grid.innerHTML='';sets[name].forEach(emoji=>{const b=d.createElement('button');b.textContent=emoji;b.onclick=async()=>{try{await send(type,emoji)}catch(e){alert('Не удалось отправить стикер. Проверь подключение.')}m.classList.add('hidden')};grid.appendChild(b)})}
- Object.keys(sets).forEach((name,i)=>{const b=d.createElement('button');b.textContent=name;b.onclick=()=>show(name);tabs.appendChild(b);if(!i)show(name)});
-}
-async function send(type,emoji){
- const p=pathFor(type),fb=window.fbMethods,db=window.db;if(!p||!fb||!db)throw Error('Chat not ready');
- const tag=localStorage.getItem('app_usertag')||'',name=localStorage.getItem('app_username')||tag;
- const base={sender:tag,senderName:name,senderAvatar:localStorage.getItem('app_avatar')||'🦖',time:Date.now(),text:'',sticker:emoji};
- await fb.addDoc(fb.collection(db,p),typeof window.normalizeMessagePayload==='function'?window.normalizeMessagePayload(base):base);
-}
-function getMessageList(){return $('private-messages-list')&&!$('private-screen')?.classList.contains('hidden')?$('private-messages-list'):$('group-messages-list');}
-function applyWallpaper(){
- const key='dino_wallpaper_'+roomKey(),value=localStorage.getItem(key)||'';
- const screen=room()?.type==='group'?$ ('group-screen'):$('private-screen');
- const list=screen?.querySelector('#group-messages-list,#private-messages-list');
- if(list){list.style.background=value==='newyear'?'radial-gradient(circle at top,#244b3a,#101b28)':value==='sunset'?'linear-gradient(145deg,#713b63,#e49a67)':value==='ocean'?'linear-gradient(145deg,#063b58,#38a4a8)':value==='lavender'?'linear-gradient(145deg,#594b83,#c29ad9)':value==='plain'?'':'linear-gradient(145deg,#193c32,#182c49)';list.style.backgroundAttachment='local';}
-}
-function wallpaperPicker(){
- const m=modal('dino-wallpaper-modal','🎨 Обои чата','<p>Выбери фон для этого чата. Он сохранится на этом устройстве.</p><div class="dino-new-tools"><button data-w="plain">Обычный</button><button data-w="ocean">🌊 Океан</button><button data-w="sunset">🌅 Закат</button><button data-w="lavender">💜 Градиент</button><button data-w="newyear">🎄 Новый год</button></div>');
- m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{localStorage.setItem('dino_wallpaper_'+roomKey(),b.dataset.w);applyWallpaper();m.classList.add('hidden')});
-}
-function pinCurrent(){
- const list=getMessageList();if(!list)return alert('Открой чат.');
- const text=prompt('Введи текст важного сообщения для закрепления:');if(!text?.trim())return;
- localStorage.setItem('dino_pin_'+roomKey(),text.trim());renderPin();
-}
-function renderPin(){
- const screen=room()?.type==='group'?$ ('group-screen'):$('private-screen');if(!screen)return;
- let b=screen.querySelector('.dino-pin-banner');const t=localStorage.getItem('dino_pin_'+roomKey());
- if(!t){b?.remove();return;}if(!b){b=d.createElement('div');b.className='dino-pin-banner';const list=screen.querySelector('#private-messages-list,#group-messages-list');list?.parentElement?.insertBefore(b,list);}
- if(b)b.textContent='📌 Закреплено: '+t;
-}
-async function createPoll(){
- const r=room(),fb=window.fbMethods,db=window.db;if(!r||!r.path||!fb||!db)return alert('Сначала открой чат или группу.');
- if(r.type!=='group')return alert('Опросы доступны в группах.');
- const question=prompt('Вопрос опроса:');if(!question?.trim())return;
- const raw=prompt('Варианты через запятую (например: Да, Нет, Не знаю):');if(!raw)return;
- const options=raw.split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);if(options.length<2)return alert('Нужно минимум два варианта.');
- try{
-  const pollsPath=r.path.replace(/\/messages\/?$/,'/polls');
-  await fb.addDoc(fb.collection(db,pollsPath),{question:question.trim(),options,votes:{},createdAt:Date.now(),creator:localStorage.getItem('app_usertag')||''});
-  alert('Опрос создан в группе.');
-  loadPolls();
- }catch(e){alert('Не удалось создать опрос. Проверь правила Firestore.');}
-}
-let pollUnsub=null;
-function loadPolls(){
- const r=room(),fb=window.fbMethods,db=window.db;if(pollUnsub){pollUnsub();pollUnsub=null;}
- if(!r||r.type!=='group'||!r.path||!fb||!db)return;
- const target=$('group-messages-list');if(!target)return;
- let panel=$('dino-polls-panel');if(!panel){panel=d.createElement('section');panel.id='dino-polls-panel';panel.className='dino-new-card';target.parentElement.insertBefore(panel,target);}
- try{
-  const p=r.path.replace(/\/messages\/?$/,'/polls');
-  pollUnsub=fb.onSnapshot(fb.query(fb.collection(db,p),fb.orderBy('createdAt','desc')),snap=>{
-   panel.innerHTML='<b>📊 Опросы группы</b>';
-   if(snap.empty){panel.insertAdjacentHTML('beforeend','<p>Пока нет опросов.</p>');return;}
-   snap.forEach(ds=>{
-    const x=ds.data()||{},votes=x.votes||{},count=Object.keys(votes).length,tag=localStorage.getItem('app_usertag')||'';
-    const card=d.createElement('div');card.className='dino-new-card';const h=d.createElement('b');h.textContent=x.question||'Опрос';card.appendChild(h);
-    (x.options||[]).forEach((op,i)=>{
-      const n=Object.values(votes).filter(v=>v===i).length,btn=d.createElement('button');btn.className='dino-poll-option';btn.innerHTML='';
-      const label=d.createElement('span');label.textContent=op+' — '+n+' голосов';btn.appendChild(label);
-      const bar=d.createElement('div');bar.className='dino-poll-bar';const fill=d.createElement('i');fill.style.width=(count?100*n/count:0)+'%';bar.appendChild(fill);btn.appendChild(bar);
-      btn.disabled=!!votes[tag];btn.onclick=async()=>{try{await fb.updateDoc(fb.doc(db,p,ds.id),{['votes.'+tag]:i});}catch(e){alert('Не удалось записать голос. Проверь правила базы данных.')}};card.appendChild(btn);
-    });
-    const small=d.createElement('small');small.textContent=count+' голосов';card.appendChild(small);panel.appendChild(card);
-   });
-  });
- }catch(e){console.warn('Polls unavailable',e);}
-}
-function statusPanel(){
- const current=localStorage.getItem('dino_profile_status')||'Онлайн';
- const m=modal('dino-status-modal','🟢 Статус профиля',`<p>Текущий статус: <b>${current}</b></p><div class="dino-new-tools"><button data-s="Онлайн">🟢 Онлайн</button><button data-s="Не беспокоить">🔕 Не беспокоить</button><button data-s="Занят">⛔ Занят</button><button data-s="Играю">🎮 Играю</button></div>`);
- m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{localStorage.setItem('dino_profile_status',b.dataset.s);m.classList.add('hidden');alert('Статус сохранён на этом устройстве: '+b.dataset.s)});
-}
-function addToolbar(type){
- const screen=$(type==='group'?'group-screen':'private-screen'),bar=screen?.querySelector('.chat-input-bar');if(!bar||bar.querySelector('.dino-new-tools'))return;
- const tools=d.createElement('div');tools.className='dino-new-tools';
- tools.innerHTML='<button data-sticker title="Анимированные стикеры">🦖</button><button data-wall title="Обои чата">🎨</button><button data-pin title="Закрепить сообщение">📌</button>'+(type==='group'?'<button data-poll title="Создать опрос">📊</button>':'');
- tools.querySelector('[data-sticker]').onclick=()=>stickerPicker(type);
- tools.querySelector('[data-wall]').onclick=wallpaperPicker;
- tools.querySelector('[data-pin]').onclick=pinCurrent;
- tools.querySelector('[data-poll]')?.addEventListener('click',createPoll);
- bar.insertBefore(tools,bar.firstChild);
-}
 function addStatusSetting(){
  const settings=$('settings-screen');if(!settings||$('dino-status-setting'))return;
  const c=d.createElement('div');c.id='dino-status-setting';c.className='dino-new-card';
@@ -8148,7 +8051,7 @@ function addFolders(){
  const saved=localStorage.getItem('dino_chat_folder')||'all';tabs.querySelector(`[data-f="${saved}"]`)?.click();
 }
 function install(){
- addToolbar('private');addToolbar('group');addStatusSetting();addFolders();
+ addStatusSetting();addFolders();
 }
 d.addEventListener('DOMContentLoaded',()=>{install();setTimeout(install,900);setTimeout(install,2200);});
 const observer=new MutationObserver(()=>{install();});
