@@ -2493,7 +2493,14 @@
 .dino-tools-menu-btn{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid var(--border-color);background:var(--bg-color);color:var(--accent-light);font-size:25px;line-height:1;display:flex;align-items:center;justify-content:center}
 .dino-tools-popover{position:absolute;z-index:1200;left:12px;bottom:62px;display:grid;grid-template-columns:1fr 1fr;gap:7px;width:min(270px,calc(100% - 24px));padding:10px;border:1px solid var(--border-color);border-radius:15px;background:var(--card-bg);box-shadow:0 10px 28px rgba(0,0,0,.4)}
 .dino-tools-popover button{min-height:42px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-color);color:var(--text-main);font-size:13px;font-weight:650}
-#dino-video-call-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative;z-index:2}
+
+
+.dino-channel-poll-btn{min-width:40px;height:40px;border:1px solid var(--border-color);border-radius:11px;background:var(--card-bg);color:var(--text-main);font-size:19px}
+.dino-channel-polls{margin:10px 0;padding:12px;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg);color:var(--text-main)}
+.dino-channel-poll{padding:10px 0;border-bottom:1px solid var(--border-color)}
+.dino-channel-poll:last-child{border-bottom:0}
+.dino-channel-poll-option{width:100%;margin:5px 0;padding:9px 11px;text-align:left;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-color);color:var(--text-main)}
+.dino-channel-poll-option:disabled{opacity:.75}
 
 </style>
 
@@ -2757,7 +2764,6 @@
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0;">
-          <button class="private-header-right-icon" id="dino-video-call-btn" type="button" title="Видеозвонок" aria-label="Видеозвонок">📹</button>
           <button class="private-header-right-icon" onclick="openGiftPickerForPeer()" title="Отправить подарок">🎁</button>
           <button class="private-header-right-icon" onclick="openPeerProfileScreen()" title="Профиль">⋮</button>
         </div>
@@ -3003,12 +3009,13 @@
         </div>
 
         <div class="chat-input-bar hidden" id="channel-input-bar">
-          <button class="tool-btn" onclick="toggleStickers('channel')" title="Стикеры">👾</button>
-          <button class="tool-btn" onclick="triggerChannelPhotoPick()" title="Фото из файла">📷</button>
-          <button class="tool-btn" onclick="promptImage('channel')" title="Картинка по ссылке">📎</button>
+          
+          
+          
           <div class="input-wrapper">
             <input type="text" id="channel-message-input" class="chat-input" placeholder="Текст поста или подпись к фото..." autocomplete="off">
           </div>
+          <button class="tool-btn dino-channel-poll-btn" id="dino-channel-poll-btn" type="button" title="Создать опрос">📊</button>
           <button class="action-icon-btn" id="channel-send-btn">➤</button>
         </div>
         
@@ -8176,13 +8183,10 @@ body.dino-theme-neon,body.dino-theme-space,body.dino-theme-minecraft,body.dino-t
 .dino-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .dino-theme-choice{min-height:62px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .dino-theme-choice small{opacity:.72;font-weight:500}
-.dino-call-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#07101c,#142b35);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px}
 .dino-call-overlay video{width:min(100%,520px);max-height:42vh;object-fit:cover;border-radius:18px;background:#000}
-.dino-call-overlay .dino-call-remote{width:min(100%,520px);max-height:44vh}
-.dino-call-controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.dino-call-overlay
 .dino-call-controls button{border:0;border-radius:14px;padding:13px 18px;font-weight:800;background:#263d52;color:white}
 .dino-call-controls .hangup{background:#d9364f}
-.dino-call-hint{font-size:12px;opacity:.75;text-align:center;max-width:420px}
 </style>
 <script id="dino-messenger-v3">
 (() => {
@@ -8268,133 +8272,6 @@ body.dino-theme-neon,body.dino-theme-space,body.dino-theme-minecraft,body.dino-t
     });
   }
 
-  let pc=null, localStream=null, remoteStream=null, activeCallDoc=null, callUnsub=null, candidateUnsubs=[];
-  const rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
-  function stopCandidateListeners(){candidateUnsubs.forEach(fn=>{try{fn()}catch(e){}});candidateUnsubs=[];}
-  function stopCall(){
-    stopCandidateListeners();
-    if(callUnsub){try{callUnsub()}catch(e){}callUnsub=null;}
-    if(pc){try{pc.close()}catch(e){}pc=null;}
-    if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
-    if(remoteStream){remoteStream.getTracks().forEach(t=>t.stop());remoteStream=null;}
-    $('dino-call-overlay')?.remove();activeCallDoc=null;
-  }
-  function callOverlay(title,showLocal=true){
-    $('dino-call-overlay')?.remove();
-    const el=document.createElement('div');el.id='dino-call-overlay';el.className='dino-call-overlay';
-    el.innerHTML=`<h2>${esc(title)}</h2><video class="dino-call-remote" id="dino-call-remote" autoplay playsinline></video>${showLocal?'<video id="dino-call-local" autoplay muted playsinline></video>':''}<div class="dino-call-hint" id="dino-call-status">Подключение…</div><div class="dino-call-controls"><button type="button" id="dino-call-mute">🎙️ Микрофон</button><button type="button" id="dino-call-camera">📷 Камера</button><button type="button" class="hangup" id="dino-call-end">Завершить</button></div>`;
-    document.body.appendChild(el);
-    $('dino-call-end').onclick=async()=>{try{if(activeCallDoc&&fb())await fb().updateDoc(fb().doc(window.db,'dino_calls',activeCallDoc),{status:'ended'});}catch(e){}stopCall();};
-    $('dino-call-mute').onclick=()=>{const t=localStream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$('dino-call-mute').textContent=t.enabled?'🎙️ Микрофон':'🔇 Микрофон выключен';}};
-    $('dino-call-camera').onclick=()=>{const t=localStream?.getVideoTracks()[0];if(t){t.enabled=!t.enabled;$('dino-call-camera').textContent=t.enabled?'📷 Камера':'🚫 Камера выключена';}};
-    return el;
-  }
-  async function getMedia(){
-    if(!navigator.mediaDevices?.getUserMedia) throw new Error('Браузер не поддерживает доступ к камере. Открой сайт по HTTPS.');
-    return navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:'user'}});
-  }
-  function attachPeerEvents(callId,role){
-    pc.ontrack=e=>{
-      if(!remoteStream)remoteStream=new MediaStream();
-      e.streams[0]?.getTracks().forEach(t=>remoteStream.addTrack(t));
-      const v=$('dino-call-remote');if(v){v.srcObject=remoteStream;v.play().catch(()=>{});}
-      if($('dino-call-status'))$('dino-call-status').textContent='Звонок подключён';
-    };
-    pc.onicecandidate=async e=>{
-      if(!e.candidate||!fb())return;
-      try{
-        const col=fb().collection(window.db,'dino_calls',callId,role==='caller'?'callerCandidates':'calleeCandidates');
-        await fb().addDoc(col,e.candidate.toJSON());
-      }catch(err){console.warn('ICE candidate:',err);}
-    };
-  }
-  function listenCandidates(callId,collectionName){
-    if(!fb().onSnapshot)return;
-    const q=fb().collection(window.db,'dino_calls',callId,collectionName);
-    const unsub=fb().onSnapshot(q,snap=>snap.docChanges().forEach(change=>{
-      if(change.type==='added'&&pc){try{pc.addIceCandidate(new RTCIceCandidate(change.doc.data())).catch(()=>{});}catch(e){}}
-    }));
-    candidateUnsubs.push(unsub);
-  }
-  async function startCall(peerTag){
-    if(!fb()||!window.db)return alert('Для видеозвонков нужно подключение Dino Messenger к Firebase.');
-    if(!peerTag)return alert('Не удалось определить собеседника.');
-    if(!fb().addDoc||!fb().doc||!fb().updateDoc||!fb().onSnapshot)return alert('В этой сборке Firebase не хватает функций для видеозвонков.');
-    try{
-      localStream=await getMedia();
-      pc=new RTCPeerConnection(rtcConfig);remoteStream=new MediaStream();
-      localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-      const ref=await fb().addDoc(fb().collection(window.db,'dino_calls'),{
-        from:myTag(),to:peerTag,status:'ringing',createdAt:Date.now()
-      });
-      activeCallDoc=ref.id;callOverlay('Видеозвонок',true);
-      $('dino-call-local').srcObject=localStream;
-      attachPeerEvents(ref.id,'caller');
-      const offer=await pc.createOffer();await pc.setLocalDescription(offer);
-      await fb().updateDoc(fb().doc(window.db,'dino_calls',ref.id),{offer:{type:offer.type,sdp:offer.sdp}});
-      callUnsub=fb().onSnapshot(fb().doc(window.db,'dino_calls',ref.id),async snap=>{
-        const data=snap.data();if(!data)return;
-        if(data.status==='ended'||data.status==='rejected'){stopCall();return;}
-        if(data.answer&&!pc.currentRemoteDescription){
-          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-          listenCandidates(ref.id,'calleeCandidates');
-          if($('dino-call-status'))$('dino-call-status').textContent='Собеседник ответил. Соединяем…';
-        }
-      });
-      listenCandidates(ref.id,'callerCandidates');
-    }catch(e){stopCall();alert('Не удалось начать звонок: '+(e.message||'проверь разрешение камеры и микрофона'));}
-  }
-  async function acceptCall(callId,data){
-    try{
-      localStream=await getMedia();pc=new RTCPeerConnection(rtcConfig);
-      localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-      activeCallDoc=callId;callOverlay('Видеозвонок',true);$('dino-call-local').srcObject=localStream;
-      attachPeerEvents(callId,'callee');
-      await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-      const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
-      await fb().updateDoc(fb().doc(window.db,'dino_calls',callId),{answer:{type:answer.type,sdp:answer.sdp},status:'active'});
-      listenCandidates(callId,'callerCandidates');
-      callUnsub=fb().onSnapshot(fb().doc(window.db,'dino_calls',callId),snap=>{
-        const v=snap.data();if(v?.status==='ended'||v?.status==='rejected')stopCall();
-      });
-      listenCandidates(callId,'calleeCandidates');
-    }catch(e){stopCall();alert('Не удалось принять звонок: '+(e.message||'проверь разрешение камеры и микрофона'));}
-  }
-  function listenIncoming(){
-    if(!fb()?.onSnapshot||!fb()?.query||!fb()?.where||!fb()?.collection||!window.db||!myTag())return;
-    if(window.__dinoIncomingUnsub)return;
-    try{
-      const q=fb().query(fb().collection(window.db,'dino_calls'),fb().where('to','==',myTag()),fb().where('status','in',['ringing']));
-      window.__dinoIncomingUnsub=fb().onSnapshot(q,snap=>{
-        snap.docChanges().forEach(change=>{
-          if(change.type!=='added'||activeCallDoc)return;
-          const data=change.doc.data(),id=change.doc.id;
-          const box=callOverlay('Входящий видеозвонок',false);
-          $('dino-call-remote').style.display='none';
-          $('dino-call-status').textContent='Вам звонит '+(data.from||'пользователь');
-          const controls=$('dino-call-end').parentElement;
-          controls.innerHTML='<button type="button" id="dino-call-accept">Ответить</button><button type="button" class="hangup" id="dino-call-reject">Отклонить</button>';
-          $('dino-call-accept').onclick=()=>acceptCall(id,data);
-          $('dino-call-reject').onclick=async()=>{try{await fb().updateDoc(fb().doc(window.db,'dino_calls',id),{status:'rejected'});}catch(e){}stopCall();};
-          activeCallDoc=id;
-        });
-      });
-    }catch(e){console.warn('Входящие звонки не подключены:',e);}
-  }
-  function getCurrentPeerTag(){
-    try{
-      if(typeof currentChatPeer!=='undefined' && currentChatPeer?.tag) return currentChatPeer.tag;
-    }catch(e){}
-    return window.dinoCurrentRoom?.peer?.tag || window.currentChatPeer?.tag || '';
-  }
-  function installCallButton(){
-    const b=$('dino-video-call-btn');
-    if(b && !b.dataset.bound){
-      b.dataset.bound='1';
-      b.addEventListener('click',()=>startCall(getCurrentPeerTag()));
-    }
-    listenIncoming();
-  }
   function installToolsMenus(){
     ['private','group'].forEach(kind=>{
       const btn=document.querySelector(`[data-dino-tools="${kind}"]`);
@@ -8421,10 +8298,61 @@ body.dino-theme-neon,body.dino-theme-space,body.dino-theme-minecraft,body.dino-t
       });
     });
   }
+
+  let channelPollUnsub=null;
+  function channelPollUser(){return localStorage.getItem('app_usertag')||'';}
+  async function createChannelPoll(){
+    const f=window.fbMethods,db=window.db;
+    if(!f||!db||!f.addDoc||!f.collection)return alert('Опросы требуют подключения Firebase.');
+    const question=prompt('Вопрос опроса для канала:');
+    if(!question||!question.trim())return;
+    const raw=prompt('Варианты ответа через запятую (минимум два):');
+    if(!raw)return;
+    const options=raw.split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);
+    if(options.length<2)return alert('Добавь минимум два варианта.');
+    try{
+      await f.addDoc(f.collection(db,'channel_polls'),{
+        question:question.trim(),options,votes:{},createdAt:Date.now(),creator:channelPollUser()
+      });
+      alert('Опрос опубликован в канале.');
+    }catch(e){alert('Не удалось создать опрос. Проверь права доступа к channel_polls в Firestore.');}
+  }
+  function loadChannelPolls(){
+    const f=window.fbMethods,db=window.db,target=$('channel-messages-list');
+    if(!f||!db||!target||!f.collection||!f.onSnapshot)return;
+    if(channelPollUnsub){channelPollUnsub();channelPollUnsub=null;}
+    let panel=$('dino-channel-polls');
+    if(!panel){panel=document.createElement('section');panel.id='dino-channel-polls';panel.className='dino-channel-polls';target.parentElement.insertBefore(panel,target);}
+    try{
+      channelPollUnsub=f.onSnapshot(f.collection(db,'channel_polls'),snap=>{
+        const docs=[];snap.forEach(d=>docs.push({id:d.id,...d.data()}));
+        docs.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+        panel.innerHTML=docs.length?'<b>📊 Опросы канала</b>'+docs.map(p=>{
+          const votes=p.votes||{},total=Object.keys(votes).length,mine=votes[channelPollUser()];
+          return '<div class="dino-channel-poll"><b>'+esc(p.question)+'</b><div style="font-size:11px;opacity:.7;margin:4px 0">'+total+' голосов</div>'+
+            (p.options||[]).map((opt,i)=>{
+              const count=Object.values(votes).filter(v=>v===i).length,pct=total?Math.round(count/total*100):0;
+              return '<button class="dino-channel-poll-option" data-poll="'+esc(p.id)+'" data-option="'+i+'" '+(mine!==undefined?'disabled':'')+'>'+esc(opt)+(mine!==undefined?' — '+pct+'% ('+count+')':'')+'</button>';
+            }).join('')+'</div>';
+        }).join(''):'';
+        panel.querySelectorAll('[data-poll]').forEach(btn=>btn.onclick=async()=>{
+          const user=channelPollUser();if(!user)return alert('Сначала войди в аккаунт.');
+          if(!f.updateDoc||!f.doc)return alert('Голосование сейчас недоступно.');
+          try{await f.updateDoc(f.doc(db,'channel_polls',btn.dataset.poll),{['votes.'+user]:Number(btn.dataset.option)});}
+          catch(e){alert('Не удалось сохранить голос. Проверь правила Firestore.');}
+        });
+      },e=>console.warn('Channel polls:',e));
+    }catch(e){console.warn('Channel polls:',e);}
+  }
+  function installChannelPollButton(){
+    const b=$('dino-channel-poll-btn');
+    if(b&&!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',createChannelPoll);}
+    loadChannelPolls();
+  }
   function init(){
-    installThemes();enableLiveAvatars();installCallButton();installToolsMenus();
+    installThemes();enableLiveAvatars();installToolsMenus();installChannelPollButton();
     enhanceReplies();
-    const mo=new MutationObserver(()=>{enableLiveAvatars();installCallButton();installToolsMenus();enhanceReplies();});
+    const mo=new MutationObserver(()=>{enableLiveAvatars();installToolsMenus();installChannelPollButton();enhanceReplies();});
     mo.observe(document.body,{childList:true,subtree:true});
     // Повторная попытка после входа в аккаунт.
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)listenIncoming();});
