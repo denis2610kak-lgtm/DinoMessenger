@@ -2489,7 +2489,13 @@
       }
     }
 
-  </style>
+  
+.dino-tools-menu-btn{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid var(--border-color);background:var(--bg-color);color:var(--accent-light);font-size:25px;line-height:1;display:flex;align-items:center;justify-content:center}
+.dino-tools-popover{position:absolute;z-index:1200;left:12px;bottom:62px;display:grid;grid-template-columns:1fr 1fr;gap:7px;width:min(270px,calc(100% - 24px));padding:10px;border:1px solid var(--border-color);border-radius:15px;background:var(--card-bg);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.dino-tools-popover button{min-height:42px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-color);color:var(--text-main);font-size:13px;font-weight:650}
+#dino-video-call-btn{display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative;z-index:2}
+
+</style>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -2751,6 +2757,7 @@
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button class="private-header-right-icon" id="dino-video-call-btn" type="button" title="Видеозвонок" aria-label="Видеозвонок">📹</button>
           <button class="private-header-right-icon" onclick="openGiftPickerForPeer()" title="Отправить подарок">🎁</button>
           <button class="private-header-right-icon" onclick="openPeerProfileScreen()" title="Профиль">⋮</button>
         </div>
@@ -2770,8 +2777,7 @@
         </div>
 
         <div class="chat-input-bar">
-          <button class="tool-btn" onclick="toggleStickers('private')" title="Стикеры">👾</button>
-          <button class="tool-btn" onclick="promptImage('private')" title="Картинка">📎</button>
+          <button class="tool-btn dino-tools-menu-btn" type="button" data-dino-tools="private" aria-label="Вложения и стикеры" title="Вложения и стикеры">＋</button>
           <div class="input-wrapper">
             <input type="text" id="private-message-input" class="chat-input" placeholder="Сообщение..." autocomplete="off">
           </div>
@@ -2948,8 +2954,7 @@
         </div>
 
         <div class="chat-input-bar">
-          <button class="tool-btn" onclick="toggleStickers('group')" title="Стикеры">👾</button>
-          <button class="tool-btn" onclick="promptImage('group')" title="Картинка">📎</button>
+          <button class="tool-btn dino-tools-menu-btn" type="button" data-dino-tools="group" aria-label="Вложения и стикеры" title="Вложения и стикеры">＋</button>
           <div class="input-wrapper">
             <input type="text" id="group-message-input" class="chat-input" placeholder="Сообщение в группу..." autocomplete="off">
           </div>
@@ -8376,19 +8381,50 @@ body.dino-theme-neon,body.dino-theme-space,body.dino-theme-minecraft,body.dino-t
       });
     }catch(e){console.warn('Входящие звонки не подключены:',e);}
   }
+  function getCurrentPeerTag(){
+    try{
+      if(typeof currentChatPeer!=='undefined' && currentChatPeer?.tag) return currentChatPeer.tag;
+    }catch(e){}
+    return window.dinoCurrentRoom?.peer?.tag || window.currentChatPeer?.tag || '';
+  }
   function installCallButton(){
-    const header=$('private-screen')?.querySelector('.room-header');
-    if(header&&!$('dino-video-call-btn')){
-      const b=document.createElement('button');b.id='dino-video-call-btn';b.className='dino-feature-btn';b.type='button';b.textContent='📹';b.title='Видеозвонок';
-      b.addEventListener('click',()=>{const peer=window.dinoCurrentRoom?.peer?.tag||window.currentChatPeer?.tag||'';startCall(peer);});
-      header.appendChild(b);
+    const b=$('dino-video-call-btn');
+    if(b && !b.dataset.bound){
+      b.dataset.bound='1';
+      b.addEventListener('click',()=>startCall(getCurrentPeerTag()));
     }
     listenIncoming();
   }
+  function installToolsMenus(){
+    ['private','group'].forEach(kind=>{
+      const btn=document.querySelector(`[data-dino-tools="${kind}"]`);
+      const screen=$(kind==='private'?'private-screen':'group-screen');
+      if(!btn||!screen||btn.dataset.bound) return;
+      btn.dataset.bound='1';
+      btn.addEventListener('click',()=>{
+        const container=screen.querySelector('.channel-screen-container');
+        if(!container)return;
+        let pop=container.querySelector('.dino-tools-popover');
+        if(pop){pop.remove();return;}
+        document.querySelectorAll('.dino-tools-popover').forEach(x=>x.remove());
+        pop=document.createElement('div');pop.className='dino-tools-popover';
+        pop.innerHTML=`<button type="button" data-action="stickers">👾 Стикеры</button><button type="button" data-action="image">📎 Картинка</button><button type="button" data-action="photo">🖼️ Фото</button><button type="button" data-action="close">✕ Закрыть</button>`;
+        container.appendChild(pop);
+        pop.addEventListener('click',e=>{
+          const action=e.target.closest('button')?.dataset.action;
+          if(!action)return;
+          pop.remove();
+          if(action==='stickers')window.toggleStickers?.(kind);
+          if(action==='image')window.promptImage?.(kind);
+          if(action==='photo')window.triggerChannelPhotoPick?.();
+        });
+      });
+    });
+  }
   function init(){
-    installThemes();enableLiveAvatars();installCallButton();
+    installThemes();enableLiveAvatars();installCallButton();installToolsMenus();
     enhanceReplies();
-    const mo=new MutationObserver(()=>{enableLiveAvatars();installCallButton();enhanceReplies();});
+    const mo=new MutationObserver(()=>{enableLiveAvatars();installCallButton();installToolsMenus();enhanceReplies();});
     mo.observe(document.body,{childList:true,subtree:true});
     // Повторная попытка после входа в аккаунт.
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)listenIncoming();});
