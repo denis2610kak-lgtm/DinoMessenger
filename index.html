@@ -2489,11 +2489,6 @@
       }
     }
 
-  
-.dino-tools-menu-btn{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid var(--border-color);background:var(--bg-color);color:var(--accent-light);font-size:25px;line-height:1;display:flex;align-items:center;justify-content:center}
-.dino-tools-popover{position:absolute;z-index:1200;left:12px;bottom:62px;display:grid;grid-template-columns:1fr 1fr;gap:7px;width:min(270px,calc(100% - 24px));padding:10px;border:1px solid var(--border-color);border-radius:15px;background:var(--card-bg);box-shadow:0 10px 28px rgba(0,0,0,.4)}
-.dino-tools-popover button{min-height:42px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-color);color:var(--text-main);font-size:13px;font-weight:650}
-
 
 .dino-channel-poll-btn{min-width:40px;height:40px;border:1px solid var(--border-color);border-radius:11px;background:var(--card-bg);color:var(--text-main);font-size:19px}
 .dino-channel-polls{margin:10px 0;padding:12px;border:1px solid var(--border-color);border-radius:14px;background:var(--card-bg);color:var(--text-main)}
@@ -2501,6 +2496,12 @@
 .dino-channel-poll:last-child{border-bottom:0}
 .dino-channel-poll-option{width:100%;margin:5px 0;padding:9px 11px;text-align:left;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-color);color:var(--text-main)}
 .dino-channel-poll-option:disabled{opacity:.75}
+
+
+.dino-composer-tools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.dino-composer-tool{width:40px;height:40px;min-width:40px;padding:0;border-radius:12px;font-size:20px;display:flex;align-items:center;justify-content:center}
+.dino-channel-photo-btn{width:40px;height:40px;min-width:40px;border:1px solid var(--border-color);border-radius:11px;background:var(--card-bg);color:var(--text-main);font-size:18px}
+@media(max-width:420px){.dino-composer-tools{gap:4px}.dino-composer-tool{width:34px;height:38px;min-width:34px;font-size:18px}.chat-input-bar{gap:5px}}
 
 </style>
 
@@ -2527,6 +2528,7 @@
 
   <input type="file" id="avatar-file-input" accept="image/*" class="hidden">
   <input type="file" id="channel-photo-file-input" accept="image/*" class="hidden">
+  <input type="file" id="dino-chat-photo-file-input" accept="image/*" class="hidden">
 
   <!-- РЕДАКТОР ФОТО В СТИЛЕ TELEGRAM -->
   <div id="tg-photo-editor" class="tg-editor-overlay hidden">
@@ -2783,7 +2785,11 @@
         </div>
 
         <div class="chat-input-bar">
-          <button class="tool-btn dino-tools-menu-btn" type="button" data-dino-tools="private" aria-label="Вложения и стикеры" title="Вложения и стикеры">＋</button>
+          <div class="dino-composer-tools">
+            <button class="tool-btn dino-composer-tool" type="button" onclick="toggleStickers('private')" title="Стикеры" aria-label="Стикеры">👾</button>
+            <button class="tool-btn dino-composer-tool" type="button" onclick="triggerChatPhotoPick('private')" title="Фото" aria-label="Фото">📷</button>
+            <button class="tool-btn dino-composer-tool" type="button" onclick="promptImage('private')" title="Картинка по ссылке" aria-label="Картинка">🖼️</button>
+          </div>
           <div class="input-wrapper">
             <input type="text" id="private-message-input" class="chat-input" placeholder="Сообщение..." autocomplete="off">
           </div>
@@ -2960,7 +2966,11 @@
         </div>
 
         <div class="chat-input-bar">
-          <button class="tool-btn dino-tools-menu-btn" type="button" data-dino-tools="group" aria-label="Вложения и стикеры" title="Вложения и стикеры">＋</button>
+          <div class="dino-composer-tools">
+            <button class="tool-btn dino-composer-tool" type="button" onclick="toggleStickers('group')" title="Стикеры" aria-label="Стикеры">👾</button>
+            <button class="tool-btn dino-composer-tool" type="button" onclick="triggerChatPhotoPick('group')" title="Фото" aria-label="Фото">📷</button>
+            <button class="tool-btn dino-composer-tool" type="button" onclick="promptImage('group')" title="Картинка по ссылке" aria-label="Картинка">🖼️</button>
+          </div>
           <div class="input-wrapper">
             <input type="text" id="group-message-input" class="chat-input" placeholder="Сообщение в группу..." autocomplete="off">
           </div>
@@ -3015,6 +3025,7 @@
           <div class="input-wrapper">
             <input type="text" id="channel-message-input" class="chat-input" placeholder="Текст поста или подпись к фото..." autocomplete="off">
           </div>
+          <button class="tool-btn dino-channel-photo-btn" id="dino-channel-photo-btn" type="button" title="Добавить фото в канал">📷</button>
           <button class="tool-btn dino-channel-poll-btn" id="dino-channel-poll-btn" type="button" title="Создать опрос">📊</button>
           <button class="action-icon-btn" id="channel-send-btn">➤</button>
         </div>
@@ -8175,33 +8186,55 @@ body.dino-theme-neon,body.dino-theme-space,body.dino-theme-minecraft,body.dino-t
     });
   }
 
-  function installToolsMenus(){
-    ['private','group'].forEach(kind=>{
-      const btn=document.querySelector(`[data-dino-tools="${kind}"]`);
-      const screen=$(kind==='private'?'private-screen':'group-screen');
-      if(!btn||!screen||btn.dataset.bound) return;
-      btn.dataset.bound='1';
-      btn.addEventListener('click',()=>{
-        const container=screen.querySelector('.channel-screen-container');
-        if(!container)return;
-        let pop=container.querySelector('.dino-tools-popover');
-        if(pop){pop.remove();return;}
-        document.querySelectorAll('.dino-tools-popover').forEach(x=>x.remove());
-        pop=document.createElement('div');pop.className='dino-tools-popover';
-        pop.innerHTML=`<button type="button" data-action="stickers">👾 Стикеры</button><button type="button" data-action="image">📎 Картинка</button><button type="button" data-action="photo">🖼️ Фото</button><button type="button" data-action="close">✕ Закрыть</button>`;
-        container.appendChild(pop);
-        pop.addEventListener('click',e=>{
-          const action=e.target.closest('button')?.dataset.action;
-          if(!action)return;
-          pop.remove();
-          if(action==='stickers')window.toggleStickers?.(kind);
-          if(action==='image')window.promptImage?.(kind);
-          if(action==='photo')window.triggerChannelPhotoPick?.();
-        });
-      });
+
+  let pendingChatPhotoType=null;
+  window.triggerChatPhotoPick=function(type){
+    if(type!=='private'&&type!=='group')return;
+    pendingChatPhotoType=type;
+    const picker=$('dino-chat-photo-file-input');
+    if(picker)picker.click();
+  };
+  function compressChatPhoto(file){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=reject;
+      reader.onload=ev=>{
+        const img=new Image();
+        img.onerror=reject;
+        img.onload=()=>{
+          let w=img.width,h=img.height,max=1280;
+          if(w>max||h>max){if(w>=h){h=Math.round(h*max/w);w=max;}else{w=Math.round(w*max/h);h=max;}}
+          const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+          canvas.getContext('2d').drawImage(img,0,0,w,h);
+          resolve(canvas.toDataURL('image/jpeg',0.78));
+        };
+        img.src=ev.target.result;
+      };
+      reader.readAsDataURL(file);
     });
   }
-
+  function installChatPhotoPicker(){
+    const picker=$('dino-chat-photo-file-input');
+    if(!picker||picker.dataset.bound)return;
+    picker.dataset.bound='1';
+    picker.addEventListener('change',async()=>{
+      const file=picker.files?.[0],type=pendingChatPhotoType;
+      picker.value='';
+      if(!file||!type)return;
+      if(!file.type.startsWith('image/'))return alert('Выбери файл изображения.');
+      try{
+        const data=await compressChatPhoto(file);
+        const body='<img src="'+data+'" alt="Фото" style="max-width:100%;height:auto;border-radius:12px">';
+        if(type==='private')await window.sendPrivateContent(body);
+        else if(type==='group')await window.sendGroupMessageContent?.(body);
+      }catch(e){alert('Не удалось подготовить фото. Попробуй изображение меньшего размера.');}
+      pendingChatPhotoType=null;
+    });
+  }
+  function installChannelPhotoButton(){
+    const b=$('dino-channel-photo-btn');
+    if(b&&!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',()=>window.triggerChannelPhotoPick?.());}
+  }
   let channelPollUnsub=null;
   function channelPollUser(){return localStorage.getItem('app_usertag')||'';}
   async function createChannelPoll(){
@@ -8253,9 +8286,9 @@ body.dino-theme-neon,body.dino-theme-space,body.dino-theme-minecraft,body.dino-t
     loadChannelPolls();
   }
   function init(){
-    installThemes();enableLiveAvatars();installToolsMenus();installChannelPollButton();
+    installThemes();enableLiveAvatars();installChatPhotoPicker();installChannelPhotoButton();installChannelPollButton();
     enhanceReplies();
-    const mo=new MutationObserver(()=>{enableLiveAvatars();installToolsMenus();installChannelPollButton();enhanceReplies();});
+    const mo=new MutationObserver(()=>{enableLiveAvatars();installChatPhotoPicker();installChannelPhotoButton();installChannelPollButton();enhanceReplies();});
     mo.observe(document.body,{childList:true,subtree:true});
     // Повторная попытка после входа в аккаунт.
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)listenIncoming();});
