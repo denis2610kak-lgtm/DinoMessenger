@@ -2523,6 +2523,19 @@
     window.db = db;
     window.fbMethods = { doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, updateDoc, getDocs, arrayUnion, arrayRemove, serverTimestamp };
   </script>
+
+<style>
+.dino-translate-btn,.dino-group-manage-btn{border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);border-radius:9px;padding:5px 9px;font-size:12px;margin:6px 4px 0 0}
+.dino-translation{margin-top:7px;padding:8px 10px;border-left:3px solid #35b8a5;background:var(--bg-color);border-radius:7px;font-size:13px;white-space:pre-wrap}
+.dino-group-modal{position:fixed;inset:0;z-index:10050;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
+.dino-group-modal.hidden{display:none}
+.dino-group-panel{width:min(440px,100%);max-height:85vh;overflow:auto;background:var(--card-bg);color:var(--text-main);border:1px solid var(--border-color);border-radius:18px;padding:17px}
+.dino-group-panel input,.dino-group-panel textarea,.dino-group-panel select{width:100%;margin:6px 0 12px;padding:10px;border-radius:9px;border:1px solid var(--border-color);background:var(--bg-color);color:var(--text-main)}
+.dino-group-member{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border-color)}
+.dino-group-member select{width:130px;margin:0 0 0 auto}
+.dino-group-action{padding:9px 12px;border:0;border-radius:9px;background:var(--accent-color,#3688ff);color:white;margin:5px 5px 5px 0}
+</style>
+
 </head>
 <body class="theme-normal">
 
@@ -6720,6 +6733,7 @@
 
     window.openGroupChat = function(groupObj) {
       currentGroup = groupObj;
+      window.currentGroup = groupObj;
       currentChatPeer = null;
       saveJoinedGroupId(groupObj.id);
       subscribeToGroupPreview(groupObj.id);
@@ -6811,6 +6825,7 @@
         <div class="message" data-menu-text="${escapeHtml(getCleanMessageSourceText(msg.text || ''))}" data-menu-sender="${escapeHtml(msg.senderName || 'Участник')}" data-menu-can-edit="${isOutgoing ? 'true' : 'false'}" onclick="openMsgMenu('group', '${escapeHtml(msgId)}', this)">
           ${senderTag}
           ${quoteForward}
+          <button type="button" class="dino-translate-btn" onclick="event.stopPropagation();dinoTranslateMessage(this, ${escapeHtml(JSON.stringify(msg.text || ''))})">🌐 Перевести</button>
           <div>${(msg.voiceUrl || msg.voiceData) ? `<div class="dino-voice-bubble">🎙️ Голосовое сообщение<audio controls preload="metadata" src="${msg.voiceUrl || msg.voiceData}"></audio></div>` : (msg.sticker ? `<div class="dino-sticker-message" aria-label="Стикер">${msg.sticker}</div>` : renderMessageBodyHtml(msg.text))}</div>
           ${footerMeta}
           <div class="reactions-row">${renderReactionsHtml('group', msgId, msg)}</div>
@@ -6824,6 +6839,7 @@
       clearReplyDraft('group');
       setTypingState('group', currentGroup ? currentGroup.id : '', false);
       currentGroup = null;
+      window.currentGroup = null;
       showScreen(document.getElementById('chats-screen'));
       renderAllListsFromCache();
     });
@@ -8287,6 +8303,83 @@ body.dino-theme-neon,body.dino-theme-space,body.dino-theme-minecraft,body.dino-t
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)listenIncoming();});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+
+<script>
+(function(){
+ const langs=[['ru','Русский'],['en','English'],['uk','Українська'],['kk','Қазақша'],['de','Deutsch'],['fr','Français'],['es','Español']];
+ window.dinoTranslateMessage=async function(btn,raw){
+   const text=String(raw||'').trim(); if(!text){alert('В этом сообщении нет текста для перевода.');return;}
+   const old=btn.textContent;btn.disabled=true;btn.textContent='Перевожу…';
+   try{
+     const target=localStorage.getItem('dino_translate_lang')||'ru';
+     const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,450))+'&langpair=auto|'+encodeURIComponent(target);
+     const res=await fetch(url);if(!res.ok)throw new Error('translation');const data=await res.json();
+     const translated=data&&data.responseData&&data.responseData.translatedText;
+     if(!translated)throw new Error('empty');
+     let box=btn.parentElement.querySelector('.dino-translation');
+     if(!box){box=document.createElement('div');box.className='dino-translation';btn.parentElement.appendChild(box);}
+     box.textContent='🌐 '+translated;btn.textContent='Скрыть перевод';
+     btn.onclick=function(e){e.stopPropagation();box.hidden=!box.hidden;};
+   }catch(e){alert('Не удалось перевести. Проверь интернет и попробуй ещё раз.');btn.textContent=old;}
+   finally{btn.disabled=false;}
+ };
+ function currentUser(){
+   try{return (typeof getStrictMyTag==='function'&&getStrictMyTag())?.display||localStorage.getItem('app_username')||'';}catch(e){return localStorage.getItem('app_username')||'';}
+ }
+ function norm(s){return String(s||'').replace(/^@/,'').toLowerCase();}
+ function isManager(g){
+   const me=norm(currentUser()), roles=g.roles||{};
+   return !!me&&(norm(g.creator)===me||norm(g.owner)===me||norm((g.admins||[]).find(x=>norm(x)===me))===me||['owner','admin','moderator'].includes(roles[me]));
+ }
+ async function openManager(){
+   const g=window.currentGroup||null;if(!g||!g.id)return;
+   let fresh={...g};
+   try{
+     const ref=window.fbMethods.doc(window.db,'groups',g.id), snap=await window.fbMethods.getDoc(ref);
+     if(snap.exists())fresh={...fresh,...snap.data()};
+   }catch(e){}
+   const manager=isManager(fresh);
+   const modal=document.getElementById('dino-group-modal');modal.classList.remove('hidden');
+   const title=document.getElementById('dino-group-title');title.textContent='Управление группой · '+(fresh.name||'Группа');
+   const body=document.getElementById('dino-group-body');body.innerHTML='';
+   const addField=(label,value,tag)=>{const l=document.createElement('label');l.textContent=label;body.appendChild(l);const el=document.createElement(tag);el.value=value||'';if(tag==='textarea')el.rows=3;body.appendChild(el);return el;};
+   const rules=addField('Правила группы',fresh.rules||'','textarea');rules.placeholder='Например: уважайте участников…';
+   const desc=addField('Описание группы',fresh.description||'','textarea');
+   const langLabel=document.createElement('label');langLabel.textContent='Язык перевода сообщений';body.appendChild(langLabel);
+   const lang=document.createElement('select');langs.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;lang.appendChild(o);});lang.value=localStorage.getItem('dino_translate_lang')||'ru';body.appendChild(lang);
+   lang.onchange=()=>localStorage.setItem('dino_translate_lang',lang.value);
+   const memberTitle=document.createElement('h4');memberTitle.textContent='Роли участников';memberTitle.style.margin='16px 0 6px';body.appendChild(memberTitle);
+   const names=new Map();(window.groupPreviews&&window.groupPreviews[fresh.id]&&window.groupPreviews[fresh.id].members||[]).forEach(x=>names.set(norm(x),x));
+   (fresh.members||[]).forEach(x=>names.set(norm(x),x));
+   (fresh.admins||[]).forEach(x=>names.set(norm(x),x));
+   if(fresh.creator)names.set(norm(fresh.creator),fresh.creator);
+   const roles=fresh.roles||{};
+   if(!names.size){const p=document.createElement('p');p.textContent='Список участников пока недоступен. Роли можно назначать участникам, когда их список будет сохранён в Firebase.';body.appendChild(p);}
+   names.forEach((name,key)=>{
+     const row=document.createElement('div');row.className='dino-group-member';const span=document.createElement('span');span.textContent='👤 '+name;row.appendChild(span);
+     const sel=document.createElement('select');[['member','Участник'],['moderator','Модератор'],['admin','Администратор'],['owner','Владелец']].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;sel.appendChild(o);});
+     sel.value=roles[key]|| (norm(fresh.creator)===key?'owner':(fresh.admins||[]).some(x=>norm(x)===key)?'admin':'member');sel.disabled=!manager||norm(fresh.creator)===key;row.appendChild(sel);sel.dataset.user=key;body.appendChild(row);
+   });
+   const save=document.getElementById('dino-group-save');save.style.display=manager?'inline-block':'none';
+   save.onclick=async()=>{
+     const updatedRoles={...(fresh.roles||{})};body.querySelectorAll('.dino-group-member select').forEach(s=>updatedRoles[s.dataset.user]=s.value);
+     const admins=Object.keys(updatedRoles).filter(k=>['owner','admin'].includes(updatedRoles[k]));
+     try{
+       await window.fbMethods.updateDoc(window.fbMethods.doc(window.db,'groups',fresh.id),{roles:updatedRoles,admins,description:desc.value,rules:rules.value});
+       Object.assign(g,{roles:updatedRoles,admins,description:desc.value,rules:rules.value});
+       alert('Настройки группы сохранены!');modal.classList.add('hidden');
+     }catch(e){alert('Не удалось сохранить. Проверь, что документ группы существует и правила Firestore разрешают обновление.');}
+   };
+   rules.disabled=desc.disabled=!manager;
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+   const header=document.querySelector('#group-screen .room-header');if(header&&!document.getElementById('dino-group-manage')){const b=document.createElement('button');b.id='dino-group-manage';b.className='dino-group-manage-btn';b.type='button';b.textContent='⚙️';b.title='Управление группой';b.onclick=openManager;header.appendChild(b);}
+   const modal=document.createElement('div');modal.id='dino-group-modal';modal.className='dino-group-modal hidden';modal.innerHTML='<div class="dino-group-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="dino-group-title">Управление группой</h3><button type="button" class="dino-group-manage-btn" id="dino-group-close">✕</button></div><div id="dino-group-body"></div><button type="button" class="dino-group-action" id="dino-group-save">Сохранить</button></div>';document.body.appendChild(modal);
+   document.getElementById('dino-group-close').onclick=()=>modal.classList.add('hidden');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden');});
+ });
 })();
 </script>
 
