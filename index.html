@@ -7810,15 +7810,8 @@
       const b=d.createElement('button'); b.id='dino-qr-shortcut'; b.className='dino-feature-btn'; b.textContent='▦';
       b.title='Мой QR-код'; b.addEventListener('click',showQR); privateHeader.appendChild(b);
     }
-    const settings=$('settings-screen');
-    if(settings && !$('dino-premium2-card')) {
-      const content=settings.querySelector('.settings-content') || settings;
-      const card=d.createElement('div'); card.id='dino-premium2-card';
-      card.style.cssText='margin:12px;padding:14px;border:1px solid #d6ad4d;border-radius:16px;background:linear-gradient(135deg,#342716,#172b20);color:#fff';
-      card.innerHTML='<div style="font-size:19px;font-weight:900;color:#f6d77a">💎 Dino Premium 2.0</div><p style="font-size:12px;color:#e8d9b7;margin:6px 0">Значки, оформление имени и эффекты профиля.</p><button class="dino-primary" id="dino-premium-open">Открыть оформление</button>';
-      content.prepend(card);
-      $('dino-premium-open').addEventListener('click',premiumPanel);
-    }
+    // Dino Premium удалён из настроек; выдача Premium доступна только администраторам.
+
   }
 
   async function searchCurrentRoom(){
